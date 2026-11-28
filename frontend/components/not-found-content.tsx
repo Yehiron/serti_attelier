@@ -6,6 +6,7 @@ import { whatsappUrl } from '@/lib/api/format';
 import type { Locale } from '@/lib/i18n';
 import { href } from '@/lib/routes';
 import { PieceCard } from './piece-card';
+import { ScrollReveal } from '@/components/scroll-reveal';
 
 const suggestions = cache(async (locale: Locale) => (await getCatalog(locale, 'page_size=48')).results.filter(piece => piece.sale_state === 'available').slice(0, 4));
 
@@ -13,7 +14,7 @@ export async function NotFoundContent({ locale, kind = 'page' }: { locale: Local
   const es = locale === 'es';
   const [dict, pieces, settings] = await Promise.all([getDictionary(), suggestions(locale).catch(() => []), getSettings(locale).catch(() => null)]);
   const whatsapp = whatsappUrl(settings?.whatsapp.number ?? null, es ? 'Hola, quisiera conocer sus joyas.' : 'Hello, I would like to learn about your jewelry.');
-  return <main id="main">
+  return <main id="main"><ScrollReveal />
     <section className="error-page wine"><div className="error-inner">
       <p className="eyebrow">SERTI · 404</p>
       <h1>{kind === 'piece' ? (es ? 'Esta joya encontró otro destino' : 'This piece has found another home') : (es ? 'Esta página no está en el atelier' : "This page isn't in the atelier")}</h1>

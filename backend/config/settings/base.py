@@ -189,6 +189,8 @@ UNFOLD = {
     "SITE_ICON": dashboard.icon,
     "SITE_FAVICONS": [{"rel": "icon", "type": "image/svg+xml", "href": dashboard.favicon}],
     "DASHBOARD_CALLBACK": "apps.orders.metrics.dashboard_callback",
+    # Synchronous: must run before the first paint (see the script for why).
+    "SCRIPTS": [dashboard.paint_script],
     "SITE_TITLE": "SERTI",
     "SITE_HEADER": "SERTI",
     "COLORS": {

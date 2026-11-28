@@ -17,6 +17,7 @@ import { WishButton } from './wish-button';
 import type { ReactNode } from 'react';
 import { LivePieceAction } from './live-piece-action';
 import type { SaleState } from '@/lib/live-state';
+import { ScrollReveal } from '@/components/scroll-reveal';
 async function context(slug: string) {
   const current = await locale(); if (!isLocale(current)) notFound();
   try { const piece = await getPiece(current, slug); return { piece, current }; }
@@ -54,7 +55,7 @@ export async function PieceDetail({ slug }: { slug: string }) {
   const secondary = general ? { available: process.env.NEXT_PUBLIC_CART_ENABLED === 'true' && !(piece.sale_state === 'available' && piece.cta.kind === 'whatsapp') ? <a className="button piece-look-ask" href={general} target="_blank" rel="noopener noreferrer">{dict.ui.lookAsk}</a> : null } : undefined;
   const copy = <div className="piece-look-copy"><p className="piece-look-eyebrow">{[piece.collections[0]?.name || piece.category?.name, piece.sku].filter(Boolean).join(' · ')}</p><h1>{piece.name}</h1><p className="piece-look-price">{piece.sale_price && <del>{formatCOP(piece.price.amount_cents, current)} </del>}{formatCOP(activePrice.amount_cents, current)}</p><div className="piece-look-actions"><LivePieceAction sku={piece.sku} initial={piece.sale_state} variants={variants} notices={notices} secondary={secondary} /><WishButton wish={{ sku: piece.sku, slugs: { es: slugFrom(piece.seo.alternates.es), en: slugFrom(piece.seo.alternates.en) }, name: piece.name, image: piece.image, price: activePrice, addedAt: 0 }} save={dict.ui.save} remove={dict.ui.remove} /></div></div>;
   const photo = (index: number, priority = false) => images[index] && (hasGallery ? <a className="piece-look-photo-link" href="#piece-gallery" aria-label={dict.ui.lookGallery}><Media image={images[index]} priority={priority} /></a> : <Media image={images[index]} priority={priority} />);
-  return <main id="main" className="piece-page piece-look" data-page-whatsapp={pageWhatsapp ?? ''}><PageAlternates alternates={piece.seo.alternates} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([jsonld, crumbs]) }} />
+  return <main id="main" className="piece-page piece-look" data-page-whatsapp={pageWhatsapp ?? ''}><ScrollReveal /><PageAlternates alternates={piece.seo.alternates} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([jsonld, crumbs]) }} />
     <section className={`piece-look-hero ${images.length === 1 ? 'piece-look-single' : ''} ${!images.length ? 'piece-look-empty' : ''}`}>
       {images.length > 1 && <div className="piece-look-secondary">{photo(1)}</div>}
       {images.length === 1 && <div className="piece-look-panel">{copy}</div>}

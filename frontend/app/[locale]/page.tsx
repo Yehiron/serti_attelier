@@ -15,6 +15,7 @@ import { notFound } from 'next/navigation';
 import { href } from '@/lib/routes';
 import { HomeSection } from '@/components/home-sections';
 import { pageMetadata, PageAlternates } from '@/lib/metadata';
+import { ScrollReveal } from '@/components/scroll-reveal';
 
 // Catalog/CMS data is read from the API at request time (it is unreachable at build
 // time), so navigations into this segment are allowed to wait for it.
@@ -46,5 +47,5 @@ export default async function Home() {
   }
   const draft = (await draftMode()).isEnabled;
   const firstHero = sections.find(x => x.kind === 'hero')?.id;
-  return <main id="main" className="home-page"><PageAlternates alternates={{ es: '/es', en: '/en' }} />{firstHero === undefined && <h1 className="sr-only">{dict.meta.title}</h1>}{draft && <CmsDraftSelection />}{sections.map(section => draft ? <div key={section.id} {...sectionAttributes(true, section.id)}><HomeSection section={section} locale={current} dict={dict} firstHero={section.id === firstHero} /></div> : <HomeSection key={section.id} section={section} locale={current} dict={dict} firstHero={section.id === firstHero} />)}</main>;
+  return <main id="main" className="home-page"><ScrollReveal /><PageAlternates alternates={{ es: '/es', en: '/en' }} />{firstHero === undefined && <h1 className="sr-only">{dict.meta.title}</h1>}{draft && <CmsDraftSelection />}{sections.map(section => draft ? <div key={section.id} {...sectionAttributes(true, section.id)}><HomeSection section={section} locale={current} dict={dict} firstHero={section.id === firstHero} /></div> : <HomeSection key={section.id} section={section} locale={current} dict={dict} firstHero={section.id === firstHero} />)}</main>;
 }

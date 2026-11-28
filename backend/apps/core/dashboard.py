@@ -234,6 +234,11 @@ def icon(request: HttpRequest) -> str:
     return static("core/brand/icon-192.png")
 
 
+def paint_script(request: HttpRequest) -> str:
+    """Head script that keeps admin pages from painting before their fonts load."""
+    return static("core/admin-paint.js")
+
+
 def favicon(request: HttpRequest) -> str:
     return static("core/brand/favicon.svg")
 

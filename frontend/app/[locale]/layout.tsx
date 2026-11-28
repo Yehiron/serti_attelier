@@ -1,5 +1,4 @@
 import { RouteScrollReset } from "@/components/route-scroll-reset";
-import { ScrollReveal } from "@/components/scroll-reveal";
 import { draftMode } from "next/headers";
 import { Suspense } from "react";
 import { Header, Footer, PreviewBar } from "@/components/site-shell";
@@ -77,7 +76,6 @@ async function SiteDocument({ current, dict, children }: { current: "es" | "en";
     <html data-scroll-behavior="smooth" lang={current} className={`${serif.variable} ${sans.variable}`} style={brandStyle(brand)}>
       <body>
         <Suspense fallback={null}><RouteScrollReset /></Suspense>
-        <ScrollReveal />
         <a className="skip-link" href="#main">
           {dict.nav.skip}
         </a>
