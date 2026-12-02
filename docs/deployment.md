@@ -249,6 +249,9 @@ el almacenamiento de caché o invalidar cada instancia; este compose utiliza una
 - **Caddy:** HTTPS con HSTS, HTTP/3, compresión, cuerpo máximo de 20 MB, `X-Frame-Options: DENY`,
   `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` y CSP por zona:
   sitio público (ADR-017), panel, API (solo JSON) y `/media` (sandbox, sin scripts).
+  Única página del panel que se puede mostrar dentro de un iframe: la ficha de pieza con
+  `?_modal=1` (editor flotante de Piezas), y solo desde el mismo sitio (`SAMEORIGIN`,
+  `frame-ancestors 'self'`). La vista previa de borradores del CMS conserva su propia excepción.
 - **Django:** cookies `__Host-`, `Secure` y `HttpOnly`, redirección a HTTPS, panel con 2FA
   obligatorio (ADR-011), límites de peticiones por IP, webhook de Wompi limitado (P-24).
 - **Gunicorn** confía en `X-Forwarded-*` solo desde Caddy (`FORWARDED_ALLOW_IPS=172.30.0.10`, IP fija

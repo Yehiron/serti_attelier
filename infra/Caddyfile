@@ -11,7 +11,6 @@
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-		X-Frame-Options "DENY"
 		Cross-Origin-Opener-Policy "same-origin"
 		-Server
 	}
@@ -20,6 +19,34 @@
 {$SITE_DOMAIN} {
 	import security_headers
 	encode zstd gzip
+
+	# Framing: only the floating piece editor (Piezas → «Editar», ?_modal=1) may be shown inside a
+	# frame, and only by this same site. Every other page stays DENY / frame-ancestors 'none'.
+	# Deferred (">") so Caddy has the last word over the upstream headers.
+	@piece_modal {
+		path_regexp ^/{$DJANGO_ADMIN_URL}catalog/piece/[0-9]+/change/$
+		query _modal=1
+	}
+	@not_piece_modal {
+		not {
+			path_regexp ^/{$DJANGO_ADMIN_URL}catalog/piece/[0-9]+/change/$
+			query _modal=1
+		}
+	}
+	# The CMS draft preview (@cms_draft below) is framed by the visual editor and sets its own
+	# frame-ancestors 'self'; it must not receive DENY.
+	@deny_framing {
+		not {
+			path_regexp ^/{$DJANGO_ADMIN_URL}catalog/piece/[0-9]+/change/$
+			query _modal=1
+		}
+		not {
+			header Cookie *__prerender_bypass=*
+			path /es /en /es/* /en/*
+		}
+	}
+	header @piece_modal >X-Frame-Options "SAMEORIGIN"
+	header @deny_framing >X-Frame-Options "DENY"
 
 	# Internal frontend endpoints are never forwarded from the public entry point.
 	handle /api/internal/* {
@@ -83,7 +110,8 @@
 		request_body {
 			max_size 200MB
 		}
-		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+		header @not_piece_modal Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+		header @piece_modal Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
 		reverse_proxy backend:8000
 	}
 

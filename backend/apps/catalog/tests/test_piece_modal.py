@@ -102,3 +102,20 @@ def test_modal_saves_preorder_through_inventory(make_piece):
     assert b"serti:piece-saved" in response.content
     piece.refresh_from_db()
     assert piece.sale_state == "preorder"
+
+
+@pytest.mark.parametrize("name", ["Caddyfile", "Caddyfile.dev"])
+def test_caddy_allows_framing_only_for_the_piece_modal(name):
+    """The floating editor is the one framable admin page; everything else stays DENY."""
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[4] / "infra" / name).read_text()
+    modal = "path_regexp ^/{$DJANGO_ADMIN_URL}catalog/piece/[0-9]+/change/$\n\t\tquery _modal=1"
+    assert modal in source
+    assert 'header @piece_modal >X-Frame-Options "SAMEORIGIN"' in source
+    assert 'header @deny_framing >X-Frame-Options "DENY"' in source
+    # No blanket relaxation: SAMEORIGIN appears only for the matcher above.
+    assert source.count("SAMEORIGIN") == 1
+    assert 'X-Frame-Options "DENY"' not in source.replace(
+        'header @deny_framing >X-Frame-Options "DENY"', ""
+    )

@@ -7,6 +7,34 @@
 (site) {
 	encode zstd gzip
 
+	# Framing: only the floating piece editor (Piezas → «Editar», ?_modal=1) may be shown inside a
+	# frame, and only by this same site. Every other page stays DENY / frame-ancestors 'none'.
+	# Deferred (">") so Caddy has the last word over the upstream headers.
+	@piece_modal {
+		path_regexp ^/{$DJANGO_ADMIN_URL}catalog/piece/[0-9]+/change/$
+		query _modal=1
+	}
+	@not_piece_modal {
+		not {
+			path_regexp ^/{$DJANGO_ADMIN_URL}catalog/piece/[0-9]+/change/$
+			query _modal=1
+		}
+	}
+	# The CMS draft preview (@cms_draft below) is framed by the visual editor and sets its own
+	# frame-ancestors 'self'; it must not receive DENY.
+	@deny_framing {
+		not {
+			path_regexp ^/{$DJANGO_ADMIN_URL}catalog/piece/[0-9]+/change/$
+			query _modal=1
+		}
+		not {
+			header Cookie *__prerender_bypass=*
+			path /es /en /es/* /en/*
+		}
+	}
+	header @piece_modal >X-Frame-Options "SAMEORIGIN"
+	header @deny_framing >X-Frame-Options "DENY"
+
 	# Internal frontend endpoints are never forwarded from the public entry point.
 	handle /api/internal/* {
 		respond 404
@@ -40,16 +68,13 @@
 	}
 
 
-	header @cms_public >Content-Security-Policy "frame-ancestors 'self'"
+	header @deny_framing >Content-Security-Policy "frame-ancestors 'none'"
+	header @piece_modal >Content-Security-Policy "frame-ancestors 'self'"
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-
-		# TEMPORAL (desarrollo, editor flotante del dashboard): incrustar solo desde este
-		# mismo sitio. Restaurar DENY y frame-ancestors 'none' al terminar. Producción no cambia.
-		X-Frame-Options "SAMEORIGIN"
 		-Server
 	}
 
@@ -65,7 +90,6 @@
 	}
 
 	handle {
-		header @cms_public >Content-Security-Policy "frame-ancestors 'self'"
 		reverse_proxy frontend:3000
 	}
 }
