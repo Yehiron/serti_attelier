@@ -16,6 +16,7 @@ import { CustomPieceLink } from './custom-piece-link';
 import { Media } from './media';
 import { validateCheckoutFields } from '@/lib/checkout-validation';
 import { Totals } from './commerce-totals';
+import { Arrow } from '@/components/arrow';
 export type CommerceProps = { locale: Locale; dict: Dictionary; settings: Settings };
 type Step = 'data' | 'delivery' | 'summary';
 type Location = { code: string; name: string };
@@ -112,11 +113,11 @@ export function Checkout({ locale, dict, settings: initialSettings, onCreated, s
   function field(name: string, label: string, autocomplete?: string, type = 'text', optional = false) {
     const id = name.replaceAll('.', '-'); return <label htmlFor={id}>{label}<input id={id} name={name} type={type} onChange={name === 'contact.email' ? event => setEmail(event.target.value) : undefined} autoComplete={autocomplete} inputMode={type === 'tel' ? 'tel' : type === 'email' ? 'email' : undefined} required={!optional} maxLength={name === 'shipping.notes' ? 1000 : 254} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${id}-error` : undefined} /><span className="field-error" id={`${id}-error`}>{errors[name]?.join(' ')}</span></label>;
   }
-  function consent(kind: 'terms' | 'privacy') { const link = settings.legal_pages.find(page => page.kind === kind); return <label className="checkbox-label"><input aria-label={t[kind]} id={kind} type="checkbox" name={kind} required aria-invalid={!!errors[kind]} aria-describedby={errors[kind] ? `${kind}-error` : undefined} />{link ? <Link href={link.href} target="_blank" className="text-link">{t[kind]} ↗</Link> : t[kind]}<span id={`${kind}-error`} className="field-error">{errors[kind]?.join(' ')}</span></label>; }
+  function consent(kind: 'terms' | 'privacy') { const link = settings.legal_pages.find(page => page.kind === kind); return <label className="checkbox-label"><input aria-label={t[kind]} id={kind} type="checkbox" name={kind} required aria-invalid={!!errors[kind]} aria-describedby={errors[kind] ? `${kind}-error` : undefined} />{link ? <Link href={link.href} target="_blank" className="text-link">{t[kind]}<Arrow /></Link> : t[kind]}<span id={`${kind}-error`} className="field-error">{errors[kind]?.join(' ')}</span></label>; }
   if (!recovered || !loaded) return <p role="status">{t.loading}</p>;
-  const created = pending?.order ? <div className="state-notice"><p>{t.orderInProgress}</p><p><Link className="text-link" href={href('order', locale, pending.order)}>{t.viewOrder} ↗</Link></p><button type="button" className="text-link" onClick={() => { try { clearAttempt(sessionStorage); } catch { /* Nothing to retire. */ } setPending(null); }}>{t.newPurchase}</button></div> : null;
+  const created = pending?.order ? <div className="state-notice"><p>{t.orderInProgress}</p><p><Link className="text-link" href={href('order', locale, pending.order)}>{t.viewOrder}<Arrow /></Link></p><button type="button" className="text-link" onClick={() => { try { clearAttempt(sessionStorage); } catch { /* Nothing to retire. */ } setPending(null); }}>{t.newPurchase}</button></div> : null;
   const blocking = !!pending && !pending.order;
-  if (!blocking && !cart.items.length && !cartError) return <div className="empty-state">{created}<h2>{t.empty}</h2><Link className="text-link" href={href('catalog', locale)}>{t.explore} ↗</Link></div>;
+  if (!blocking && !cart.items.length && !cartError) return <div className="empty-state">{created}<h2>{t.empty}</h2><Link className="text-link" href={href('catalog', locale)}>{t.explore}<Arrow /></Link></div>;
   return <form className="checkout-form" ref={form} noValidate onSubmit={event => { event.preventDefault(); void submit(); }}>
     <p role="status" aria-live="polite">{busy ? (message === t.wompiRedirect ? t.wompiRedirect : t.submitting) : ''}</p>
     <div hidden={!message || message === t.wompiRedirect} ref={summary} tabIndex={-1} className={message ? 'error-summary' : ''} role={message ? 'alert' : undefined}>{message && <><p>{message}</p>{Object.entries(errors).map(([key, values]) => <a key={key} href={`#${key.replaceAll('.', '-')}`}>{values.join(' ')}</a>)}{conflict && <CustomPieceLink locale={locale} dict={dict} whatsapp={settings.whatsapp.general_url} />}</>}</div>

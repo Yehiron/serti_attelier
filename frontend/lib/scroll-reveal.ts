@@ -1,7 +1,8 @@
 /** One observer per mounted document; no hidden state is emitted by the server. */
 export function installScrollReveal(doc: Document, win: Window) {
   const media = win.matchMedia('(prefers-reduced-motion: reduce)');
-  const selector = '.home-page [data-scroll-reveal], .piece-card';
+  // Cards inside a horizontal rail reveal with their section: individually they faded in mid-swipe.
+  const selector = '.home-page [data-scroll-reveal], .piece-card:not(.piece-rail > .piece-card)';
   const seen = new WeakSet<Element>();
   let observer: IntersectionObserver | undefined;
   const clear = () => {

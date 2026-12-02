@@ -7,6 +7,7 @@ import type { Locale } from '@/lib/i18n';
 import { href } from '@/lib/routes';
 import { PieceCard } from './piece-card';
 import { ScrollReveal } from '@/components/scroll-reveal';
+import { Arrow } from '@/components/arrow';
 
 const suggestions = cache(async (locale: Locale) => (await getCatalog(locale, 'page_size=48')).results.filter(piece => piece.sale_state === 'available').slice(0, 4));
 
@@ -19,7 +20,7 @@ export async function NotFoundContent({ locale, kind = 'page' }: { locale: Local
       <p className="eyebrow">SERTI · 404</p>
       <h1>{kind === 'piece' ? (es ? 'Esta joya encontró otro destino' : 'This piece has found another home') : (es ? 'Esta página no está en el atelier' : "This page isn't in the atelier")}</h1>
       <p>{es ? 'Te invitamos a descubrir las piezas y las historias que hemos creado para ti.' : 'Discover the pieces and stories we have created for you.'}</p>
-      <div className="error-actions"><Link className="button" href={href('home', locale)}>{es ? 'Volver al inicio' : 'Return home'}</Link><Link className="error-secondary" href={href('catalog', locale)}>{es ? 'Explorar joyería' : 'Explore jewelry'} ↗</Link>{whatsapp && <a className="error-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>}</div>
+      <div className="error-actions"><Link className="button" href={href('home', locale)}>{es ? 'Volver al inicio' : 'Return home'}</Link><Link className="error-secondary" href={href('catalog', locale)}>{es ? 'Explorar joyería' : 'Explore jewelry'}<Arrow /></Link>{whatsapp && <a className="error-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp<Arrow /></a>}</div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="error-ornament" src="/brand/logo/ornament-gold.webp" alt="" />
     </div></section>

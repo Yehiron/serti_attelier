@@ -8,6 +8,7 @@ import { readResponse } from '@/lib/api/problem';
 import { formatCOP } from '@/lib/api/format';
 import { href } from '@/lib/routes';
 import { Media } from './media';
+import { Arrow } from '@/components/arrow';
 
 export function QuickSearch({ locale, dict, taxonomy }: { locale: Locale; dict: Dictionary; taxonomy: Taxonomy }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -42,10 +43,10 @@ export function QuickSearch({ locale, dict, taxonomy }: { locale: Locale; dict: 
     <dialog ref={dialog} className="search-dialog" aria-labelledby="quick-search-title" onClose={() => setOpen(false)} onClick={event => { if (event.target === dialog.current) close(); }}>
       <div className="search-dialog-inner"><div className="drawer-heading"><h2 id="quick-search-title">{dict.nav.search}</h2><button type="button" onClick={close} aria-label={dict.nav.close}>×</button></div>
         <form role="search" action={href('search', locale)} method="get" className="search-bar" onSubmit={close}><label className="sr-only" htmlFor="quick-search-q">{dict.ui.query}</label><input ref={input} autoFocus id="quick-search-q" name="q" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={dict.ui.query} maxLength={200} autoComplete="off" /><button className="button">{dict.nav.search}</button></form>
-        {!valid ? <div className="search-shortcuts"><div><h3>{dict.ui.category}</h3>{taxonomy.categories.map(category => <Link key={category.slug} href={href('category', locale, category.slug)} onClick={close}>{category.name} ↗</Link>)}</div><div><h3>{dict.nav.stones}</h3>{taxonomy.stones.map(stone => <Link key={stone.slug} href={href('stone', locale, stone.slug)} onClick={close}>{stone.name} ↗</Link>)}</div></div> : <>
+        {!valid ? <div className="search-shortcuts"><div><h3>{dict.ui.category}</h3>{taxonomy.categories.map(category => <Link key={category.slug} href={href('category', locale, category.slug)} onClick={close}>{category.name}<Arrow /></Link>)}</div><div><h3>{dict.nav.stones}</h3>{taxonomy.stones.map(stone => <Link key={stone.slug} href={href('stone', locale, stone.slug)} onClick={close}>{stone.name}<Arrow /></Link>)}</div></div> : <>
           <p className="search-status" role="status">{!current ? dict.ui.loading : current.error ? dict.ui.searchUnavailable : `${current.pieces.length} ${dict.ui.results}`}</p>
-          <ul className="search-suggestions">{current?.pieces.map(piece => <li key={piece.sku}><Link href={href('piece', locale, piece.slug)} onClick={close}>{piece.image && <Media image={{ ...piece.image, alt: '' }} sizes="64px" />}<span>{piece.name}<small>{formatCOP((piece.sale_price ?? piece.price).amount_cents, locale)}</small></span><span aria-hidden="true">↗</span></Link></li>)}</ul>
-          <Link className="text-link" href={all} onClick={close}>{dict.ui.allSearchResults} ↗</Link>
+          <ul className="search-suggestions">{current?.pieces.map(piece => <li key={piece.sku}><Link href={href('piece', locale, piece.slug)} onClick={close}>{piece.image && <Media image={{ ...piece.image, alt: '' }} sizes="64px" />}<span>{piece.name}<small>{formatCOP((piece.sale_price ?? piece.price).amount_cents, locale)}</small></span><Arrow /></Link></li>)}</ul>
+          <Link className="text-link" href={all} onClick={close}>{dict.ui.allSearchResults}<Arrow /></Link>
         </>}
       </div>
     </dialog>

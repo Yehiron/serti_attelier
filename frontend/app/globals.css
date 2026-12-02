@@ -110,7 +110,12 @@ button, summary, a { min-height: 24px; }
 .site-header { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 22px; padding: 18px var(--spacing-gutter); background: var(--color-cream); color: var(--color-wine); border-bottom: 1px solid #651c3220; min-height: 90px; }
 .header-placeholder { height: 90px; }
 .site-header.over-hero { background: var(--color-wine); color: var(--color-cream); border-color: transparent; }
-body:has(.home-page) .site-header.over-hero { margin-bottom: -90px; background: transparent; }
+/* The home header overlaps the hero by its own height. That offset depends only on the page,
+   never on scroll: toggling it with the colours pushed the whole page down 90px (visible jump). */
+body:has(.home-page) .site-header.home-header { margin-bottom: -90px; }
+body:has(.home-page) .site-header.over-hero { background: transparent; }
+.site-header { transition: background-color .35s ease, color .35s ease, border-color .35s ease; }
+@media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
 .brand-link { flex-shrink: 0; }
 .desktop-nav { display: flex; gap: clamp(12px,1.6vw,28px); align-items: center; margin-left: auto; font-size: calc(12px * var(--text-scale)); font-weight: 400; }
 .desktop-nav > a, .desktop-nav > details > summary { padding: 12px 0; }
@@ -123,6 +128,7 @@ body:has(.home-page) .site-header.over-hero { margin-bottom: -90px; background: 
 /* The monogram signs the card at the bottom. */
 .desktop-nav details > div::after { left: 50%; bottom: 14px; width: 30px; transform: translateX(-50%); opacity: .45; }
 .menu-dialog { isolation: isolate; }
+.menu-dialog:focus { outline: none; }
 .menu-dialog::after { position: fixed; right: -12vw; bottom: -6vh; width: min(78vw, 420px); color: var(--color-cream); opacity: .06; }
 .menu-dialog details[open] > div { animation: menu-in .22s var(--ease-editorial) both; }
 .desktop-nav details[open] > div { animation: card-in .28s var(--ease-editorial) both; }
@@ -473,7 +479,7 @@ legend { padding: 0 0 14px; }
  h2 { font-size: calc(clamp(2.6rem,9vw,4rem) * var(--title-scale)); }
  .site-header { min-height: 78px; padding-block: 13px; gap: 16px; }
  .header-placeholder { height: 78px; }
- body:has(.home-page) .site-header.over-hero { margin-bottom: -78px; }
+ body:has(.home-page) .site-header.home-header { margin-bottom: -78px; }
  .brand-logo img { height: auto; width: 112px; }
  .utilities { gap: 10px; }
  .site-header { gap: 8px; }
@@ -534,9 +540,11 @@ legend { padding: 0 0 14px; }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } }
 /* A CMS home may begin with a light section instead of a hero. */
 .site-header.over-hero { background: var(--color-cream); color: var(--color-wine); }
-body:has(.home-page > .hero:first-of-type, .home-page > [data-cms-section]:first-of-type > .hero) .site-header.over-hero { margin-bottom: -90px; background: transparent; color: var(--color-cream); }
-body:has(.home-page:not(:has(> .hero:first-of-type, > [data-cms-section]:first-of-type > .hero))) .site-header.over-hero { margin-bottom: 0; background: var(--color-cream); }
-@media(max-width:760px) { body:has(.home-page > .hero:first-of-type, .home-page > [data-cms-section]:first-of-type > .hero) .site-header.over-hero { margin-bottom: -78px; } }
+body:has(.home-page > .hero:first-of-type, .home-page > [data-cms-section]:first-of-type > .hero) .site-header.home-header { margin-bottom: -90px; }
+body:has(.home-page > .hero:first-of-type, .home-page > [data-cms-section]:first-of-type > .hero) .site-header.over-hero { background: transparent; color: var(--color-cream); }
+body:has(.home-page:not(:has(> .hero:first-of-type, > [data-cms-section]:first-of-type > .hero))) .site-header.home-header { margin-bottom: 0; }
+body:has(.home-page:not(:has(> .hero:first-of-type, > [data-cms-section]:first-of-type > .hero))) .site-header.over-hero { background: var(--color-cream); }
+@media(max-width:760px) { body:has(.home-page > .hero:first-of-type, .home-page > [data-cms-section]:first-of-type > .hero) .site-header.home-header { margin-bottom: -78px; } }
 
 .sticky-piece-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
@@ -1113,3 +1121,26 @@ html { scrollbar-gutter: stable; }
 @keyframes wax-press { 0% { opacity: 0; transform: scale(1.6); filter: drop-shadow(0 26px 16px #4b321b44); } 55% { opacity: 1; transform: scale(.93); } 78% { transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 5px 4px #4b321b66); } }
 @media (max-width: 720px) { .letter-fold--static { width: 85%; } }
 @media (prefers-reduced-motion: reduce) { .letter-fold--static, .wax-seal-shine::after, .contact-thanks { animation: none; } }
+
+/* Thin link arrow (components/arrow.ts), same stroke as the carousel arrows. */
+.link-arrow { display: inline-block; width: 1.5em; height: .62em; margin-left: .45em; vertical-align: .12em; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; overflow: visible; flex: none; transition: transform .3s ease; }
+.link-arrow--back { margin: 0 .45em 0 0; }
+a:hover > .link-arrow:not(.link-arrow--back), a:focus-visible > .link-arrow:not(.link-arrow--back) { transform: translateX(4px); }
+a:hover > .link-arrow--back, a:focus-visible > .link-arrow--back { transform: translateX(-4px); }
+@media (prefers-reduced-motion: reduce) { .link-arrow { transition: none; } }
+
+/* Phones: the rail scrolls freely with a gentle snap, the next card peeks in, and a thin
+   progress line replaces the arrows (mandatory snap made the swipe feel stuck). */
+.rail-progress { display: none; }
+@media (max-width: 760px) {
+  .rail-controls { display: none; }
+  .piece-rail { scroll-snap-type: x proximity; gap: 16px; padding-bottom: 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .piece-rail::-webkit-scrollbar { display: none; }
+  .piece-rail > article { width: 72vw; flex-basis: 72vw; }
+  .rail-progress { display: block; position: relative; height: 1px; background: #651c3226; overflow: hidden; }
+  .rail-progress > span { position: absolute; inset: 0 auto 0 0; width: 25%; background: currentColor; transition: transform .12s linear; }
+}
+
+/* Results being replaced after a filter change (components/filter-navigation.tsx). */
+.listing-results { transition: opacity .2s ease; }
+.listing-results[data-pending] { opacity: .45; }

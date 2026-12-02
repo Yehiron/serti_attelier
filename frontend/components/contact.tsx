@@ -7,6 +7,7 @@ import { whatsappUrl } from '@/lib/api/format';
 import { contactPrefill, contactWhatsApp, topics, validateContact, type ContactInput } from '@/lib/contact';
 import { WhatsAppIcon } from './whatsapp';
 import { SealedLetter } from './sealed-letter';
+import { Arrow } from '@/components/arrow';
 
 type Copy = Dictionary['contact'];
 const socialNames: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', pinterest: 'Pinterest' };
@@ -48,11 +49,11 @@ export function Contact({ settings, locale, copy: t }: { settings: Settings; loc
       setPhase('sealing');
     } catch { setErrors({ form: t.network }); setPhase('idle'); }
   }
-  const waButton = settings.whatsapp.general_url && <a className="contact-outline" href={settings.whatsapp.general_url} target="_blank" rel="noopener noreferrer">{t.openWhatsApp} ↗</a>;
+  const waButton = settings.whatsapp.general_url && <a className="contact-outline" href={settings.whatsapp.general_url} target="_blank" rel="noopener noreferrer">{t.openWhatsApp}<Arrow /></a>;
   const blank = (key: 'name' | 'email' | 'phone', placeholder: string, caption: string) => <span className={`contact-blank contact-${key}`}><input id={`contact-${key}`} aria-label={t[key]} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'} autoComplete={key === 'phone' ? 'tel' : key} placeholder={placeholder} value={data[key]} maxLength={key === 'name' ? 120 : key === 'phone' ? 30 : 254} onChange={e => update(key, e.target.value)} {...attrs(key)} /><small id={errors[key] ? `${key}-error` : undefined} className={errors[key] ? "contact-caption-error" : undefined}>{errors[key] ? shortError(key) : caption}</small></span>;
   return <section className="contact-layout">
     <div className="contact-live" role="status" aria-live="polite">{(phase === 'sealing' || sent) ? t.successTitle : ''}</div>
-    {sent ? <><div ref={sealed}><SealedLetter mode="static" /></div><div className="contact-letter contact-thanks"><h2 ref={thanks} tabIndex={-1}>{t.successTitle}</h2><p>{t.successLead} {data.name}. {t.successReply} {data.preferred_channel === 'email' ? t.emailChannel : t.whatsapp}.</p><Link className="text-link" href={`/${locale}`}>{t.explore} ↗</Link>{waButton}</div></> : <form ref={letter} className={`contact-letter${phase === 'sealing' ? ' contact-letter-sealing' : ''}`} onSubmit={submit} inert={phase === 'sealing'} noValidate>
+    {sent ? <><div ref={sealed}><SealedLetter mode="static" /></div><div className="contact-letter contact-thanks"><h2 ref={thanks} tabIndex={-1}>{t.successTitle}</h2><p>{t.successLead} {data.name}. {t.successReply} {data.preferred_channel === 'email' ? t.emailChannel : t.whatsapp}.</p><Link className="text-link" href={`/${locale}`}>{t.explore}<Arrow /></Link>{waButton}</div></> : <form ref={letter} className={`contact-letter${phase === 'sealing' ? ' contact-letter-sealing' : ''}`} onSubmit={submit} inert={phase === 'sealing'} noValidate>
       <div className="contact-letter-head"><span>{t.to}</span><span>Colombia · {new Date().getFullYear()}</span></div>
       <p className="contact-salute">{t.salute}</p>
       {Object.keys(errors).length > 0 && <div className="contact-summary" role="alert" aria-live="assertive" tabIndex={-1} ref={summary}><strong>{t.errors}</strong><ul>{Object.entries(errors).map(([key, value]) => <li key={key}>{key === 'form' ? value : <a href={`#contact-${key}`}>{value}</a>}</li>)}</ul></div>}
@@ -60,12 +61,12 @@ export function Contact({ settings, locale, copy: t }: { settings: Settings; loc
       <input type="hidden" name="piece_sku" value={data.piece_sku} />
       <textarea id="contact-message" aria-label={t.message} placeholder={t.messagePlaceholder} maxLength={2000} value={data.message} onChange={e => update('message', e.target.value)} {...attrs('message')} />{error('message')}<div className="contact-counter">{data.message.length} / 2000</div>
       <div className="contact-sign"><div><p className="contact-closing">{t.closing}</p><fieldset className="contact-prefer" id="contact-preferred_channel" {...attrs('preferred_channel')} aria-label={t.channel}>{(['email', 'whatsapp'] as const).map(channel => <label key={channel}><input type="radio" name="channel" checked={data.preferred_channel === channel} onChange={() => update('preferred_channel', channel)} />{channel === 'email' ? t.email : t.whatsapp}</label>)}{error('preferred_channel')}</fieldset>
-      <label className="contact-consent" htmlFor="contact-accepted_privacy_version"><input id="contact-accepted_privacy_version" type="checkbox" checked={!!data.accepted_privacy_version} onChange={e => update('accepted_privacy_version', e.target.checked ? settings.legal_versions?.privacy ?? null : null)} {...attrs('accepted_privacy_version')} /><span>{privacy ? <Link href={privacy.href} target="_blank">{t.privacy} ↗</Link> : t.privacy}</span></label>{error('accepted_privacy_version')}</div>
+      <label className="contact-consent" htmlFor="contact-accepted_privacy_version"><input id="contact-accepted_privacy_version" type="checkbox" checked={!!data.accepted_privacy_version} onChange={e => update('accepted_privacy_version', e.target.checked ? settings.legal_versions?.privacy ?? null : null)} {...attrs('accepted_privacy_version')} /><span>{privacy ? <Link href={privacy.href} target="_blank">{t.privacy}<Arrow /></Link> : t.privacy}</span></label>{error('accepted_privacy_version')}</div>
       <div className="contact-trap" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" value={data.website} onChange={e => update('website', e.target.value)} /></label></div><button className="contact-seal" disabled={busy} type="submit" aria-label={busy ? t.sending : t.send}><span>{busy ? t.sending : t.seal}</span></button></div>
       {phase === 'sealing' && <SealedLetter mode="fold" onComplete={() => setPhase('sent')} />}
     </form>}
     {settings.whatsapp.general_url && <><div className="contact-or">{t.or}</div><section className="contact-whatsapp"><div className="contact-wa-icon"><WhatsAppIcon /></div><div><h2>{t.talk}</h2><p>{t.waDescription}</p></div>{waButton}</section></>}
-    {wa && (data.name.trim() || data.message.trim()) && <a className="text-link contact-continue" href={wa} target="_blank" rel="noopener noreferrer">{t.continue} ↗</a>}
-    <div className="contact-details">{settings.support_email && <div><b>{t.email}</b><a href={`mailto:${settings.support_email}`}>{settings.support_email}</a></div>}<div><b>{t.atelier}</b>{t.visits}</div>{settings.social.length > 0 && <div><b>{t.social}</b>{settings.social.map(s => <a key={s.network} href={s.url} target="_blank" rel="noopener noreferrer">{socialNames[s.network] ?? s.network} ↗ </a>)}</div>}</div>
+    {wa && (data.name.trim() || data.message.trim()) && <a className="text-link contact-continue" href={wa} target="_blank" rel="noopener noreferrer">{t.continue}<Arrow /></a>}
+    <div className="contact-details">{settings.support_email && <div><b>{t.email}</b><a href={`mailto:${settings.support_email}`}>{settings.support_email}</a></div>}<div><b>{t.atelier}</b>{t.visits}</div>{settings.social.length > 0 && <div><b>{t.social}</b>{settings.social.map(s => <a key={s.network} href={s.url} target="_blank" rel="noopener noreferrer">{socialNames[s.network] ?? s.network}<Arrow /></a>)}</div>}</div>
   </section>;
 }

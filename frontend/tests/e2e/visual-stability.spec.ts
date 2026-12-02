@@ -29,3 +29,56 @@ test('la bandeja de pedidos no salta al cambiar de vista', async ({ page, contex
   await page.waitForTimeout(800);
   expect(await shift()).toBeLessThan(0.0001);
 });
+
+test('el menú superior no empuja la portada al cambiar de color con el scroll', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/es', { waitUntil: 'networkidle' });
+  const top = () => page.evaluate(() => document.querySelector('main')!.getBoundingClientRect().top + window.scrollY);
+  const before = await top();
+  await page.mouse.wheel(0, 300);
+  await expect(page.locator('.site-header')).not.toHaveClass(/over-hero/);
+  expect(await top()).toBe(before);
+  await page.mouse.wheel(0, -300);
+  await expect(page.locator('.site-header')).toHaveClass(/over-hero/);
+  expect(await top()).toBe(before);
+});
+
+test('los enlaces usan la flecha fina y no el carácter ↗', async ({ page }) => {
+  await page.goto('/es', { waitUntil: 'networkidle' });
+  expect(await page.evaluate(() => document.body.innerText.includes('↗'))).toBe(false);
+  await expect(page.locator('.rail-section .section-heading a svg.link-arrow').first()).toBeAttached();
+});
+
+test('celular: el menú no enfoca «Cerrar» al tocarlo y el carrusel muestra progreso', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await page.goto('/es', { waitUntil: 'networkidle' });
+  await page.locator('.menu-trigger').click();
+  await expect(page.locator('.menu-dialog')).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement?.classList.contains('menu-dialog'))).toBe(true);
+  await page.locator('.menu-dialog .menu-top button').click();
+  const rail = page.locator('.piece-rail').first();
+  await rail.scrollIntoViewIfNeeded();
+  await expect(page.locator('.rail-controls').first()).toBeHidden();
+  await expect(page.locator('.rail-progress').first()).toBeVisible();
+  // Cards inside a rail never wait for their own reveal (they faded in mid-swipe).
+  await expect(rail.locator('.motion-pending')).toHaveCount(0);
+  await rail.evaluate(node => node.scrollBy({ left: 600 }));
+  await expect(page.locator('.rail-progress > span').first()).toHaveAttribute('style', /translateX\((?!0%)/);
+});
+
+test('los filtros se aplican sin recargar ni subir la página', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/es/joyeria', { waitUntil: 'networkidle' });
+  await page.evaluate(() => { (window as unknown as { marker: string }).marker = 'misma-página'; });
+  await page.locator('.filter-panel > summary').click();
+  const stone = page.locator('.filter-panel input[name=stone]').first();
+  const value = await stone.getAttribute('value');
+  await stone.check();
+  await page.evaluate(() => window.scrollTo(0, 200));
+  const y = await page.evaluate(() => window.scrollY);
+  await page.locator('.filter-panel button[type=submit]').click();
+  await page.waitForURL(new RegExp(`stone=${value}`));
+  await expect(page.locator('.listing-results')).not.toHaveAttribute('data-pending');
+  expect(await page.evaluate(() => (window as unknown as { marker?: string }).marker)).toBe('misma-página');
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
+});

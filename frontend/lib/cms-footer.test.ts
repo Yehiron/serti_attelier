@@ -10,6 +10,7 @@ import type { CmsMenuItem, Settings } from './api/types.ts';
 import type { Locale } from './i18n.ts';
 import { originalBrand, brandLogoUrl } from './cms-brand.ts';
 import { href } from './routes.ts';
+import { Arrow } from '../components/arrow.ts';
 
 const require = createRequire(import.meta.url);
 const source = ts.transpileModule(readFileSync(new URL('../components/site-shell.tsx', import.meta.url), 'utf8'), {
@@ -39,6 +40,7 @@ async function renderFooter(locale: Locale, settings: Settings, published?: CmsM
     './navigation': { Navigation: () => null },
     './media': { Signature: () => h('span', {}, 'Firma') },
     './whatsapp': { FloatingWhatsApp: () => null },
+    './arrow': { Arrow },
     './social-links': { SocialLinks: () => null },
     './payment-methods': { PaymentMethods: () => h('span', {}, 'Medios de pago') },
   };

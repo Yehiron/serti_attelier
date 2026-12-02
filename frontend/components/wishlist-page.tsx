@@ -9,6 +9,7 @@ import { getWishlistStatuses } from '@/lib/api/client';
 import { formatCOP, whatsappUrl } from '@/lib/api/format';
 import { href } from '@/lib/routes';
 import { Media } from './media';
+import { Arrow } from '@/components/arrow';
 export function WishlistPage({ locale, dict, number }: { locale: Locale; dict: Dictionary; number: string | null }) {
   const { wishes, toggle, refresh: refreshWishes } = useWishlist();
   const [status, setStatus] = useState<Record<string, WishStatus>>({});
@@ -23,9 +24,9 @@ export function WishlistPage({ locale, dict, number }: { locale: Locale; dict: D
   // refreshWishes operates on the current external-store snapshot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skus, locale]);
-  if (!wishes.length) return <section className="empty-state"><h2>{dict.ui.wishlistEmpty}</h2><p>{dict.ui.wishlistHelp}</p><Link className="text-link" href={href('catalog', locale)}>{dict.ui.explore} ↗</Link></section>;
+  if (!wishes.length) return <section className="empty-state"><h2>{dict.ui.wishlistEmpty}</h2><p>{dict.ui.wishlistHelp}</p><Link className="text-link" href={href('catalog', locale)}>{dict.ui.explore}<Arrow /></Link></section>;
   return <><p>{dict.ui.wishPrivacy}</p>{error && <p role="status">{dict.ui.statusError}</p>}<div className="piece-grid wishlist-grid">{wishes.map(wish => {
     const state = status[wish.sku]?.state; const url = whatsappUrl(number, `${dict.ui.soldMessage} ${wish.name} (${wish.sku})`);
-    return <article className="piece-card" key={wish.sku}><div className={state === 'missing' ? 'wish-missing' : undefined}>{(!state || state === 'missing') ? <div className="piece-photo">{wish.image ? <Media image={wish.image} sizes="(max-width:700px) 45vw, 30vw" /> : <span className="image-placeholder">{dict.ui.image}</span>}</div> : <Link className="piece-photo" href={href('piece', locale, wish.slugs[locale])}>{wish.image ? <Media image={wish.image} sizes="(max-width:700px) 45vw, 30vw" /> : <span className="image-placeholder">{dict.ui.image}</span>}</Link>}<div className="card-caption"><h2>{(!state || state === 'missing') ? wish.name : <Link href={href('piece', locale, wish.slugs[locale])}>{wish.name}</Link>}</h2><p>{formatCOP(wish.price.amount_cents, locale)}</p></div><p aria-live="polite">{state === 'missing' ? dict.ui.wishMissing : state ? dict.ui[state] : dict.ui.statusLoading}</p></div>{(state === 'sold' || state === 'missing') && (url ? <a className="text-link" href={url} target="_blank" rel="noopener noreferrer">{dict.ui.bespoke} ↗</a> : <p>{dict.ui.bespoke}</p>)}<button className="text-link" onClick={() => toggle(wish)}>{dict.ui.remove} ×</button></article>;
+    return <article className="piece-card" key={wish.sku}><div className={state === 'missing' ? 'wish-missing' : undefined}>{(!state || state === 'missing') ? <div className="piece-photo">{wish.image ? <Media image={wish.image} sizes="(max-width:700px) 45vw, 30vw" /> : <span className="image-placeholder">{dict.ui.image}</span>}</div> : <Link className="piece-photo" href={href('piece', locale, wish.slugs[locale])}>{wish.image ? <Media image={wish.image} sizes="(max-width:700px) 45vw, 30vw" /> : <span className="image-placeholder">{dict.ui.image}</span>}</Link>}<div className="card-caption"><h2>{(!state || state === 'missing') ? wish.name : <Link href={href('piece', locale, wish.slugs[locale])}>{wish.name}</Link>}</h2><p>{formatCOP(wish.price.amount_cents, locale)}</p></div><p aria-live="polite">{state === 'missing' ? dict.ui.wishMissing : state ? dict.ui[state] : dict.ui.statusLoading}</p></div>{(state === 'sold' || state === 'missing') && (url ? <a className="text-link" href={url} target="_blank" rel="noopener noreferrer">{dict.ui.bespoke}<Arrow /></a> : <p>{dict.ui.bespoke}</p>)}<button className="text-link" onClick={() => toggle(wish)}>{dict.ui.remove} ×</button></article>;
   })}</div></>;
 }

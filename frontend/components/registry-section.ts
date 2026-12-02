@@ -1,5 +1,6 @@
 import { createElement as h, type CSSProperties } from 'react';
 import { focalPosition } from '../lib/cms-focal.ts';
+import { Arrow } from './arrow.ts';
 import type { Section } from '../lib/api/sections.generated.ts';
 
 export type RegistrySectionData = Extract<Section, { kind: 'image_text' | 'faq' | 'process' }>;
@@ -22,5 +23,5 @@ export function RegistrySection({ section }: { section: RegistrySectionData }) {
     h('div', { className: 'cms-section-copy' }, section.eyebrow ? h('p', { className: 'eyebrow' }, section.eyebrow) : null,
       h('h2', null, section.title), h('div', { className: 'body-copy' }, section.body.split(/\n\s*\n/).map((paragraph, index) => h('p', { key: index }, paragraph))),
       cta ? h('a', { className: 'text-link', href: cta.href, target: cta.external ? '_blank' : undefined,
-        rel: cta.external ? 'noopener noreferrer' : undefined }, `${cta.label} ↗`) : null));
+        rel: cta.external ? 'noopener noreferrer' : undefined }, cta.label, h(Arrow)) : null));
 }

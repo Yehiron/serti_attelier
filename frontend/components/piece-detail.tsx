@@ -18,6 +18,7 @@ import type { ReactNode } from 'react';
 import { LivePieceAction } from './live-piece-action';
 import type { SaleState } from '@/lib/live-state';
 import { ScrollReveal } from '@/components/scroll-reveal';
+import { Arrow } from '@/components/arrow';
 async function context(slug: string) {
   const current = await locale(); if (!isLocale(current)) notFound();
   try { const piece = await getPiece(current, slug); return { piece, current }; }
@@ -32,7 +33,7 @@ export async function PieceDetail({ slug }: { slug: string }) {
   const [dict, settings] = await Promise.all([getDictionary(), getSettings(current)]);
   const general = piece.whatsapp_url;
   const pageWhatsapp = piece.sale_state === 'sold' && piece.cta.kind === 'whatsapp' ? piece.cta.url : general;
-  const link = (target: string | null, label: string) => target ? <a className="button" href={target} target="_blank" rel="noopener noreferrer">{label} ↗</a> : <p className="cta-unavailable">{label}</p>;
+  const link = (target: string | null, label: string) => target ? <a className="button" href={target} target="_blank" rel="noopener noreferrer">{label}<Arrow /></a> : <p className="cta-unavailable">{label}</p>;
   // Every state is pre-rendered; LivePieceAction picks the live one (the page itself is cached).
   const variants: Record<SaleState, ReactNode> = {
     available: process.env.NEXT_PUBLIC_CART_ENABLED === 'true' ? <AddToCart sku={piece.sku} locale={current} dict={dict} whatsapp={general} /> : link(general, dict.ui.want),
@@ -63,7 +64,7 @@ export async function PieceDetail({ slug }: { slug: string }) {
     </section>
     {hasGallery && <section id="piece-gallery" className="piece-look-gallery" aria-label={dict.ui.gallery}><Gallery images={images} video={piece.video} label={dict.ui.gallery} photo={dict.ui.photo} watch={dict.ui.video} /></section>}
     <section className="piece-look-ficha"><article className="piece-look-story"><p className="eyebrow">{pieceEyebrow(dict.ui.unique, piece.piece_number)}</p><h2>{dict.ui.lookTitle}</h2><p className="piece-look-lede">{piece.short_description}</p>
-      {details && <details open><summary>{dict.ui.details}</summary><div className="whitespace-pre-line">{details}</div></details>}{story && <details><summary>{dict.ui.story}</summary><div className="whitespace-pre-line">{story}</div></details>}{piece.care?.trim() && <details><summary>{dict.ui.care}</summary><p className="whitespace-pre-line">{piece.care}</p></details>}{policies.length > 0 && <details><summary>{dict.ui.shipping} · {dict.ui.returns}</summary><div>{policies.map(x => <Link key={x.kind} className="text-link" href={x.href}>{x.title} ↗</Link>)}</div></details>}<Link className="text-link piece-look-workshop" href={href('story', current)}>{dict.ui.manufacturer} ↗</Link>
+      {details && <details open><summary>{dict.ui.details}</summary><div className="whitespace-pre-line">{details}</div></details>}{story && <details><summary>{dict.ui.story}</summary><div className="whitespace-pre-line">{story}</div></details>}{piece.care?.trim() && <details><summary>{dict.ui.care}</summary><p className="whitespace-pre-line">{piece.care}</p></details>}{policies.length > 0 && <details><summary>{dict.ui.shipping} · {dict.ui.returns}</summary><div>{policies.map(x => <Link key={x.kind} className="text-link" href={x.href}>{x.title}<Arrow /></Link>)}</div></details>}<Link className="text-link piece-look-workshop" href={href('story', current)}>{dict.ui.manufacturer}<Arrow /></Link>
     </article><div className="piece-look-spec"><img src="/brand/logo/ornament-wine.webp" alt="" width="110" height="41" loading="lazy" /><dl>
       {piece.materials.length > 0 && <div><dt>{dict.ui.lookMetal}</dt><dd>{piece.materials.map(x => x.name).join(' · ')}</dd></div>}
       {piece.stones.length > 0 && <div><dt>{dict.ui.lookStones}</dt><dd>{piece.stones.map((x, i) => <span key={x.slug}>{i > 0 && ' · '}<i className="piece-look-gem" style={{ background: stoneColor(x.name, x.color) }} />{x.name}</span>)}</dd></div>}
