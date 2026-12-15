@@ -128,6 +128,19 @@
 		header @cms_public >Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.wompi.co; frame-src 'self' https://checkout.wompi.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self' https://checkout.wompi.co; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
 		reverse_proxy frontend:3000
 	}
+
+	# Storefront stopped (pre-launch or maintenance): visitors get the «Muy pronto» page instead of
+	# a bare 502. The dashboard, API and files keep their own responses.
+	handle_errors 502 503 504 {
+		@storefront not path /api/* /static/* /media/* /{$DJANGO_ADMIN_URL}*
+		handle @storefront {
+			header Cache-Control "no-store"
+			header Retry-After "3600"
+			root * /srv/maintenance
+			rewrite * /index.html
+			file_server
+		}
+	}
 }
 
 www.{$SITE_DOMAIN} {

@@ -126,6 +126,8 @@ services:
       - caddy_config:/config
       - static:/srv/static:ro
       - media:/srv/media:ro
+      # «Muy pronto» page shown while the storefront is stopped (Caddyfile handle_errors).
+      - ./maintenance:/srv/maintenance:ro
     networks:
       default:
         # Fixed so gunicorn can trust exactly this peer (FORWARDED_ALLOW_IPS).
