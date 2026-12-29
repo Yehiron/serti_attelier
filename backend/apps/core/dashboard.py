@@ -89,7 +89,13 @@ NAVIGATION: list[dict[str, Any]] = [
                 "icon": "home",
                 "link": reverse_lazy("admin:index"),
                 "permission": lambda request: request.user.is_active and request.user.is_staff,
-            }
+            },
+            {
+                "title": _("Guía de uso"),
+                "icon": "menu_book",
+                "link": reverse_lazy("admin-guide"),
+                "permission": lambda request: request.user.is_active and request.user.is_staff,
+            },
         ]
     },
     {
@@ -165,7 +171,7 @@ NAVIGATION: list[dict[str, Any]] = [
                 "active": web_active("cms-translations"),
                 "permission": lambda request: request.user.has_perm("cms.edit_content"),
             },
-            item("Página de inicio", "web", "cms.homesection"),
+            # The home page is edited in the visual editor; its old list stays reachable by URL.
             item("Páginas", "article", "cms.page"),
             {
                 "title": _("Historial de publicaciones"),

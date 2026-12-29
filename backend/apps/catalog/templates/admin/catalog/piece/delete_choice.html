@@ -18,7 +18,7 @@
       <span class="material-symbols-outlined ca-pdel-icon" aria-hidden="true">inventory_2</span>
       <h3>Archivar</h3>
       <p>Sale de la tienda y de los buscadores. Conserva fotos, pedidos e historial.</p>
-      <ul><li>Se puede restaurar cuando quieras</li><li>Sus enlaces dejan de mostrarla</li></ul>
+      <ul><li>No se podrá volver a publicar</li><li>Sus enlaces dejan de mostrarla</li></ul>
       <button type="submit" name="action" value="archive" class="ca-pdel-btn is-primary" {% if not can_archive %}disabled{% endif %}>Archivar pieza</button>
     </form>
     <form method="post" class="ca-pdel-card">{% csrf_token %}

@@ -53,6 +53,8 @@ def page(request):
             **admin.site.each_context(request),
             "title": "Avisos de pedidos",
             "page": page,
-            "notices": [serialize_receipt(row) for row in page],
+            "notices": [
+                {**serialize_receipt(row), "when": row.notification.created_at} for row in page
+            ],
         },
     )

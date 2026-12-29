@@ -178,7 +178,7 @@ def pending_translations():
             "en": asset.alt_en,
             "url": reverse("cms-media") + "?" + urlencode({"asset": asset.pk, "language": "en"}),
         }
-        for asset in MediaAsset.objects.all()
+        for asset in MediaAsset.objects.filter(archived=False)
         if asset.alt_es.strip()
         and (not asset.alt_en.strip() or asset.alt_es.strip() == asset.alt_en.strip())
     ]

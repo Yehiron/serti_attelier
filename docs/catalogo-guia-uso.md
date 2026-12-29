@@ -1,5 +1,8 @@
 # Catálogo: guía de uso
 
+> La guía para quien administra la tienda está en el panel: **Guía de uso**
+> (`backend/apps/core/guide.py`). Este documento conserva el detalle técnico del catálogo.
+
 ## Crear una pieza
 
 1. Entra a **Catálogo → Piezas → Nueva pieza**.
@@ -74,7 +77,7 @@ su espacio: centra el motivo de la foto y revisa la presentación.
 | Consultar Historial de la pieza o clasificación | Sí | Sí | Sí |
 
 La Propietaria también administra usuarios y roles. En Ajustes → Auditoría puede consultar la auditoría general en modo de solo lectura, buscar registros y filtrarlos por acción, fecha o responsable.
-Contenido puede editar y publicar contenido de la página web; eso no le permite
+Contenido puede editar contenido de la página web, pero no publicarlo; tampoco puede
 publicar piezas. Operaciones puede consultar ese contenido, sin editarlo.
 
 ## Historial

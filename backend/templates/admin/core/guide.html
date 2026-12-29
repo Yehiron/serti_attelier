@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'core/guide.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'core/guide.js' %}" defer></script>{% endblock %}
+{% block content %}<div class="gu" data-guide>
+<header class="gu-head"><div><h1>Guía de uso</h1><p>Cómo administrar SERTI, paso a paso.{% if roles %} Ves los temas de tu rol: {{ roles }}.{% endif %}</p></div><button type="button" class="gu-button gu-print" data-guide-print hidden>Imprimir o guardar en PDF</button></header>
+<div class="gu-search" data-guide-search hidden><label class="gu-sr" for="gu-q">Buscar en la guía</label><input id="gu-q" type="search" placeholder="¿Qué quieres hacer? Por ejemplo: cambiar precio" autocomplete="off"><p data-guide-count role="status"></p></div>
+<nav class="gu-index" aria-label="Temas de la guía">{% for chapter in chapters %}<section><h2><span class="material-symbols-outlined" aria-hidden="true">{{ chapter.icon }}</span>{{ chapter.title }}</h2><ul>{% for topic in chapter.topics %}<li><a href="#{{ topic.slug }}">{{ topic.title }}</a></li>{% endfor %}</ul></section>{% endfor %}</nav>
+{% for chapter in chapters %}<section class="gu-chapter" data-guide-chapter><h2>{{ chapter.title }}</h2>
+{% for topic in chapter.topics %}<details class="gu-topic" id="{{ topic.slug }}" data-guide-topic><summary><span><strong>{{ topic.title }}</strong><small>{{ topic.summary }}</small></span></summary>
+<div class="gu-body{% if topic.image %} gu-with-image{% endif %}"><div>
+{% if topic.steps %}<ol class="gu-steps">{% for step in topic.steps %}<li><span>{{ step }}</span></li>{% endfor %}</ol>{% endif %}
+{% if topic.rows %}<div class="gu-table"><table><thead><tr>{% for cell in topic.head %}<th scope="col">{{ cell }}</th>{% endfor %}</tr></thead><tbody>{% for row in topic.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if topic.warning %}<p class="gu-warning"><b>Cuidado:</b> {{ topic.warning }}</p>{% endif %}
+{% if topic.notes %}<div class="gu-notes"><h3>Ten en cuenta</h3><ul>{% for note in topic.notes %}<li>{{ note }}</li>{% endfor %}</ul></div>{% endif %}
+{% if topic.url %}<a class="gu-button gu-go" href="{{ topic.url }}">{{ topic.link_label }} →</a>{% endif %}
+</div>{% if topic.image %}<a class="gu-shot" href="{% static topic.image %}" target="_blank" rel="noopener"><img src="{% static topic.image %}" alt="{{ topic.image_alt }}" width="1200" height="750" loading="lazy"><small>Datos de ejemplo. Toca para ampliar.</small></a>{% endif %}</div></details>{% endfor %}</section>{% endfor %}
+</div>{% endblock %}

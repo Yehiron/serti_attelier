@@ -22,7 +22,7 @@ from apps.catalog.models import (
     PieceRelation,
     PieceVideo,
 )
-from apps.cms.models import MediaAsset
+from apps.cms.models import MediaAsset, Redirect
 from apps.inquiries.models import ContactInquiry
 from apps.inventory.models import PieceReservation, PieceStatusChange
 from apps.notifications.models import (
@@ -129,6 +129,12 @@ class Command(BaseCommand):
                 pieces__isnull=False
             )
             self.stdout.write(f"materiales de prueba: {materials.delete()[0]}")
+
+            # Renaming or deleting a test piece leaves an automatic redirect behind.
+            redirects = Redirect.objects.filter(
+                from_path__regex=r"^/(es/piezas/pieza-e2e|en/pieces/e2e-piece)-[0-9a-f]{8}"
+            )
+            self.stdout.write(f"redirecciones de prueba: {redirects.delete()[0]}")
 
             # cms-phase4 uploads covers named «Portada de prueba <ms>». Publication history keeps
             # referencing them, so they cannot be deleted; archiving hides them from the library.

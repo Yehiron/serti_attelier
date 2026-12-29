@@ -14,9 +14,11 @@ from apps.cms.editor_api import photo as editor_photo
 from apps.cms.history import history
 from apps.cms.publishing import review_publish
 from apps.cms.registry_view import section_registry
+from apps.core.guide import guide_page
 from apps.notifications import views as notification_views
 
 urlpatterns: list[URLPattern | URLResolver] = [
+    path(settings.ADMIN_URL + "guia/", admin.site.admin_view(guide_page), name="admin-guide"),
     path(
         settings.ADMIN_URL + "redirecciones/",
         admin.site.admin_view(phase6_views.redirects),
