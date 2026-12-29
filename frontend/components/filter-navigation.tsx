@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useTransition } from 'react';
+import { useLinkStatus } from 'next/link';
 import { useRouter } from 'next/navigation';
 
 /**
@@ -39,5 +40,17 @@ export function FilterNavigation() {
     document.addEventListener('submit', submit);
     return () => document.removeEventListener('submit', submit);
   }, [router]);
+  return null;
+}
+
+/** Inside a filter link (the stone capsules on the category cover): dims the results while they load. */
+export function FilterLinkPending() {
+  const { pending } = useLinkStatus();
+  useEffect(() => {
+    if (!pending) return;
+    const results = document.querySelector('.listing-results');
+    results?.setAttribute('data-pending', '');
+    return () => results?.removeAttribute('data-pending');
+  }, [pending]);
   return null;
 }

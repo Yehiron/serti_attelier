@@ -82,3 +82,29 @@ test('los filtros se aplican sin recargar ni subir la página', async ({ page },
   expect(await page.evaluate(() => (window as unknown as { marker?: string }).marker)).toBe('misma-página');
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
 });
+
+test('las cápsulas de piedra de la portada filtran sin mover la página', async ({ page }) => {
+  await page.goto('/es/joyeria/anillos', { waitUntil: 'networkidle' });
+  // By name: an active capsule's link drops its stone (tapping it again clears the filter).
+  const stones = await page.locator('.listing-banner__chips a[href*="stone="]').evaluateAll(links => links.map(link => ({
+    name: link.textContent!.trim(), slug: new URL((link as HTMLAnchorElement).href).searchParams.get('stone')!,
+  })));
+  expect(stones.length).toBeGreaterThan(1);
+  await page.evaluate(() => {
+    (window as unknown as { marker: string }).marker = 'misma-página';
+    const top = document.querySelector('.listing-banner__chips')!.getBoundingClientRect().top;
+    window.scrollTo({ top: window.scrollY + top - 170, behavior: 'instant' });
+  });
+  const y = await page.evaluate(() => window.scrollY);
+  expect(y).toBeGreaterThan(50);
+  for (const { name, slug } of stones.slice(0, 2)) {
+    const chip = page.locator('.listing-banner__chips').getByRole('link', { name, exact: true });
+    await chip.click();
+    await expect(page).toHaveURL(new RegExp(`stone=${slug}(&|$)`));
+    await expect(chip).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.listing-results')).not.toHaveAttribute('data-pending');
+    await page.waitForTimeout(400); // A smooth scroll would still be moving here.
+    expect(await page.evaluate(() => window.scrollY)).toBe(y);
+  }
+  expect(await page.evaluate(() => (window as unknown as { marker?: string }).marker)).toBe('misma-página');
+});
