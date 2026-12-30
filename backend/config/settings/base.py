@@ -162,8 +162,9 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
     "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
 ]
-# Dashboard two-factor policy. Always on outside local development (see dev.py).
-ADMIN_2FA_REQUIRED = True
+# Dashboard two-factor policy. Off by the owner's decision (2026-12-30): password only.
+# Set ADMIN_2FA_REQUIRED=true in the environment to ask for the 6-digit code again.
+ADMIN_2FA_REQUIRED = env.bool("ADMIN_2FA_REQUIRED", default=False)
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesStandaloneBackend",
     "django.contrib.auth.backends.ModelBackend",

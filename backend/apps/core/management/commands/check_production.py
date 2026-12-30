@@ -74,10 +74,14 @@ class Command(BaseCommand):
         if database_ok and migrations_ok:
             try:
                 owners = User.objects.filter(is_active=True, groups__name=PROPIETARIO)
-                report(
-                    "Propietario activo con TOTP confirmado",
-                    TOTPDevice.objects.filter(user__in=owners, confirmed=True).exists(),
-                )
+                report("Propietario activo", owners.exists())
+                if settings.ADMIN_2FA_REQUIRED:
+                    report(
+                        "Propietario activo con TOTP confirmado",
+                        TOTPDevice.objects.filter(user__in=owners, confirmed=True).exists(),
+                    )
+                else:
+                    report("Verificación en dos pasos del panel", False, warning=True)
                 pages = published_pages()
                 kinds = {page.kind for page, revision in pages}
                 for kind in ("terms", "privacy"):

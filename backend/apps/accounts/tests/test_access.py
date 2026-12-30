@@ -314,20 +314,26 @@ def test_unverified_session_does_not_see_dashboard_sections(client: Client, staf
 
 
 @override_settings(ADMIN_2FA_REQUIRED=False)
-def test_two_factor_can_be_disabled_for_local_development(client: Client, staff: User) -> None:
+def test_password_is_enough_without_two_factor(client: Client, staff: User) -> None:
     staff.is_superuser = True
     staff.save()
-    TOTPDevice.objects.create(user=staff, confirmed=True)
+    index = reverse("admin:index")
+    assert client.get(index).status_code == 302
     login(client, staff)
-    assert client.get(reverse("admin:index")).status_code == 200
+    assert client.get(index).status_code == 200
+    # A device linked earlier is kept, but neither asked for nor offered.
+    TOTPDevice.objects.create(user=staff, confirmed=True)
+    assert client.get(index).status_code == 200
+    for name in ("admin-2fa-setup", "admin-2fa-verify"):
+        assert client.get(reverse(name)).headers["Location"] == index
+    page = client.get(reverse("admin:accounts_user_change", args=[staff.pk]))
+    assert page.context["inline_admin_formsets"] == []
 
 
-def test_two_factor_is_required_outside_development() -> None:
-    # Only the development module may relax it; production inherits the base default.
+def test_two_factor_is_off_by_default_and_can_be_turned_on() -> None:
     folder = settings.BASE_DIR / "config" / "settings"
+    assert 'env.bool("ADMIN_2FA_REQUIRED", default=False)' in (folder / "base.py").read_text()
     assert "ADMIN_2FA_REQUIRED" not in (folder / "prod.py").read_text()
-    assert "ADMIN_2FA_REQUIRED" not in (folder / "test.py").read_text()
-    assert settings.ADMIN_2FA_REQUIRED is True
 
 
 def test_entry_pages_share_the_design(client: Client, staff: User) -> None:

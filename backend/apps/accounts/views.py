@@ -54,6 +54,8 @@ def safe_next(request: HttpRequest) -> str:
 @csrf_protect
 @staff_member_required(login_url=reverse_lazy("admin:login"))  # type: ignore[untyped-decorator]  # Django decorator lacks typing.
 def setup(request: HttpRequest) -> HttpResponse:
+    if not settings.ADMIN_2FA_REQUIRED:
+        return redirect(safe_next(request))
     if confirmed_devices(request.user).exists():
         return redirect("admin-2fa-verify")
     device = setup_device(request.user)
@@ -65,6 +67,8 @@ def setup(request: HttpRequest) -> HttpResponse:
 @csrf_protect
 @staff_member_required(login_url=reverse_lazy("admin:login"))  # type: ignore[untyped-decorator]  # Django decorator lacks typing.
 def verify(request: HttpRequest) -> HttpResponse:
+    if not settings.ADMIN_2FA_REQUIRED:
+        return redirect(safe_next(request))
     devices = confirmed_devices(request.user)
     device = devices.first()
     if device is None:

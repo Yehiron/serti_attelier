@@ -56,7 +56,7 @@ Referencias: OWASP ASVS 4.0 (nivel 2 como objetivo), *checklist* de despliegue d
 | Auditoría general (lectura) | ✅ | — | — |
 | Historial de una pieza o taxonomía que puede consultar | ✅ | ✅ | ✅ |
 
-Con `ADMIN_2FA_REQUIRED=True` (configuración base), el segundo factor es obligatorio para el personal que accede al dashboard.
+El dashboard pide solo usuario y contraseña: la verificación en dos pasos está desactivada por decisión del propietario (2026-12-30). Con `ADMIN_2FA_REQUIRED=true` en el entorno vuelve a ser obligatoria.
 
 ## Configuración
 

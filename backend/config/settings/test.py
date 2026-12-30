@@ -6,6 +6,9 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 
+# The shop runs without it, but the optional 6-digit code must keep working.
+ADMIN_2FA_REQUIRED = True
+
 # Keep Axes active: authentication tests use HTTP login requests (or force_login),
 # because Axes requires authenticate(request=...) rather than Client.login().
 

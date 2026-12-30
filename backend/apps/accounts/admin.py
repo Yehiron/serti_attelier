@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast
 
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.admin import GroupAdmin as DjangoGroupAdmin
@@ -84,9 +85,8 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):  # type: ignore[misc]  # Unfold has 
     def get_inlines(
         self, request: HttpRequest, obj: User | None = None
     ) -> tuple[type[TeammateDeviceInline], ...]:
-        return (
-            (TeammateDeviceInline,) if obj and TOTPDevice.objects.filter(user=obj).exists() else ()
-        )
+        shown = settings.ADMIN_2FA_REQUIRED and obj and TOTPDevice.objects.filter(user=obj).exists()
+        return (TeammateDeviceInline,) if shown else ()
 
     form = UserChangeForm
     add_form = UserCreationForm

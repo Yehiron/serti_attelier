@@ -57,15 +57,12 @@ CHAPTERS: tuple[Chapter, ...] = (
             Topic(
                 "entrar",
                 "Entrar al panel",
-                "Tu usuario, tu contraseña y el código del celular.",
+                "Con tu usuario y tu contraseña.",
                 (
                     "Abre la dirección del panel que te entregaron y guárdala en favoritos. "
                     "No la publiques ni la compartas.",
                     "Escribe tu usuario y tu contraseña.",
-                    "La primera vez verás un código QR. Escanéalo con una aplicación de "
-                    "autenticación, como Google Authenticator, y escribe el código de 6 números.",
-                    "Desde entonces, cada vez que entres te pedirá el código que muestra "
-                    "la aplicación.",
+                    "Si pasas 30 minutos sin usar el panel, se cierra solo: vuelve a entrar.",
                 ),
                 (
                     "El menú está a la izquierda. En el celular se abre con el botón de arriba "
@@ -73,8 +70,8 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "Cada persona debe tener su propio usuario. Así queda claro quién hizo "
                     "cada cambio.",
                 ),
-                "Nunca compartas tu contraseña ni el código de 6 números, aunque te digan que "
-                "es soporte.",
+                "Con tu contraseña se entra a todo el panel. Usa una larga que no tengas en otro "
+                "sitio y nunca la compartas, aunque te digan que es soporte.",
             ),
             Topic(
                 "cada-dia",
@@ -569,16 +566,18 @@ CHAPTERS: tuple[Chapter, ...] = (
                 permission=VIEW_ORDERS,
             ),
             Topic(
-                "perdi-celular",
-                "«Perdí el celular o cambié de teléfono»",
-                "Sin el código no puedes entrar, pero otra persona puede ayudarte.",
+                "olvide-contrasena",
+                "«Olvidé mi contraseña»",
+                "Puedes crear una nueva sin ayuda.",
                 (
-                    "Pide ayuda a otra persona con rol **Propietario**.",
-                    "Ella entra a **Equipo** y abre tu usuario.",
-                    "En **Verificación en dos pasos**, elimina el dispositivo y guarda.",
-                    "Entra de nuevo: verás un código QR para configurar el celular nuevo.",
+                    "En la pantalla de entrada, toca **¿Olvidaste tu contraseña?**",
+                    "Escribe el correo de tu cuenta.",
+                    "Abre el enlace que te llega y crea la contraseña nueva.",
                 ),
-                ("Si no hay otro Propietario, hay que pedir ayuda a soporte técnico.",),
+                (
+                    "Si no llega, revisa la carpeta de correo no deseado.",
+                    "Después de 5 intentos fallidos, el acceso se pausa 30 minutos.",
+                ),
             ),
             Topic(
                 "no-veo-cambio",
