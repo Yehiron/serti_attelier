@@ -5,7 +5,7 @@ for (const width of [320, 360, 390, 414]) {
     await page.setViewportSize({ width, height: 740 });
     await page.goto('/es/joyeria');
     await expect(page.locator('main.listing-page')).toBeVisible();
-    const paths = ['/es', '/es/joyeria', '/es/buscar?q=anillo', '/es/contacto', '/es/historia', '/es/personaliza', '/es/deseos', '/es/carrito', '/es/checkout', '/es/legal/terminos', '/es/no-existe'];
+    const paths = ['/es', '/es/joyeria', '/es/buscar?q=anillo', '/es/contacto', '/es/personaliza', '/es/deseos', '/es/carrito', '/es/checkout', '/es/legal/terminos', '/es/no-existe'];
     for (const prefix of ['/es/piezas/', '/es/colecciones/', '/es/piedras/']) {
       const link = page.locator(`a[href^="${prefix}"]`).first();
       await expect(link).toHaveCount(1);

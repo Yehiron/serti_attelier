@@ -81,6 +81,8 @@ class SectionType:
     multiple: bool = True
     documents: tuple[str, ...] = ("home",)
     storage: str = "columns"
+    # Existing sections of a retired type still work; new ones cannot be added.
+    retired: bool = False
 
 
 def text(key, label, max=300, *, required=False, type="short_text"):
@@ -112,8 +114,10 @@ FAQ_FIELDS = (
 )
 
 
-def legacy(kind, name, description, icon, fields, public, slots=()):
-    return SectionType(kind, name, description, icon, fields, PUB_TITLE + public, slots)
+def legacy(kind, name, description, icon, fields, public, slots=(), retired=False):
+    return SectionType(
+        kind, name, description, icon, fields, PUB_TITLE + public, slots, retired=retired
+    )
 
 
 REGISTRY: dict[str, SectionType] = {
@@ -192,6 +196,7 @@ REGISTRY: dict[str, SectionType] = {
                 (TITLE, BODY, IMAGE, CTA),
                 (("body", "string"), *PUB_IMAGE),
                 (ImageSlot("image", "Foto"),),
+                retired=kind == "story",
             )
             for kind, name, icon in (
                 ("story", "Historia", "auto_stories"),

@@ -173,7 +173,6 @@ class PageSerializer(serializers.Serializer[Any]):
             "returns",
             "shipping",
             "cookies",
-            "manufacturer",
             "personalize",
             "contact",
         ]

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login C · Paseo</title><link rel="stylesheet" href="comun.css"><style>
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:100%;background:var(--ink);color:var(--cream)}
+.foto{position:relative;overflow:hidden;min-height:260px}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 45%;animation:pasea 3s var(--ease) both}
+@keyframes pasea{from{transform:scale(1.06) translateX(1.5%);opacity:0}}
+main{padding:34px clamp(28px,4.5vw,72px) 22px}
+form{display:grid;grid-template-columns:minmax(250px,1.15fr) 1fr 1fr auto;gap:0 40px;align-items:end}
+#paso2{grid-template-columns:minmax(250px,1.6fr) 1fr auto}
+h1{font-size:40px;color:var(--gold)}.nota{margin-top:6px;max-width:44ch}
+.boton{background:var(--gold);color:var(--ink)}.boton:hover{background:#fff3cf}
+.error{grid-column:2/-1;margin-top:18px;color:var(--cream)}
+.base{display:flex;align-items:center;gap:32px;margin-top:26px}.base img{width:112px;margin-right:auto}
+@media(max-width:1000px){body{grid-template-rows:38svh auto}.foto{min-height:0}.foto img{object-position:22% 50%}main{padding:28px 24px 20px}form,#paso2{grid-template-columns:1fr;gap:22px}.boton{width:100%}.error{grid-column:1;margin:0;order:-1}form header{order:-2}.base{flex-wrap:wrap;gap:4px 24px;margin-top:18px}.base:after{content:'';width:100%;order:8}.base img{width:100px;margin:10px 0 0;order:9}}
+</style></head>
+<body><div class="foto"><img src="img/volante.webp" alt=""></div><main><form class="paso" id="paso1"><header><h1>Hola de nuevo</h1><p class="nota">Entra para administrar la tienda.</p></header><label class="campo"><span>Usuario</span><input id="usuario" autocomplete="username" autocapitalize="none" required></label><div class="campo clave"><label for="clave"><span>Contraseña</span></label><input id="clave" type="password" autocomplete="current-password" required><button type="button" class="enlace ver" aria-pressed="false">Mostrar</button></div><button class="boton">Entrar</button><p class="error" id="error" role="alert" hidden>El usuario o la contraseña no coinciden. Revisa las mayúsculas e inténtalo otra vez.</p></form><form class="paso" id="paso2" hidden><header><h1>Confirma que eres tú</h1><p class="nota">Escribe el código que muestra tu aplicación de autenticación.</p></header><label class="campo codigo"><span>Código de 6 números</span><input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="boton">Verificar</button></form><div class="base"><img src="img/wordmark-gold.webp" alt="SERTI Jewelry Attelier"><a id=olvido href="#">¿Olvidaste tu contraseña?</a><button type="button" class="enlace" id="atras">Usar otra cuenta</button><a class="sitio" href="#">Volver a la tienda</a></div></main><script src="comun.js"></script></body></html>

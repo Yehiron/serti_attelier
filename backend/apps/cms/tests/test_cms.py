@@ -72,7 +72,7 @@ def get(client: Client, path: str, **params: Any) -> Any:
         ("collection", "/es/colecciones/anillo", "/en/collections/ring"),
         ("piece", "/es/piezas/anillo", "/en/pieces/ring"),
         ("personalize", "/es/personaliza", "/en/customize"),
-        ("story", "/es/historia", "/en/story"),
+        ("story", "/es", "/en"),  # Retired: old links lead home.
         ("contact", "/es/contacto", "/en/contact"),
         ("wishlist", "/es/deseos", "/en/wishlist"),
         ("search", "/es/buscar", "/en/search"),
@@ -297,7 +297,7 @@ def test_page_publication_restore_and_alternates(cms_actor, actor: User, client:
 
 @pytest.mark.parametrize(
     ("kind", "path"),
-    [("manufacturer", "/en/story"), ("contact", "/en/contact"), ("personalize", "/en/customize")],
+    [("contact", "/en/contact"), ("personalize", "/en/customize")],
 )
 def test_fixed_page_routes(cms_actor, kind: str, path: str, actor: User, client: Client) -> None:
     page = Page.objects.get(kind=kind)
@@ -476,10 +476,10 @@ def test_admin_preview_and_actions(actor: User) -> None:
     query = parse_qs(urlparse(target).query)
     assert query["path"] == ["/es"]
     assert verify_token(query["token"][0]) == actor
-    page = Page.objects.get(kind="manufacturer")
+    page = Page.objects.get(kind="contact")
     page_admin = PageAdmin(Page, admin.site)
     assert parse_qs(urlparse(page_admin.preview(request, page.pk)["Location"]).query)["path"] == [
-        "/es/historia"
+        "/es/contacto"
     ]
     user = User.objects.create_user(username="reader", email="reader@example.com", is_staff=True)
     request.user = user
@@ -548,7 +548,8 @@ def test_section_images_match_the_frame_they_are_shown_in(
 
 
 def test_seed_content() -> None:
-    assert Page.objects.count() == 8
+    assert Page.objects.count() == 7
+    assert Page.all_objects.count() == 8
     # 0013 publishes Personaliza with its seeded steps/FAQ so the store does not change.
     assert set(Page.objects.exclude(status="draft").values_list("kind", flat=True)) == {
         "personalize"

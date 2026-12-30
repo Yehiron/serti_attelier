@@ -1,0 +1,28 @@
+{% load i18n static %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{{ title }}{% endblock %} | SERTI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="NONE,NOARCHIVE">
+  <meta name="theme-color" content="#651c32">
+  <link rel="icon" href="{% static 'core/brand/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'unfold/fonts/inter/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'core/auth.css' %}">
+  <script src="{% static 'core/auth.js' %}" defer></script>
+</head>
+<body>
+  <img class="flor i" src="{% static 'core/brand/floral-olive.webp' %}" width="560" height="380" alt="">
+  <img class="flor d" src="{% static 'core/brand/floral-olive.webp' %}" width="560" height="380" alt="">
+  <main>
+    <img class="orn" src="{% static 'core/brand/ornament-gold.webp' %}" width="560" height="208" alt="">
+    <img class="marca" src="{% static 'core/brand/wordmark-gold.webp' %}" width="320" height="103" alt="SERTI Jewelry Attelier">
+    <div class="panel">
+      <header><h1>{% block heading %}{% endblock %}</h1>{% block intro %}{% endblock %}</header>
+      {% for message in messages %}<p class="aviso" role="status">{{ message }}</p>{% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+    <a class="enlace" href="/">{% translate "Volver a la tienda" %}</a>
+  </main>
+</body>
+</html>

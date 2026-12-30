@@ -25,13 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         else add(href(key, current, item.slug), undefined, item.updated_at ?? undefined);
       }
     }
-    for (const kind of ['terms', 'privacy', 'returns', 'shipping', 'cookies', 'manufacturer', 'contact', 'personalize']) {
+    for (const kind of ['terms', 'privacy', 'returns', 'shipping', 'cookies', 'contact', 'personalize']) {
       try {
         const page = await getPublishedPageByKind(current, kind);
         if (!page.seo?.noindex) add(page.alternates[current], page.alternates, page.updated_at);
       } catch (error) {
         if (!(error instanceof ApiError && error.status === 404)) throw error;
-        const route = { manufacturer: 'story', personalize: 'personalize', contact: 'contact' }[kind] as RouteKey | undefined;
+        const route = { personalize: 'personalize', contact: 'contact' }[kind] as RouteKey | undefined;
         if (route) { const languages = { es: href(route, 'es'), en: href(route, 'en') }; add(languages[current], languages); }
       }
     }

@@ -414,7 +414,7 @@ CHAPTERS: tuple[Chapter, ...] = (
             Topic(
                 "paginas",
                 "Menús y otras páginas",
-                "Historia, contacto, envíos y textos legales.",
+                "Personaliza, contacto, envíos y textos legales.",
                 (
                     "Entra a **Editor visual** y elige la página arriba, en **Página**.",
                     "Cambia los textos y publica igual que en el inicio.",

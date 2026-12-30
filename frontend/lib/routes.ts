@@ -4,7 +4,7 @@ export const routes = {
   home: ['', ''], catalog: ['joyeria', 'jewelry'], category: ['joyeria', 'jewelry'],
   stone: ['piedras', 'stones'], collection: ['colecciones', 'collections'],
   piece: ['piezas', 'pieces'], personalize: ['personaliza', 'customize'],
-  story: ['historia', 'story'], contact: ['contacto', 'contact'],
+  contact: ['contacto', 'contact'],
   cart: ['carrito', 'cart'], checkout: ['checkout', 'checkout'], order: ['pedido', 'order'],
   wishlist: ['deseos', 'wishlist'], search: ['buscar', 'search'], legal: ['legal', 'legal'],
 } as const;
@@ -13,9 +13,12 @@ export function href(key: RouteKey, locale: Locale, slug?: string) {
   const segment = routes[key][locale === 'es' ? 0 : 1];
   return `/${locale}${segment ? `/${segment}` : ''}${slug ? `/${encodeURIComponent(slug)}` : ''}`;
 }
+/** «Nuestra historia» was retired: old links and search results lead to the home page. */
+const retired = new Set(['historia', 'story']);
 export function routeDecision(pathname: string): { kind: 'next' | 'rewrite' | 'redirect'; pathname: string } {
   const [, language, segment, ...tail] = pathname.split('/');
   if (language !== 'es' && language !== 'en') return { kind: 'next', pathname };
+  if (retired.has(segment)) return { kind: 'redirect', pathname: `/${language}` };
   const index = language === 'es' ? 0 : 1;
   const pair = Object.values(routes).find(p => segment && p.includes(segment as never));
   if (!pair) return { kind: 'next', pathname };

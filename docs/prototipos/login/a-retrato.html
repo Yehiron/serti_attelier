@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login A · Retrato</title><link rel="stylesheet" href="comun.css"><style>
+body{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);min-height:100%}
+.foto{position:relative;overflow:hidden;background:#15110e}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;animation:acerca 2.4s var(--ease) both}
+@keyframes acerca{from{transform:scale(1.07);opacity:0}}
+main{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:44px clamp(32px,6.5vw,112px)}
+.marca{width:150px}
+form{display:grid;gap:28px;max-width:400px;width:100%}
+h1{font-size:clamp(44px,4.4vw,64px);color:var(--wine)}
+.pie{display:grid;gap:12px;margin-top:8px;justify-items:start}.pie .boton{width:100%}
+@media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:32svh auto}.foto img{object-position:50% 70%}main{padding:28px 24px 24px;gap:28px;justify-content:flex-start}.marca{width:116px}form{max-width:none;gap:22px}h1{font-size:40px}}
+</style></head>
+<body><div class="foto"><img src="img/mano.webp" alt=""></div><main><img class="marca" src="img/wordmark-wine.webp" alt="SERTI Jewelry Attelier"><form class="paso" id="paso1"><header><h1>Hola de nuevo</h1><p class="nota">Entra para administrar la tienda.</p></header><p class="error" id="error" role="alert" hidden>El usuario o la contraseña no coinciden. Revisa las mayúsculas e inténtalo otra vez.</p><label class="campo"><span>Usuario</span><input id="usuario" autocomplete="username" autocapitalize="none" required></label><div class="campo clave"><label for="clave"><span>Contraseña</span></label><input id="clave" type="password" autocomplete="current-password" required><button type="button" class="enlace ver" aria-pressed="false">Mostrar</button></div><div class="pie"><button class="boton">Entrar</button><a href="#">¿Olvidaste tu contraseña?</a></div></form><form class="paso" id="paso2" hidden><header><h1>Confirma que eres tú</h1><p class="nota">Escribe el código que muestra tu aplicación de autenticación.</p></header><label class="campo codigo"><span>Código de 6 números</span><input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><div class="pie"><button class="boton">Verificar</button><button type="button" class="enlace" id="atras">Usar otra cuenta</button></div></form><a class="sitio" href="#">Volver a la tienda</a></main><script src="comun.js"></script></body></html>

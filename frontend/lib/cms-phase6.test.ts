@@ -66,7 +66,7 @@ for (const current of ['es', 'en'] as const) test(`migración del menú conserva
     { label: dict.nav.catalog, href: href('catalog', current), external: false, dropdown: 'catalog' },
     { label: dict.nav.stones, href: href('catalog', current), external: false, dropdown: 'stones' },
     { label: dict.nav.collections, href: href('catalog', current), external: false, dropdown: 'collections' },
-    ...(['personalize', 'story', 'contact'] as const).map(key => ({ label: dict.nav[key], href: href(key, current), external: false, dropdown: null })),
+    ...(['personalize', 'contact'] as const).map(key => ({ label: dict.nav[key], href: href(key, current), external: false, dropdown: null })),
   ];
   const Navigation = loadNavigation(current);
   const render = (published?: CmsMenuItem[]) => renderToStaticMarkup(h(Navigation, { locale: current, dict, taxonomy, items: published }));
@@ -78,7 +78,7 @@ for (const current of ['es', 'en'] as const) test(`migración del menú conserva
     menu('catalog', dict.nav.catalog, [link(href('catalog', current), dict.ui.all), ...taxonomy.categories.map(x => h('div', { key: x.slug }, link(href('category', current, x.slug), x.name), ...x.children.map(c => link(href('category', current, c.slug), c.name, { className: 'subcategory', key: c.slug }))))]),
     menu('stones', dict.nav.stones, taxonomy.stones.map(x => link(href('stone', current, x.slug), x.name, { key: x.slug }))),
     menu('collections', dict.nav.collections, taxonomy.collections.map(x => link(href('collection', current, x.slug), x.name, { key: x.slug }))),
-    ...(['personalize', 'story', 'contact'] as const).map(key => link(href(key, current), dict.nav[key], { key })),
+    ...(['personalize', 'contact'] as const).map(key => link(href(key, current), dict.nav[key], { key })),
   )).replace(/^<nav>|<\/nav>$/g, '');
   assert.equal(before.match(/<nav[^>]*class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1], historical);
   assert.match(render([{ label: 'Publicado', href: `/${current}/direccion-publicada`, external: false, dropdown: null }]), new RegExp(`href="/${current}/direccion-publicada"`));

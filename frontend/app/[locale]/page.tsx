@@ -41,7 +41,6 @@ export default async function Home() {
       { id: 'statement', kind: 'statement', schema_version: 1, title: dict.home.statement, body: dict.home.statementBody },
       { id: 'stones', kind: 'stone_panels', schema_version: 1, title: dict.home.stones, subtitle: dict.home.stonesSubtitle, stones: taxonomy.stones.map(x => ({ ...x, description: '', image: x.cover_image ? { src: x.cover_image, srcset: '', width: 2400, height: 1350, alt: x.name } : null, href: href('stone', current, x.slug) })) },
       { id: 'new', kind: 'collection_rail', schema_version: 1, title: dict.home.newest, subtitle: dict.home.newestSubtitle, collection: { slug: '', name: dict.nav.catalog, href: href('catalog', current) }, pieces: catalog.results },
-      { id: 'story', kind: 'story', schema_version: 1, title: dict.home.storyTitle, body: dict.home.storyBody, image: null, cta: { label: dict.nav.story, href: href('story', current), external: false } },
       { id: 'personalize', kind: 'personalize', schema_version: 1, title: dict.home.customTitle, body: dict.home.customBody, image: null, cta: { label: dict.nav.personalize, href: href('personalize', current), external: false } },
     ] satisfies Section[];
   }

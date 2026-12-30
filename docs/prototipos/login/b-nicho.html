@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login B · Nicho</title><link rel="stylesheet" href="comun.css"><style>
+html{overflow-x:clip}body{display:grid;place-items:end center;min-height:100%;overflow-x:clip;background:var(--paper);position:relative}
+.flor{position:absolute;width:min(47vw,660px);opacity:.5;top:50%;translate:0 -50%;pointer-events:none}
+.flor.i{left:max(-150px,-10vw)}.flor.d{right:max(-150px,-10vw)}
+main{position:relative;width:min(520px,100%);min-height:min(94svh,840px);padding:58px 74px 26px;background:var(--wine);color:var(--cream);border-radius:260px 260px 0 0;display:flex;flex-direction:column;align-items:center;gap:26px;animation:alza 1.1s var(--ease) both}
+@keyframes alza{from{transform:translateY(60px);opacity:0}}
+main:before{content:"";position:absolute;inset:14px 14px 0;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-bottom:0;border-radius:246px 246px 0 0;pointer-events:none}
+.orn{width:190px}.marca{width:158px;margin-top:-16px}
+form{display:grid;gap:22px;width:100%;position:relative;margin-block:auto}
+header{text-align:center}h1{font-size:40px;color:var(--gold)}.nota{margin-inline:auto}
+.error{color:var(--cream)}
+.pie{display:grid;gap:8px;justify-items:center;margin-top:6px}.boton{width:100%;background:var(--gold);color:var(--ink)}.boton:hover{background:#fff3cf}
+.sitio{position:relative}
+.codigo{text-align:center}.codigo input{text-align:center;text-indent:.32em}
+@media(max-width:560px){body{background:var(--wine);place-items:stretch}.flor{display:none}main{min-height:100svh;padding:44px 34px 20px;border-radius:0}main:before{inset:12px 12px 0;border-radius:50vw 50vw 0 0}h1{font-size:36px}}
+</style></head>
+<body><img class="flor i" src="img/floral-olive.webp" alt=""><img class="flor d" src="img/floral-olive.webp" alt=""><main><img class="orn" src="img/ornament-gold.webp" alt=""><img class="marca" src="img/wordmark-gold.webp" alt="SERTI Jewelry Attelier"><form class="paso" id="paso1"><header><h1>Hola de nuevo</h1><p class="nota">Entra para administrar la tienda.</p></header><p class="error" id="error" role="alert" hidden>El usuario o la contraseña no coinciden. Revisa las mayúsculas e inténtalo otra vez.</p><label class="campo"><span>Usuario</span><input id="usuario" autocomplete="username" autocapitalize="none" required></label><div class="campo clave"><label for="clave"><span>Contraseña</span></label><input id="clave" type="password" autocomplete="current-password" required><button type="button" class="enlace ver" aria-pressed="false">Mostrar</button></div><div class="pie"><button class="boton">Entrar</button><a href="#">¿Olvidaste tu contraseña?</a></div></form><form class="paso" id="paso2" hidden><header><h1>Confirma que eres tú</h1><p class="nota">Escribe el código que muestra tu aplicación de autenticación.</p></header><label class="campo codigo"><span>Código de 6 números</span><input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><div class="pie"><button class="boton">Verificar</button><button type="button" class="enlace" id="atras">Usar otra cuenta</button></div></form><a class="sitio" href="#">Volver a la tienda</a></main><script src="comun.js"></script></body></html>

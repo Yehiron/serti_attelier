@@ -43,6 +43,8 @@ def validate_items(key, items, *, publishing=False):
         ):
             raise ValidationError("Escribe etiquetas de hasta 40 caracteres en español e inglés.")
         kind = link.get("kind")
+        if kind == "story":
+            raise ValidationError("La página «Nuestra historia» ya no existe. Elige otro destino.")
         if kind == "external" and key != "menu:footer":
             raise ValidationError("Los enlaces externos solo se permiten en el pie de página.")
         if kind in {"stones", "collections", "home"}:
@@ -133,7 +135,9 @@ def restore_menu(publication, actor, request=None, *, expected_version=None):
     require_capability(actor, "restore")
     document = lock_document("menu:" + publication.menu)
     check_version(document, expected_version)
-    document.menu_items = validate_items(document.key, publication.snapshot)
+    document.menu_items = validate_items(
+        document.key, [row for row in publication.snapshot if row["link"]["kind"] != "story"]
+    )
     document.draft_version += 1
     document.updated_by = actor
     document.save(update_fields=["menu_items", "draft_version", "updated_by", "updated_at"])
@@ -166,7 +170,7 @@ def public_menu(key, locale, preview=False):
         taxonomies[kind] = {row.pk: row for row in model.objects.filter(pk__in=ids)} if ids else {}
     result = []
     for row in items:
-        if not row["visible"]:
+        if not row["visible"] or row["link"]["kind"] == "story":
             continue
         link = row["link"]
         kind = link["kind"]
@@ -175,16 +179,12 @@ def public_menu(key, locale, preview=False):
         )
         if kind == "external":
             url = link["url"]
-        elif kind in {"page", "personalize", "story", "contact"}:
+        elif kind in {"page", "personalize", "contact"}:
             page = (
                 pages.get(link.get("target"))
                 if kind == "page"
                 else next(
-                    (
-                        p
-                        for p in pages.values()
-                        if p.kind == {"story": "manufacturer"}.get(kind, kind)
-                    ),
+                    (p for p in pages.values() if p.kind == kind),
                     None,
                 )
             )

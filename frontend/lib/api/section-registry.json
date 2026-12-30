@@ -648,7 +648,8 @@
       "documents": [
         "home"
       ],
-      "storage": "columns"
+      "storage": "columns",
+      "retired": false
     },
     {
       "kind": "statement",
@@ -711,7 +712,8 @@
       "documents": [
         "home"
       ],
-      "storage": "columns"
+      "storage": "columns",
+      "retired": false
     },
     {
       "kind": "stone_panels",
@@ -778,7 +780,8 @@
       "documents": [
         "home"
       ],
-      "storage": "columns"
+      "storage": "columns",
+      "retired": false
     },
     {
       "kind": "collection_rail",
@@ -864,7 +867,8 @@
       "documents": [
         "home"
       ],
-      "storage": "columns"
+      "storage": "columns",
+      "retired": false
     },
     {
       "kind": "story",
@@ -981,7 +985,8 @@
       "documents": [
         "home"
       ],
-      "storage": "columns"
+      "storage": "columns",
+      "retired": true
     },
     {
       "kind": "personalize",
@@ -1098,7 +1103,8 @@
       "documents": [
         "home"
       ],
-      "storage": "columns"
+      "storage": "columns",
+      "retired": false
     },
     {
       "kind": "banner",
@@ -1215,7 +1221,8 @@
       "documents": [
         "home"
       ],
-      "storage": "columns"
+      "storage": "columns",
+      "retired": false
     },
     {
       "kind": "category_grid",
@@ -1282,7 +1289,8 @@
       "documents": [
         "home"
       ],
-      "storage": "columns"
+      "storage": "columns",
+      "retired": false
     },
     {
       "kind": "image_text",
@@ -1486,7 +1494,8 @@
       "documents": [
         "home"
       ],
-      "storage": "props"
+      "storage": "props",
+      "retired": false
     },
     {
       "kind": "faq",
@@ -1584,7 +1593,8 @@
         "home",
         "page:personalize"
       ],
-      "storage": "props_or_page_models"
+      "storage": "props_or_page_models",
+      "retired": false
     },
     {
       "kind": "process",
@@ -1682,7 +1692,8 @@
         "home",
         "page:personalize"
       ],
-      "storage": "props_or_page_models"
+      "storage": "props_or_page_models",
+      "retired": false
     }
   ],
   "seo_slot": {

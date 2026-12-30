@@ -10,7 +10,6 @@
     "stones": "Piedras",
     "collections": "Colecciones",
     "personalize": "Personaliza tus joyas",
-    "story": "Nuestra historia",
     "contact": "Contacto",
     "search": "Buscar",
     "wishlist": "Lista de deseos",
@@ -33,8 +32,6 @@
     "stonesSubtitle": "Tres piedras. Infinitas formas de sentir.",
     "newest": "Encuentros irrepetibles",
     "newestSubtitle": "Una selección de nuestras piezas más recientes.",
-    "storyTitle": "De la tierra, al taller. Del taller, a ti.",
-    "storyBody": "Cada joya nace de la conversación entre una piedra y las manos que le dan forma. Descubre el origen de SERTI.",
     "customTitle": "Tu historia merece una pieza propia.",
     "customBody": "Una ocasión, un recuerdo, una idea. Diseñemos una joya que solo pueda ser tuya.",
     "carousel": {
@@ -120,7 +117,6 @@
     "materials": "Materiales y piedra",
     "measurements": "Medidas",
     "returns": "Envío y devoluciones",
-    "manufacturer": "Conoce nuestro taller",
     "related": "Otras piezas únicas",
     "want": "Quiero esta pieza",
     "cart": "Agregar al carrito",
@@ -168,7 +164,6 @@
   },
   "editorial": {
     "personalizeTitle": "Personaliza tus joyas",
-    "storyTitle": "Nuestra historia",
     "contactTitle": "Contacto",
     "process": "De una idea a tu joya",
     "steps": [

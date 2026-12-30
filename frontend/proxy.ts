@@ -49,7 +49,7 @@ export async function proxy(request: NextRequest) {
     // Resolve missing dynamic resources before the React shell commits status 200.
     const parts = pathname.split('/').filter(Boolean);
     let missingResource = false;
-    const staticSegments = new Set(['joyeria', 'jewelry', 'personaliza', 'customize', 'historia', 'story', 'contacto', 'contact', 'carrito', 'cart', 'checkout', 'deseos', 'wishlist', 'buscar', 'search', 'pedido', 'order', 'legal']);
+    const staticSegments = new Set(['joyeria', 'jewelry', 'personaliza', 'customize', 'contacto', 'contact', 'carrito', 'cart', 'checkout', 'deseos', 'wishlist', 'buscar', 'search', 'pedido', 'order', 'legal']);
     if (decision.kind !== 'redirect' && !request.cookies.has('__prerender_bypass') && isDocumentRequest(request.headers) && request.headers.get(notFoundRenderHeader) !== '1') {
       const segment = parts[1]; const slug = parts[2];
       const dynamic = slug && parts.length === 3 && ['piezas', 'pieces', 'joyeria', 'jewelry', 'piedras', 'stones', 'colecciones', 'collections'].includes(segment);

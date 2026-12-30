@@ -29,6 +29,9 @@ RESERVED = {segment for pair in ROUTES.values() for segment in pair if segment} 
     "favicon",
     "login",
     "logout",
+    # Retired «Nuestra historia»: the storefront redirects both addresses to the home page.
+    "historia",
+    "story",
 }
 
 
@@ -42,7 +45,7 @@ def normalize_slug(value):
 
 
 def legacy_path(kind, locale, slug):
-    route = {"manufacturer": "story", "personalize": "personalize", "contact": "contact"}.get(kind)
+    route = {"personalize": "personalize", "contact": "contact"}.get(kind)
     segment = ROUTES[route][locale == "en"] if route else f"legal/{slug}"
     return f"/{locale}/{segment}"
 
@@ -71,7 +74,6 @@ def prepare_slugs(page):
         if old and getattr(old, field) == getattr(page, field):
             continue
         own_route = {
-            "manufacturer": "story",
             "personalize": "personalize",
             "contact": "contact",
         }.get(page.kind)

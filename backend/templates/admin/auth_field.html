@@ -1,0 +1,7 @@
+{% load i18n %}<div class="campo{% if kind %} {{ kind }}{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+  {{ field }}
+  {% if kind == "clave" %}<button type="button" class="enlace ver" aria-controls="{{ field.id_for_label }}" aria-pressed="false" data-show="{% translate 'Mostrar' %}" data-hide="{% translate 'Ocultar' %}" hidden>{% translate "Mostrar" %}</button>{% endif %}
+  {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
+  {% if field.help_text %}<div class="ayuda">{{ field.help_text|safe }}</div>{% endif %}
+</div>

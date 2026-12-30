@@ -19,4 +19,3 @@ export function BrandLogo({ brand }: { brand?: BrandIdentity }) {
 /** Menu dialog logo: lazy, so it is fetched only when the menu opens. */
 export function Wordmark({ brand }: { brand?: BrandIdentity }) { return <img className="wordmark" src={brand?.logo_dark?.src || "/brand/logo/wordmark-gold.webp"} width="320" height="103" alt="SERTI Jewelry Atelier" loading="lazy" />; }
 export function Signature({ brand }: { brand?: BrandIdentity }) { return <img className="signature" src={brand?.footer?.src || "/brand/logo/monogram-tagline-gold.webp"} width="300" height="264" alt="SERTI · Timeless and Sophisticated" loading="lazy" />; }
-export function Leather() { return <div className="leather"><img src="/brand/brand-leather.webp" width="1284" height="2778" alt="" aria-hidden="true" loading="lazy" /></div>; }

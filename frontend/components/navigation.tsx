@@ -67,7 +67,7 @@ export function Navigation({ locale, dict, taxonomy, whatsapp, items, brand, set
     { label: dict.nav.catalog, href: href('catalog', locale), external: false, dropdown: 'catalog' },
     { label: dict.nav.stones, href: '', external: false, dropdown: 'stones' },
     { label: dict.nav.collections, href: '', external: false, dropdown: 'collections' },
-    ...(['personalize', 'story', 'contact'] as const).map(key => ({ label: dict.nav[key], href: href(key, locale), external: false, dropdown: null })),
+    ...(['personalize', 'contact'] as const).map(key => ({ label: dict.nav[key], href: href(key, locale), external: false, dropdown: null })),
   ];
   const links = <>{menuItems.map((item, index) => <Fragment key={`${item.dropdown ?? item.href}-${index}`}>
     {item.dropdown === 'catalog' ? menu('catalog', item.label, <><Link prefetch={true} href={href('catalog', locale)} aria-current={current(href('catalog', locale))}>{dict.ui.all}</Link>{taxonomy.categories.map(x => <div key={x.slug}><Link prefetch={true} href={href('category', locale, x.slug)} aria-current={current(href('category', locale, x.slug))}>{x.name}</Link>{x.children.map(child => <Link prefetch={true} className="subcategory" key={child.slug} href={href('category', locale, child.slug)} aria-current={current(href('category', locale, child.slug))}>{child.name}</Link>)}</div>)}</>)

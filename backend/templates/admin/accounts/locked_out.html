@@ -1,3 +1,5 @@
-{% extends "admin/base_site.html" %}
+{% extends "admin/auth_base.html" %}
 {% load i18n %}
-{% block content %}<p>{% translate "Por seguridad bloqueamos temporalmente el acceso. Intenta de nuevo en 30 minutos." %}</p>{% endblock %}
+{% block title %}{% translate "Acceso en pausa" %}{% endblock %}
+{% block heading %}{% translate "Acceso en pausa" %}{% endblock %}
+{% block intro %}<p class="nota">{% translate "Por seguridad bloqueamos temporalmente el acceso. Intenta de nuevo en 30 minutos." %}</p>{% endblock %}

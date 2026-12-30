@@ -92,7 +92,7 @@
     $('document').value = state.key;
     $('brand-page')?.remove();
     if(state.key==='brand:identity') { const chooser=element('select','',{id:'cms-brand-page','aria-label':'Página de vista previa'}); chooser.append(...state.brand_preview_pages.map((p,i)=>element('option',p.name,{value:i})));chooser.onchange=refreshPreview;$('preview-language').after(chooser); }
-    const available = state.key === 'home' ? state.registry.filter(s=>s.kind!=='seo') : [];
+    const available = state.key === 'home' ? state.registry.filter(s=>s.kind!=='seo' && !s.retired) : [];
     $('kind').replaceChildren(...available.map(s => element('option', s.name, {value:s.kind})));
     $('add').disabled = !available.length;
     $('add').hidden = state.key==='brand:identity';
@@ -282,7 +282,7 @@
       } else if (field.type === 'boolean') {
         const input=element('input','',{type:'checkbox','aria-label':field.label}); input.checked=!!value; input.onchange=()=>set(input.checked); wrap.append(input); if(field.key==='noindex'){input.disabled=!state.can_noindex;wrap.append(element('p','Atención: esta opción pide a Google que retire la página de sus resultados. Solo la Propietaria puede cambiarla.',{class:'cms-field-error'}));}
       } else if (field.type === 'cta') {
-        let kinds = {none:'Sin enlace',catalog:'Catálogo',personalize:'Personaliza',story:'Historia',contact:'Contacto',category:'Categoría',collection:'Colección',piece:'Pieza',stone:'Piedra',page:'Página legal',external:'Enlace externo HTTPS'};
+        let kinds = {none:'Sin enlace',catalog:'Catálogo',personalize:'Personaliza',contact:'Contacto',category:'Categoría',collection:'Colección',piece:'Pieza',stone:'Piedra',page:'Página legal',external:'Enlace externo HTTPS'};
         if(row().kind==='menu'){
           kinds={...kinds,home:'Inicio',stones:'Piedras (desplegable automático)',collections:'Colecciones (desplegable automático)',page:'Página interna'};
           delete kinds.piece;

@@ -1,0 +1,56 @@
+/* Entrada al panel: arco «Nicho» (docs/prototipos/login/b-nicho.html). Siempre igual, sin modo oscuro. */
+@font-face{font-family:Ninna;src:url(/fonts/ninna-regular.otf) format("opentype");font-display:swap}
+:root{color-scheme:light;--wine:#651c32;--cream:#ead9cb;--paper:#dfc9b8;--ink:#330414;--gold:#f0dfa8;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{height:100%;overflow-x:clip}
+body{display:grid;place-items:end center;min-height:100%;overflow-x:clip;position:relative;background:var(--paper);color:var(--ink);font:400 15px/1.55 Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+.flor{position:absolute;width:min(47vw,660px);opacity:.5;top:50%;translate:0 -50%;pointer-events:none}
+.flor.i{left:max(-150px,-10vw)}
+.flor.d{right:max(-150px,-10vw)}
+main{position:relative;width:min(520px,100%);min-height:min(94svh,840px);margin-top:28px;padding:58px 74px 26px;background:var(--wine);color:var(--cream);border-radius:260px 260px 0 0;display:flex;flex-direction:column;align-items:center;gap:26px;animation:alza 1s var(--ease) both}
+main:before{content:"";position:absolute;inset:14px 14px 0;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-bottom:0;border-radius:246px 246px 0 0;pointer-events:none}
+main>*{position:relative}
+.orn{width:190px;height:auto}
+.marca{width:158px;height:auto;margin-top:-16px}
+.panel{display:grid;gap:22px;width:100%;margin-block:auto}
+header{text-align:center}
+h1{font:400 40px/1.08 Ninna,Georgia,serif;letter-spacing:-.01em;text-wrap:balance;color:var(--gold)}
+.nota{margin:10px auto 0;max-width:36ch;text-wrap:pretty}
+form{display:grid;gap:22px}
+.campo{position:relative}
+.campo label{display:block;font-size:14px;font-weight:500}
+.campo input{width:100%;height:48px;padding:0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 55%,transparent);border-radius:0;background:transparent;color:inherit;font:400 17px Inter,Arial,sans-serif;outline:0;transition:border-color .25s,box-shadow .25s}
+.campo input:focus{border-color:var(--gold);box-shadow:0 1px 0 var(--gold)}
+.campo.clave input{padding-right:78px}
+.campo .ver{position:absolute;right:0;top:27px;padding:10px 0 10px 12px;text-decoration:none}
+.campo .ver:hover{text-decoration:underline}
+.campo.codigo{text-align:center}
+.campo.codigo input{height:62px;text-align:center;text-indent:.32em;letter-spacing:.32em;font:400 34px Ninna,Georgia,serif;font-variant-numeric:tabular-nums lining-nums}
+input:-webkit-autofill{-webkit-text-fill-color:var(--cream);caret-color:var(--cream);transition:background-color 99999s}
+.ayuda{margin-top:10px;font-size:14px}
+.ayuda ul{padding-left:18px}
+.aviso,.errorlist{padding:12px 14px;border:1px solid currentColor;font-size:14px;list-style:none}
+.campo .errorlist{margin-top:10px}
+.boton{display:grid;place-items:center;width:100%;min-height:52px;padding:0 24px;border:0;border-radius:0;cursor:pointer;background:var(--gold);color:var(--ink);font:500 15px Inter,Arial,sans-serif;text-decoration:none;transition:background .25s}
+.boton:hover{background:#fff3cf}
+.enlace{padding:8px 0;border:0;background:none;color:inherit;font:400 14px/1.5 Inter,Arial,sans-serif;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.enlace:hover{text-decoration-color:currentColor}
+.pie{display:grid;gap:8px;justify-items:center}
+.pie form{display:block}
+.qr{width:208px;margin-inline:auto;padding:14px;background:#fff}
+.qr svg{width:100%;height:auto}
+.secreto{text-align:center;font-size:14px}
+.secreto code{display:block;margin-top:4px;font:500 15px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em;overflow-wrap:anywhere;user-select:all}
+:is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.boton:focus-visible{outline-color:var(--gold)}
+@keyframes alza{from{transform:translateY(60px);opacity:0}}
+@media(max-width:560px){
+  body{background:var(--wine);place-items:stretch}
+  .flor{display:none}
+  main{min-height:100svh;margin-top:0;padding:44px 34px 20px;border-radius:0}
+  main:before{inset:12px 12px 0;border-radius:50vw 50vw 0 0}
+  h1{font-size:36px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}

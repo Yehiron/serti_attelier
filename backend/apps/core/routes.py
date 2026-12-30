@@ -12,7 +12,8 @@ ROUTES = {
     "collection": ("colecciones", "collections"),
     "piece": ("piezas", "pieces"),
     "personalize": ("personaliza", "customize"),
-    "story": ("historia", "story"),
+    # «Nuestra historia» was retired: links kept in old publications lead to the home page.
+    "story": ("", ""),
     "contact": ("contacto", "contact"),
     "wishlist": ("deseos", "wishlist"),
     "search": ("buscar", "search"),

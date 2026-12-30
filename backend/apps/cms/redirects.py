@@ -43,7 +43,6 @@ def destination_exists(path):
     pages = list(Page.objects.prefetch_related("revisions"))
     for kind, route in (
         ("personalize", "personalize"),
-        ("manufacturer", "story"),
         ("contact", "contact"),
     ):
         if tail == [ROUTES[route][lang == "en"]] and not any(

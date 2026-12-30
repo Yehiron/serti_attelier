@@ -262,9 +262,7 @@ def home(locale: str, preview: bool = False) -> dict[str, Any]:
 
 def page_path(kind: str, locale: str, slug_es: str, slug_en: str) -> str:
     return href(
-        {"manufacturer": "story", "personalize": "personalize", "contact": "contact"}.get(
-            kind, "page"
-        ),
+        {"personalize": "personalize", "contact": "contact"}.get(kind, "page"),
         locale,
         SimpleNamespace(slug_es=slug_es, slug_en=slug_en),
     )

@@ -631,7 +631,7 @@ def restore_page_revision(
     actor = require_capability(actor, "restore")
     document = lock_document(document_key(revision.page))
     check_version(document, expected_version)
-    page = Page.objects.select_for_update(of=("self",)).get(pk=revision.page_id)
+    page = Page.all_objects.select_for_update(of=("self",)).get(pk=revision.page_id)
     for locale in ("es", "en"):
         source = revision.snapshot[locale].get("source", revision.snapshot[locale])
         for field in PAGE_FIELDS:
@@ -724,7 +724,7 @@ def _record_restore(document, origin, actor, home=False):
     snapshot = (
         [section_source(row) for row in HomeSection.objects.prefetch_related("slides").all()]
         if home
-        else page_snapshot(Page.objects.get(pk=origin.page_id))
+        else page_snapshot(Page.all_objects.get(pk=origin.page_id))
     )
     DraftRevision.objects.create(
         document=document,

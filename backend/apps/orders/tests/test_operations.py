@@ -583,10 +583,9 @@ def test_spanish_admin_labels_and_login() -> None:
         response = Client().get(reverse("admin:login"), HTTP_ACCEPT_LANGUAGE="es")
         assert response.status_code == 200
         html = response.content.decode()
-        assert "Volver al sitio" in html
+        assert "Volver a la tienda" in html
         assert "Iniciar sesión" in html
         assert "Return to site" not in html
-        assert "Claro" in html and "Oscuro" in html and "Sistema" in html
 
 
 def test_order_detail_actions(order: Order, piece: Piece) -> None:

@@ -40,6 +40,15 @@ class Illustrated(Timestamped):
         abstract = True
 
 
+# Pages no longer offered: their record and publications stay for the history.
+RETIRED_PAGES = ("manufacturer",)
+
+
+class ActivePageManager(MultilingualManager):  # type: ignore[type-arg]  # Not subscriptable at runtime.
+    def get_queryset(self):
+        return super().get_queryset().exclude(kind__in=RETIRED_PAGES)
+
+
 class Page(Timestamped):
     if TYPE_CHECKING:
         title_es: str
@@ -49,7 +58,8 @@ class Page(Timestamped):
         body_es: str
         body_en: str
 
-    objects: MultilingualManager[Page] = MultilingualManager()
+    objects: MultilingualManager[Page] = ActivePageManager()
+    all_objects: MultilingualManager[Page] = MultilingualManager()
 
     class Kind(models.TextChoices):
         TERMS = "terms", _("Términos")

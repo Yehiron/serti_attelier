@@ -309,7 +309,7 @@ def test_unverified_session_does_not_see_dashboard_sections(client: Client, staf
     TOTPDevice.objects.create(user=staff, confirmed=True)
     login(client, staff)
     page = client.get(reverse("admin-2fa-verify")).content.decode()
-    assert "Verificar acceso" in page
+    assert "Confirma que eres tú" in page
     assert reverse("admin:catalog_piece_changelist") not in page
 
 
@@ -328,3 +328,35 @@ def test_two_factor_is_required_outside_development() -> None:
     assert "ADMIN_2FA_REQUIRED" not in (folder / "prod.py").read_text()
     assert "ADMIN_2FA_REQUIRED" not in (folder / "test.py").read_text()
     assert settings.ADMIN_2FA_REQUIRED is True
+
+
+def test_entry_pages_share_the_design(client: Client, staff: User) -> None:
+    """Login, code, lockout and password recovery: one design, and no panel menu."""
+    reset = reverse("admin_password_reset")
+    pages = [client.get(reverse("admin:login")), client.get(reset)]
+    assert 'autocomplete="current-password"' in pages[0].content.decode()
+    assert reset in pages[0].content.decode()
+    pages.append(client.get(reverse("password_reset_done")))
+    pages.append(client.get(reverse("password_reset_complete")))
+    client.post(reset, {"email": staff.email})
+    link = next(line for line in mail.outbox[-1].body.splitlines() if "/password-reset/" in line)
+    pages.append(client.get("/" + link.split("/", 3)[3], follow=True))
+    assert 'name="new_password2"' in pages[-1].content.decode()
+    pages.append(client.get(reverse("password_reset_confirm", args=["x", "y"])))
+    assert "Este enlace ya no sirve" in pages[-1].content.decode()
+    failed = login(client, staff, password="wrong")
+    assert "no coinciden" in failed.content.decode()
+    pages.append(failed)
+    staff.is_superuser = True
+    staff.save()
+    login(client, staff)
+    setup = client.get(reverse("admin-2fa-setup"))
+    assert "<svg" in setup.content.decode() and "<code>" in setup.content.decode()
+    pages.append(setup)
+    # An unverified session can leave to use another account.
+    pages.append(client.post(reverse("admin:logout")))
+    assert "_auth_user_id" not in client.session
+    for page in pages:
+        assert page.status_code == 200
+        html = page.content.decode()
+        assert "core/auth.css" in html and "nav-sidebar" not in html

@@ -14,7 +14,7 @@ async function resolve(props: Props) {
   try {
     const page = await getPage(current, slug);
     if (page.alternates[current] !== `/${current}/${slug}`) notFound();
-    const kind: EditorialKind = ['manufacturer', 'personalize', 'contact'].includes(page.kind) ? page.kind as EditorialKind : 'legal';
+    const kind: EditorialKind = ['personalize', 'contact'].includes(page.kind) ? page.kind as EditorialKind : 'legal';
     return { kind, slug };
   } catch (error) { if (error instanceof ApiError && error.status === 404) notFound(); throw error; }
 }

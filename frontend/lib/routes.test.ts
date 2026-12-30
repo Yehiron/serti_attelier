@@ -14,6 +14,9 @@ test('localized contract and proxy canonical decisions', () => {
   assert.equal(href('piece','es','una joya'),'/es/piezas/una%20joya');
   assert.deepEqual(routeDecision('/en'),{kind:'next',pathname:'/en'});
 });
+test('the retired «Nuestra historia» leads to the home page', () => {
+  for (const path of ['historia', 'story']) for (const locale of ['es', 'en']) assert.deepEqual(routeDecision(`/${locale}/${path}`), { kind: 'redirect', pathname: `/${locale}` });
+});
 test('preview paths cannot escape locale or origin', () => {
   for (const value of ['//evil.test','/english','/es\\evil','https://evil.test','/es/../../preview','/en/../preview']) assert.equal(safePreviewPath(value),'/es');
   assert.equal(safePreviewPath('/en/pieces/ring?q=a'),'/en/pieces/ring?q=a');

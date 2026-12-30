@@ -259,6 +259,12 @@ class HomeSectionAdmin(ContentAdmin):
         form = super().get_form(request, obj, change=change, **kwargs)
         if "image" in form.base_fields:
             form.base_fields["image"].widget = PhotoInput()
+        # «Historia» was retired: offer it only where an old section still uses it.
+        for name in ("kind", "cta_kind"):
+            if name in form.base_fields and getattr(obj, name, None) != "story":
+                form.base_fields[name].choices = [
+                    choice for choice in form.base_fields[name].choices if choice[0] != "story"
+                ]
         for field in form.base_fields.values():
             if hasattr(field, "empty_label"):
                 field.empty_label = _("Selecciona una opción")

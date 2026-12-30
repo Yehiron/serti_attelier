@@ -1,0 +1,6 @@
+{% extends "admin/auth_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Sesión cerrada" %}{% endblock %}
+{% block heading %}{% translate "Hasta pronto" %}{% endblock %}
+{% block intro %}<p class="nota">{% translate "Cerraste la sesión del panel." %}</p>{% endblock %}
+{% block content %}<a class="boton" href="{% url 'admin:login' %}">{% translate "Volver a entrar" %}</a>{% endblock %}
