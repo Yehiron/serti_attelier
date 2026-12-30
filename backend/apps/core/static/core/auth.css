@@ -1,5 +1,7 @@
 /* Entrada al panel: arco «Nicho» (docs/prototipos/login/b-nicho.html). Siempre igual, sin modo oscuro. */
 @font-face{font-family:Ninna;src:url(/fonts/ninna-regular.otf) format("opentype");font-display:swap}
+/* Same stand-in as the store while Ninna has no web licence (docs/marca.md). Open licence (OFL). */
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--wine:#651c32;--cream:#ead9cb;--paper:#dfc9b8;--ink:#330414;--gold:#f0dfa8;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
@@ -16,7 +18,7 @@ main>*{position:relative}
 .marca{width:158px;height:auto;margin-top:-16px}
 .panel{display:grid;gap:22px;width:100%;margin-block:auto}
 header{text-align:center}
-h1{font:400 40px/1.08 Ninna,Georgia,serif;letter-spacing:-.01em;text-wrap:balance;color:var(--gold)}
+h1{font:400 40px/1.08 Ninna,"Cormorant Garamond",Georgia,serif;letter-spacing:-.01em;text-wrap:balance;color:var(--gold)}
 .nota{margin:10px auto 0;max-width:36ch;text-wrap:pretty}
 form{display:grid;gap:22px}
 .campo{position:relative}
@@ -27,7 +29,7 @@ form{display:grid;gap:22px}
 .campo .ver{position:absolute;right:0;top:27px;padding:10px 0 10px 12px;text-decoration:none}
 .campo .ver:hover{text-decoration:underline}
 .campo.codigo{text-align:center}
-.campo.codigo input{height:62px;text-align:center;text-indent:.32em;letter-spacing:.32em;font:400 34px Ninna,Georgia,serif;font-variant-numeric:tabular-nums lining-nums}
+.campo.codigo input{height:62px;text-align:center;text-indent:.32em;letter-spacing:.32em;font:400 34px Ninna,"Cormorant Garamond",Georgia,serif;font-variant-numeric:tabular-nums lining-nums}
 input:-webkit-autofill{-webkit-text-fill-color:var(--cream);caret-color:var(--cream);transition:background-color 99999s}
 .ayuda{margin-top:10px;font-size:14px}
 .ayuda ul{padding-left:18px}
