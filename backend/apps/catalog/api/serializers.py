@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from django.core.files.storage import default_storage
 from drf_spectacular.utils import extend_schema_field
@@ -155,7 +155,7 @@ class PieceListSerializer(serializers.ModelSerializer[Piece]):
 
     @extend_schema_field(MoneySerializer)
     def get_price(self, obj: Piece) -> dict[str, int | str]:
-        return Money(obj.price_cents).as_dict()
+        return Money(cast(int, obj.price_cents)).as_dict()
 
     @extend_schema_field(MoneySerializer(allow_null=True))
     def get_sale_price(self, obj: Piece) -> dict[str, int | str] | None:

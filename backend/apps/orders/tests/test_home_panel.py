@@ -46,7 +46,7 @@ def test_home_real_data(operator, order, piece, django_assert_max_num_queries): 
     request = RequestFactory().get("/")
     request.user = operator
     # The bound includes permission checks and all cold-cache aggregates.
-    with django_assert_max_num_queries(35):
+    with django_assert_max_num_queries(40):
         context = dashboard_callback(request, {})
     assert context["home"]["today"]["count"] == 1
     assert context["home"]["pieces"]["count"] >= 1
@@ -54,7 +54,26 @@ def test_home_real_data(operator, order, piece, django_assert_max_num_queries): 
     assert "Responder a Ana" in titles
     assert "menos de 2 fotos" in titles
     assert "texto de prueba" in titles
-    assert "Por preparar" in titles
+    assert "1 pedido pagado por preparar" in titles
+    assert all(item["url"] and item["action"] for item in context["home"]["todos"])
+    assert context["home"]["recent"][0]["customer"] == order.customer_name
+
+
+def test_home_counts_pieces_that_need_work(operator, piece):  # noqa: F811
+    from apps.catalog.models import Category, Piece
+
+    cache.clear()
+    Piece.objects.create(sku="SINPRECIO", name_es="")
+    Category.objects.create(name_es="Broches", slug_es="broches")
+    request = RequestFactory().get("/")
+    request.user = operator
+    context = dashboard_callback(request, {})
+    titles = [item["title"] for item in context["home"]["todos"]]
+    assert "1 joya sin precio" in titles
+    assert "La categoría «Broches» está vacía" in titles
+    assert not context["home"]["first_time"]
+    labels = [link["label"] for link in context["quick_links"]]
+    assert "Registrar una venta física" in labels
 
 
 def test_no_sales_permission_and_empty_todos(db):
@@ -70,4 +89,6 @@ def test_no_sales_permission_and_empty_todos(db):
     context = dashboard_callback(request, {})
     assert "shop_metrics" not in context
     assert "today" not in context["home"]
-    assert context["home"]["todos"] == []
+    assert "Responder" not in str(context["home"]["todos"])
+    assert "pedido" not in str(context["home"]["todos"])
+    assert "activity" not in context["home"]

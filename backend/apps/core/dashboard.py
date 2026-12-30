@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from django.contrib import admin
-from django.http import HttpRequest
+from django.http import HttpRequest, QueryDict
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 from django.utils.text import format_lazy
@@ -87,7 +87,12 @@ def inbox_active(custom: bool) -> Callable[[HttpRequest], bool]:
 
     def active(request: HttpRequest) -> bool:
         inbox = str(reverse_lazy("admin:inquiries_contactinquiry_changelist"))
-        return request.path.startswith(inbox) and (request.GET.get("bandeja") == "custom") == custom
+        if not request.path.startswith(inbox):
+            return False
+        # The inbox view removes its own filters from request.GET, so read the address itself.
+        address = QueryDict(request.META.get("QUERY_STRING", ""))
+        on_custom = address.get("bandeja") == "custom" or request.path.endswith("/encargo/")
+        return on_custom == custom
 
     return active
 

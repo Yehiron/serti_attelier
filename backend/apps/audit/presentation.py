@@ -123,6 +123,7 @@ _add(
         "inquiries.answered": "marcó como respondido el mensaje",
         "inquiries.archived": "archivó el mensaje",
         "inquiries.status_changed": "cambió el estado del mensaje",
+        "inquiries.custom_updated": "actualizó la personalización",
         "notifications.copied": "copió la notificación",
         "notifications.resent": "reenvió la notificación",
     },

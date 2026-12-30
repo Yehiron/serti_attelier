@@ -80,7 +80,7 @@ def test_metrics_visibility_and_links(order, role, visible):
             filtered = browser.get(card["url"])
             assert filtered.status_code == 200
             assert sum(tab["active"] for tab in filtered.context["order_tabs"]) == 1
-        assert "Cobros aprobados" in response.content.decode()
+        assert "Pagos recibidos" in response.content.decode()
 
 
 def test_prepare_excludes_blocking_incident_and_incident_counts(order):
@@ -128,11 +128,11 @@ def test_card_payment_summary_safety_and_full_page(order):
     open_incident(order, "no_piece")
     html = browser.get(reverse("admin:orders_order_change", args=[order.pk])).content.decode()
     for label in [
-        "Pago recibido sin pieza disponible · bloquea preparación",
+        "Pago recibido sin pieza disponible · no lo envíes hasta resolverlo",
         "Intentos de pago",
         f"{order.number}-01",
         "Rechazado",
-        "Eventos recibidos de Wompi",
+        "Avisos recibidos de Wompi",
         "Imprimir / guardar PDF",
     ]:
         assert label in html
@@ -142,19 +142,19 @@ def test_card_payment_summary_safety_and_full_page(order):
         "<h3>Resumen",
         "<h3>Cliente",
         "<h3>Entrega",
-        "<h3>Piezas",
+        "<h3>Joyas",
         "<h3>Pagos",
-        "<h3>Incidencias",
+        "<h3>Problemas con este pedido",
         "<h3>Estado",
-        "<h3>Comunicaciones",
-        "<h3>Historial",
+        "<h3>Correos y avisos enviados",
+        "<h3>Historial de cambios",
         "<h3>Notas",
     ]
     assert [html.index(label) for label in sections] == sorted(
         html.index(label) for label in sections
     )
     listing = browser.get(reverse("admin:orders_order_changelist")).content.decode()
-    assert "Último intento: rechazado" in listing
+    assert "Último intento de pago: rechazado" in listing
     assert "Pago recibido sin pieza disponible" in listing
 
 

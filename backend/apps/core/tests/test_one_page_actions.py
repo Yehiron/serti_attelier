@@ -144,7 +144,7 @@ def test_multiple_upload(add: bool, settings: Any, tmp_path: Any) -> None:
         else reverse("admin:catalog_piece_change", args=[cast(Piece, piece).pk])
     )
     page = browser.get(url)
-    assert b'name="new_photos" multiple' in page.content
+    assert b"multiple data-files" in page.content
     data = add_data(page)
     data["new_photos"] = [
         photo("one.png"),
@@ -284,7 +284,7 @@ def test_piece_action_visibility(state: str) -> None:
     piece = ready_piece()
     Piece.objects.filter(pk=piece.pk).update(status=state)
     html = browser.get(reverse("admin:catalog_piece_change", args=[piece.pk])).content.decode()
-    assert ("/detail_publish/" in html) == (state == "draft")
+    assert ("data-publish hidden" in html) == (state == "draft")
     assert ("/detail_unhide/" in html) == (state == "hidden")
     assert ("/detail_hide/" in html) == (state == "published")
     assert ("/detail_archive/" in html) == (state != "archived")

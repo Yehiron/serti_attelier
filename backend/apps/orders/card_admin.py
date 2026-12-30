@@ -23,6 +23,22 @@ else:
     _AdminBase = object
 
 
+def payment_tone(order: Order) -> str:
+    """Colour of the payment label: pending is never shown as if it were paid."""
+    if order.payment_status == "approved":
+        return "ok"
+    return "warn" if order.payment_status in {"pending", "awaiting_manual_payment"} else "bad"
+
+
+def delivery_tone(order: Order) -> str:
+    return {
+        "unfulfilled": "warn",
+        "preparing": "info",
+        "shipped": "info",
+        "delivered": "ok",
+    }.get(order.fulfillment_status, "bad")
+
+
 class OrderCardAdminMixin(_AdminBase):
     if TYPE_CHECKING:
         has_manual_permission: Any
@@ -44,6 +60,8 @@ class OrderCardAdminMixin(_AdminBase):
         # Check model permission before revealing whether an order exists.
         if not self.has_view_permission(request):
             raise PermissionDenied
+        if not str(pk).isdigit():
+            raise Http404("Pedido no encontrado")
         order = (
             self.get_queryset(request)
             .select_related("shipping_municipality__department", "coupon")
@@ -113,6 +131,8 @@ class OrderCardAdminMixin(_AdminBase):
             and order.payment_status == "awaiting_manual_payment"
             else "",
             "order": order,
+            "payment_tone": payment_tone(order),
+            "delivery_tone": delivery_tone(order),
             "incidents": incidents,
             "open_incidents": [
                 row["incident"] for row in incidents if row["incident"].status == "open"
@@ -314,6 +334,13 @@ class OrderCardAdminMixin(_AdminBase):
             add_order_note(order, request.POST.get("text", ""), request=request)
         except ValidationError as exc:
             error = " ".join(exc.messages)
+        if request.POST.get("from_inbox") == "1":
+            self.message_user(
+                request,
+                error or "Nota guardada. Solo la ve tu equipo.",
+                messages.ERROR if error else messages.SUCCESS,
+            )
+            return HttpResponseRedirect(reverse("admin:orders_order_changelist") + f"?order={pk}")
         order = self.card_order(request, pk)
         context = self.card_context(
             request,
@@ -629,7 +656,7 @@ class OrderCardAdminMixin(_AdminBase):
             ("En preparación", {"fulfillment_status__exact": "preparing"}),
             ("Enviados", {"fulfillment_status__exact": "shipped"}),
             ("Entregados", {"fulfillment_status__exact": "delivered"}),
-            ("Cancelados/devueltos", {"fulfillment_status__in": "cancelled,returned"}),
+            ("Cancelados o devueltos", {"fulfillment_status__in": "cancelled,returned"}),
         ]
         tabs = []
         for index, (label, filters) in enumerate(specs):
@@ -661,9 +688,9 @@ class OrderCardAdminMixin(_AdminBase):
                 }
             )
         for label, key in (
-            ("Pendientes", "pending"),
-            ("Requieren atención", "attention"),
-            ("Por pagar", "unpaid"),
+            ("Sin terminar", "pending"),
+            ("Por revisar", "attention"),
+            ("Esperando pago", "unpaid"),
         ):
             query = count_request.GET.copy()
             query["center"] = key
@@ -743,6 +770,12 @@ class OrderCardAdminMixin(_AdminBase):
                         "order": row,
                         "item": item,
                         "total": self.total_cop(row),
+                        "tone": "bad"
+                        if row.needs_attention
+                        else payment_tone(row)
+                        if row.payment_status != "approved"
+                        else delivery_tone(row),
+                        "more": len(row.items.all()) - 1,
                         "image": self.card_piece_image(item) if item else "",
                         "url": "?" + query.urlencode(),
                     }

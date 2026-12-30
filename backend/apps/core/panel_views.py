@@ -232,14 +232,15 @@ def client_rows(term: str = "") -> list[dict[str, Any]]:
         newest=Max("pk"),
     ):
         people[row["mail"]] = {**row, "messages": 0}
-    for row in messages.values("mail").annotate(
+    for written in messages.values("mail").annotate(
         messages=Count("pk"), last=Max("created_at"), newest_message=Max("pk")
     ):
         person = people.setdefault(
-            row["mail"], {"mail": row["mail"], "orders": 0, "paid": 0, "total": 0, "last": None}
+            written["mail"],
+            {"mail": written["mail"], "orders": 0, "paid": 0, "total": 0, "last": None},
         )
-        person.update(messages=row["messages"], newest_message=row["newest_message"])
-        person["last"] = max(filter(None, (person["last"], row["last"])))
+        person.update(messages=written["messages"], newest_message=written["newest_message"])
+        person["last"] = max(filter(None, (person["last"], written["last"])))
     names = {
         order.pk: (order.customer_name, order.customer_phone)
         for order in Order.objects.filter(

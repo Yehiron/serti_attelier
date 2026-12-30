@@ -60,7 +60,7 @@ class PieceChangeList(SelectionChangeList):
         return result
 
     def get_queryset(self, request: HttpRequest, *args: Any, **kwargs: Any) -> Any:
-        queryset = super().get_queryset(request, *args, **kwargs)
+        queryset = super().get_queryset(request, *args, **kwargs)  # type: ignore[misc]
         wanted = self.show_archived or "status__exact" in request.GET or request.method != "GET"
         return queryset if wanted else queryset.exclude(status=Piece.Status.ARCHIVED)
 
@@ -71,7 +71,7 @@ def card_image(piece: Any) -> str:
         return ""
     paths = (image.renditions or {}).get("webp", {})
     if not paths:
-        return cast(str, thumbnail_url(image))
+        return thumbnail_url(image)
     return default_storage.url(paths[min(paths, key=lambda size: abs(int(size) - 400))])
 
 

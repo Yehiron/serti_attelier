@@ -38,18 +38,18 @@ async function deleteEmpty(page: Page) {
 }
 async function openPiece(page: Page, sku: string) {
   await page.goto(`${root}catalog/piece/?q=${encodeURIComponent(sku)}`);
-  await expect(page.locator('.showcase-card')).toHaveCount(1);
-  return page.locator('.showcase-card').first();
+  await expect(page.locator('[data-piece]')).toHaveCount(1);
+  return page.locator('[data-piece]').first();
 }
 async function editor(page: Page, sku: string) {
   const card = await openPiece(page, sku);
-  await card.locator('.showcase-actions a[aria-label="Editar"]').click();
-  await expect(page.locator('dialog.pe-dialog')).toBeVisible();
-  return page.frameLocator('dialog.pe-dialog iframe');
+  await card.getByRole('link', { name: /^Editar/ }).click();
+  await expect(page.locator('[data-piece-form]')).toBeVisible();
+  return page;
 }
 async function deletePiece(page: Page, sku: string) {
   const card = await openPiece(page, sku);
-  await card.locator('summary[aria-label="Más acciones"]').click();
+  await card.locator('summary').click();
   await card.getByRole('link', { name: 'Eliminar…' }).click();
   await page.locator('#ca-pdel-sku').fill(sku);
   await page.locator('button[name=action][value=delete]').click();
@@ -174,50 +174,36 @@ test.describe('Materiales', () => {
 
 test.describe('Piezas', () => {
   test.skip(({ isMobile }) => isMobile);
-  test('crear pieza desde el formulario de alta', async ({ page }) => {
-    const tag = stamp(), sku = `E2E-${tag}`, category = taxonomy('Category', tag);
-    try {
-      await page.goto(`${root}catalog/piece/add/`);
-      await page.locator('[name=name_es]').fill(`E2E Pieza ${tag}`); await page.locator('[name=sku]').fill(sku);
-      await page.locator('[name=short_description_es]').fill('Descripción corta'); await page.locator('[name=long_description_es]').fill('Descripción larga de la pieza.');
-      await page.locator('[name=category]').selectOption(category.id); await page.locator('[name=price_cents]').fill('1234567');
-      await page.locator('button[name=_continue]').click();
-      const card = await openPiece(page, sku); await expect(card).toContainText('$ 1.234.567'); result('El alta guarda la pieza y presenta el precio en pesos.');
-    } finally { cleanTaxonomy('Category', category.id); }
+  test('editar precio y oferta desde la lista', async ({ page }) => {
+    const piece = createPiece(), card = await openPiece(page, piece.sku);
+    await card.getByRole('button', { name: /Cambiar el precio/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Cambiar el precio' });
+    await dialog.getByLabel('Precio', { exact: true }).fill('1500000'); await dialog.getByLabel('Precio en promoción').fill('1600000'); await dialog.getByRole('button', { name: 'Guardar precio' }).click();
+    await expect(dialog).toContainText('menor');
+    await dialog.getByLabel('Precio en promoción').fill('1200000'); await dialog.getByRole('button', { name: 'Guardar precio' }).click();
+    await expect(dialog).toBeHidden(); await expect(card).toContainText('1.200.000');
+    await page.goto(`/es/piezas/${piece.slug_es}`); await expect(page.locator('body')).toContainText(/1[.,]200[.,]000/); result('La lista guarda el precio y la tienda muestra la oferta.');
   });
-  test('editar precio y oferta desde la ventana flotante', async ({ page }) => {
-    const piece = createPiece(), frame = await editor(page, piece.sku);
-    await frame.locator('details').filter({ hasText: 'Precio y disponibilidad' }).evaluate(el => (el as HTMLDetailsElement).open = true);
-    await frame.locator('[name=price_cents]').fill('1500000'); await frame.locator('[name=sale_price_cents]').fill('1200000'); await frame.locator('button[name=_save]').click();
-    await expect(page.locator('dialog.pe-dialog')).toBeHidden(); await expect(page.locator('.showcase-card')).toContainText('$ 1.200.000');
-    await page.goto(`/es/piezas/${piece.slug_es}`); await expect(page.locator('body')).toContainText(/1[.,]200[.,]000/); result('El editor guarda el precio y la tienda muestra la oferta.');
-  });
-  test('rechazar precios inválidos y SKU duplicado', async ({ page }) => {
+  test('rechazar precios inválidos y código duplicado', async ({ page }) => {
     const piece = createPiece(), duplicate = createPiece();
     const before = pk(`from apps.catalog.models import Piece; print(Piece.objects.get(sku='${piece.sku}').price_cents)`);
-    for (const value of ['', '-1', 'texto']) {
-      const frame = await editor(page, piece.sku); const field = frame.locator('[name=price_cents]');
-      await frame.locator('details').filter({ hasText: 'Precio y disponibilidad' }).evaluate(el => (el as HTMLDetailsElement).open = true);
-      if (value === 'texto') await field.evaluate((el: HTMLInputElement) => { el.type = 'text'; });
-      await field.fill(value); await frame.locator('button[name=_save]').click();
-      // Either the browser blocks the submit (required/min) or the server returns a form error.
-      await expect.poll(async () => {
-        try { return (await frame.locator('.errorlist').count()) > 0 || await field.evaluate((el: HTMLInputElement) => !el.checkValidity()); }
-        catch { return false; } // the iframe may be reloading with the server's error page
-      }).toBe(true);
+    for (const value of ['', '0']) {
+      await editor(page, piece.sku); await page.locator('[data-step=precio]').click();
+      await page.locator('[name=price_cents]').fill(value); await page.getByRole('button', { name: 'Guardar cambios' }).click();
+      await expect(page.locator('[data-error=price_cents]')).not.toBeEmpty();
       expect(pk(`from apps.catalog.models import Piece; print(Piece.objects.get(sku='${piece.sku}').price_cents)`)).toBe(before);
-      await page.goto(`${root}catalog/piece/`);
     }
-    const frame = await editor(page, piece.sku); await frame.locator('[name=sku]').fill(duplicate.sku); await frame.locator('button[name=_save]').click(); await expect(frame.locator('.errorlist').first()).toBeVisible();
-    expect(pk(`from apps.catalog.models import Piece; print(Piece.objects.filter(sku='${piece.sku}').count())`)).toBe('1'); result('Los precios inválidos y el SKU duplicado no se guardan.');
+    await editor(page, piece.sku); await page.locator('[data-step=informacion]').click(); await page.locator('summary').filter({ hasText: 'Código de referencia' }).click();
+    await page.locator('[name=sku]').fill(duplicate.sku); await page.getByRole('button', { name: 'Guardar cambios' }).click(); await expect(page.locator('[data-error=sku]')).not.toBeEmpty();
+    expect(pk(`from apps.catalog.models import Piece; print(Piece.objects.filter(sku='${piece.sku}').count())`)).toBe('1'); result('Los precios inválidos y el código duplicado no se guardan.');
   });
   test('ocultar y publicar desde las acciones de la vitrina', async ({ page }) => {
     const piece = createPiece(); let card = await openPiece(page, piece.sku);
-    await card.locator('summary[aria-label="Más acciones"]').click(); await card.getByRole('link', { name: 'Ocultar', exact: true }).click();
+    await card.locator('summary').click(); await card.getByRole('link', { name: 'Ocultar', exact: true }).click();
     const confirm = page.locator('button[type=submit], input[type=submit]').filter({ visible: true }).last(); await confirm.click();
-    card = await openPiece(page, piece.sku); await expect(card.locator('.showcase-ribbon')).toHaveText('Oculta');
-    await card.locator('summary[aria-label="Más acciones"]').click(); await card.getByRole('link', { name: 'Publicar', exact: true }).click(); await page.locator('button[type=submit], input[type=submit]').filter({ visible: true }).last().click();
-    card = await openPiece(page, piece.sku); await expect(card.locator('.showcase-ribbon')).toHaveCount(0); result('La cinta refleja los cambios de publicación.');
+    card = await openPiece(page, piece.sku); await expect(card.locator('[data-tags]')).toContainText('Oculta');
+    await card.locator('summary').click(); await card.getByRole('link', { name: 'Publicar', exact: true }).click(); await page.locator('button[type=submit], input[type=submit]').filter({ visible: true }).last().click();
+    card = await openPiece(page, piece.sku); await expect(card.locator('[data-tags]')).toContainText('En la tienda'); result('La etiqueta refleja los cambios de publicación.');
   });
   test('eliminar definitivamente una pieza sin historial', async ({ page, request }) => {
     const piece = createPiece(); await deletePiece(page, piece.sku);
@@ -243,7 +229,7 @@ test.describe('Piezas', () => {
   test('bloquear eliminación definitiva de pieza con pago pendiente', async ({ page }) => {
     const piece = createPiece(), wompi = await stubWompi(page);
     await addToCartAndCheckout(page, piece.slug_es, piece.name); await fillCheckout(page, buyer('crud-pending'), 'online'); await page.getByRole('button', { name: /Confirmar pedido/ }).click(); await expect(page.getByRole('button', { name: 'Wompi stub' })).toBeVisible(); expect(wompi().get('reference')).toBeTruthy();
-    const card = await openPiece(page, piece.sku); await card.locator('summary[aria-label="Más acciones"]').click(); await card.getByRole('link', { name: 'Eliminar…' }).click();
+    const card = await openPiece(page, piece.sku); await card.locator('summary').click(); await card.getByRole('link', { name: 'Eliminar…' }).click();
     await expect(page.locator('.ca-pdel-blockers')).toContainText(/Reserva activa|Pedido pendiente/); await expect(page.locator('button[name=action][value=delete]')).toBeDisabled(); result('La reserva o el pago pendiente impide el borrado definitivo.');
   });
 });

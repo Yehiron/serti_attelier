@@ -668,7 +668,7 @@ def test_catalog_delete_prevalidates_order_history(order: Order, piece: Piece) -
         sku=piece.sku,
         name_es=piece.name_es,
         name_en=piece.name_en,
-        unit_price_cents=piece.price_cents,
+        unit_price_cents=piece.price_cents or 0,
     )
     with pytest.raises(ValidationError, match="tiene pedidos"):
         delete_pieces(Piece.objects.filter(pk__in=[piece.pk, other.pk]))

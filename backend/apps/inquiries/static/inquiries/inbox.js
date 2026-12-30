@@ -1,3 +1,8 @@
+// «1250000» becomes «1.250.000» while typing, as in the piece form.
+document.querySelectorAll('.msg-custom [data-money]').forEach(field => field.addEventListener('input', () => {
+  const digits = field.value.replace(/,\d*$/, '').replace(/\D/g, '');
+  field.value = digits ? digits.replace(/\B(?=(\d{3})+$)/g, '.') : '';
+}));
 (() => {
   const dataElement = document.getElementById('msg-data');
   if (!dataElement) return;

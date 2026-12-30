@@ -13,6 +13,7 @@ from apps.accounts.roles import CONTENIDO, OPERACIONES, PROPIETARIO
 from apps.core.formatting import BOGOTA
 from apps.core.models import Municipality
 from apps.core.tests.test_dashboard_client import staff
+from apps.core.tests.test_panel_views import make_order
 from apps.notifications.models import NotificationDelivery
 from apps.notifications.rendering import render_email
 from apps.orders.models import Order, OrderItem
@@ -366,7 +367,7 @@ def test_change_view_complete(order, piece, role):
             "FICHA",
             "Nota de la ficha",
             "Pago revisado",
-            "Migas de pan",
+            "Volver al pedido",
             reverse("admin:catalog_piece_change", args=[piece.pk]),
         ):
             assert text in html
@@ -480,7 +481,12 @@ def test_inbox_selection_search_and_deleted_snapshot(order):
     assert response.status_code == 200
     assert response.context["selected_order"].pk == order.pk
     html = response.content.decode()
-    for text in ("Joya histórica", "SNAP-EXCLUSIVO", "Pieza eliminada", "/media/historica.jpg"):
+    for text in (
+        "Joya histórica",
+        "SNAP-EXCLUSIVO",
+        "Ya no está en tu catálogo",
+        "/media/historica.jpg",
+    ):
         assert text in html
     assert browser.get(endpoint, {"center": "unpaid"}).context["cl"].result_count == 1
     forbidden, _ = staff(CONTENIDO)
@@ -592,3 +598,28 @@ def test_inbox_pending_wompi_shows_waiting_message(order):
     response = browser.get(reverse("admin:orders_order_changelist"), {"order": order.pk})
     assert "Esperando el pago en Wompi" in response.content.decode()
     assert "Confirmar pago recibido" not in response.content.decode()
+
+
+def test_inbox_note_and_only_valid_actions():
+    browser, _ = staff(PROPIETARIO)
+    order = make_order("SRT-NOTA", payment_status="approved")
+    endpoint = reverse("admin:orders_order_changelist")
+    html = browser.get(endpoint, {"order": order.pk}).content.decode()
+    # A paid order still in the workshop can be cancelled, but there is nothing to return yet.
+    assert "#estado-cancelled" in html and "#estado-returned" not in html
+    response = browser.post(
+        reverse("admin:orders-card-note", args=[order.pk]),
+        {"text": "Va para regalo", "from_inbox": "1"},
+        follow=True,
+    )
+    assert response.redirect_chain[-1][0].endswith(f"?order={order.pk}")
+    assert "Nota: Va para regalo" in response.content.decode()
+    empty = browser.post(
+        reverse("admin:orders-card-note", args=[order.pk]), {"text": " ", "from_inbox": "1"}
+    )
+    assert empty.status_code == 302 and order.notes.count() == 1
+
+
+def test_a_mistyped_order_address_is_not_found_instead_of_an_error():
+    browser, _ = staff(PROPIETARIO)
+    assert browser.get("/dashboard/orders/order/abc/change/").status_code == 404

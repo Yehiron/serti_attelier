@@ -13,7 +13,7 @@ export type PieceVideo = { src: string; type: string; width: number; height: num
 export type PieceDetail = PieceCard & {
   video?: PieceVideo | null;
   updated_at: string | null; published_at: string | null; piece_number: string; short_description: string; long_description: string; story: string; care: string;
-  attributes: { ring_size?: string | number; length_mm?: number; metal?: string; metal_purity?: string; carats?: number; weight_g?: number; dimensions_mm?: string }; materials: Named[]; collections: Named[];
+  attributes: { ring_size?: string | number; length_mm?: number; metal?: string; metal_purity?: string; carats?: number; weight_g?: number; dimensions_mm?: string; stone_cut?: string; stone_color?: string; stone_clarity?: string; certificate?: string }; materials: Named[]; collections: Named[];
   gallery: Image[]; related: PieceCard[]; seo: { title: string; description: string; alternates: Alternates };
   whatsapp_url: string | null;
   cta: { kind: 'add_to_cart' } | { kind: 'whatsapp'; reason: 'preorder' | 'reserved' | 'sold'; url: string | null };

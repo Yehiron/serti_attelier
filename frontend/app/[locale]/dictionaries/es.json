@@ -142,7 +142,11 @@
       "metal_purity": "Ley del metal",
       "carats": "Quilates",
       "weight_g": "Peso (g)",
-      "dimensions_mm": "Medidas (mm)"
+      "dimensions_mm": "Medidas (mm)",
+      "stone_cut": "Corte de la piedra",
+      "stone_color": "Color de la piedra",
+      "stone_clarity": "Claridad de la piedra",
+      "certificate": "Certificado"
     },
     "wishMissing": "Ya no está disponible",
     "lookTitle": "Una sola vez, para una sola persona",

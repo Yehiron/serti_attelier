@@ -78,3 +78,49 @@ class ContactInquiry(models.Model):
                 fields.add("phone")
             kwargs["update_fields"] = fields
         super().save(*args, **kwargs)
+
+
+class CustomRequest(models.Model):
+    """Follow-up of a made-to-order request. It records what was agreed: it never charges."""
+
+    class Stage(models.TextChoices):
+        TALKING = "talking", _("Conversando")
+        QUOTED = "quoted", _("Cotizada")
+        MAKING = "making", _("En el taller")
+        DELIVERED = "delivered", _("Entregada")
+        DECLINED = "declined", _("No se hizo")
+
+    inquiry = models.OneToOneField(
+        ContactInquiry,
+        verbose_name=_("Solicitud"),
+        on_delete=models.CASCADE,
+        related_name="custom_request",
+    )
+    stage = models.CharField(
+        _("Etapa"), max_length=12, choices=Stage.choices, default=Stage.TALKING, db_index=True
+    )
+    budget_cents = models.PositiveBigIntegerField(
+        _("Presupuesto del cliente (centavos)"), null=True, blank=True
+    )
+    quote_cents = models.PositiveBigIntegerField(
+        _("Valor cotizado (centavos)"), null=True, blank=True
+    )
+    deposit_cents = models.PositiveBigIntegerField(
+        _("Anticipo recibido (centavos)"), null=True, blank=True
+    )
+    due_date = models.DateField(_("Fecha prometida"), null=True, blank=True)
+    notes = models.TextField(_("Notas"), max_length=2000, blank=True)
+    updated_at = models.DateTimeField(_("Actualizado el"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("Seguimiento de personalización")
+        verbose_name_plural = _("Seguimientos de personalización")
+
+    def __str__(self) -> str:
+        return f"{self.inquiry.name}: {self.get_stage_display()}"
+
+    @property
+    def balance_cents(self) -> int | None:
+        if self.quote_cents is None:
+            return None
+        return max(0, self.quote_cents - (self.deposit_cents or 0))

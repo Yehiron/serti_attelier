@@ -79,11 +79,11 @@ class CenterFilter(admin.SimpleListFilter):
     def lookups(self, request, model_admin):
         return (
             ("pending", "Pendientes"),
-            ("attention", "Requieren atención"),
+            ("attention", "Por revisar"),
             ("unpaid", "Por pagar"),
-            ("paid", "Cobros aprobados"),
+            ("paid", "Pagos recibidos"),
             ("prepare", "Por preparar"),
-            ("incidents", "Incidencias abiertas"),
+            ("incidents", "Problemas por resolver"),
         )
 
     def queryset(self, request, queryset):

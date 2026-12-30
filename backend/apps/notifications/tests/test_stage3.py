@@ -271,7 +271,7 @@ def test_card_masked_states_preview_permissions(order):
     row = row_for(order)
     deliver(row.pk)
     html = browser.get(reverse("admin:orders-card", args=[order.pk])).content.decode()
-    section = html.split("<h3>Comunicaciones</h3>", 1)[1].split("<h3>Historial", 1)[0]
+    section = html.split("<h3>Correos y avisos enviados</h3>", 1)[1].split("<h3>Historial", 1)[0]
     assert "Pago aprobado" in section and "Aceptado por el proveedor" in section
     assert "t***@example.com" in section and order.customer_email not in section
     assert "Enviar copia al cliente" in section and "Ver correo" in section

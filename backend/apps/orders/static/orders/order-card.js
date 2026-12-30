@@ -9,6 +9,8 @@
         form.elements.carrier.required = shipped;
         const returned = form.elements.target.value === 'returned';
         form.querySelector('[data-return-notice]').hidden = !returned;
+        const cancelNotice = form.querySelector('[data-cancel-notice]');
+        if (cancelNotice) cancelNotice.hidden = form.elements.target.value !== 'cancelled';
         const emailMissing = !form.closest('[data-card-content]').querySelector('a[href^="mailto:"]')?.getAttribute('href').slice(7);
         form.elements.notify.disabled = returned || emailMissing;
         const card = form.closest('[data-card-content]');
@@ -62,4 +64,9 @@
     }
   });
   prepare(document);
+  // «Cancelar pedido» and «Registrar devolución» in the inbox open the matching step directly.
+  const wanted = location.hash.match(/^#estado-(\w+)$/)?.[1];
+  const step = wanted && document.querySelector(`[data-choose-state="${wanted}"]:not(:disabled)`);
+  if (location.hash === '#order-incidents' && !document.querySelector('#order-incidents [name=incident_id]')) document.querySelector('[data-new-incident]')?.setAttribute('open', '');
+  if (step) { step.click(); document.getElementById('order-state').scrollIntoView({ block: 'center' }); }
 })();

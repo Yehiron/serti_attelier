@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from django.db.models import QuerySet
 
@@ -30,7 +30,7 @@ def cart_data(cart: Cart | None, removed: list[dict[str, Any]] | None = None) ->
                 "name": piece.name,
                 "image": PieceListSerializer().get_image(piece),
                 "hover_image": PieceListSerializer().get_hover_image(piece),
-                "price": Money(piece.price_cents).as_dict(),
+                "price": Money(cast(int, piece.price_cents)).as_dict(),
                 "sale_price": Money(piece.sale_price_cents).as_dict()
                 if piece.sale_price_cents is not None
                 else None,

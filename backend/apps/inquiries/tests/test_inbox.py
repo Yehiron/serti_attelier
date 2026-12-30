@@ -131,3 +131,66 @@ def test_bulk_actions_remain_available(owner):
         ).count()
         == 2
     )
+
+
+def follow_up(client, obj, **data):
+    values = {"stage": "talking", "quote_cents": "", "deposit_cents": "", "notes": "", **data}
+    return client.post(reverse("admin:inquiries_contactinquiry_custom", args=[obj.pk]), values)
+
+
+def test_custom_request_follow_up(owner):
+    from apps.audit.models import AuditLog
+
+    obj = inquiry(name="Eva", topic="custom")
+    url = reverse("admin:inquiries_contactinquiry_changelist")
+    page = owner.get(url, {"bandeja": "custom"})
+    menu = page.content.decode().split('aria-current="page"')[1][:400]
+    assert "Personalizaciones" in menu
+    assert "Por evaluar" in page.content.decode() and page.context["selected"] == obj
+    data = {
+        "stage": "making",
+        "quote_cents": "4.500.000",
+        "deposit_cents": "1.500.000",
+        "due_date": "2027-02-14",
+        "notes": "Talla 12",
+    }
+    response = follow_up(owner, obj, **data)
+    assert response.status_code == 302 and f"mensaje={obj.pk}" in response.url
+    obj.refresh_from_db()
+    saved = obj.custom_request
+    assert (saved.quote_cents, saved.deposit_cents) == (450_000_000, 150_000_000)
+    assert saved.balance_cents == 300_000_000 and obj.status == "answered"
+    html = owner.get(url, {"bandeja": "custom", "etapa": "making"}).content.decode()
+    assert "Falta por pagar" in html and 'value="4.500.000"' in html and "Talla 12" in html
+    assert not owner.get(url, {"bandeja": "custom", "etapa": "quoted"}).context["msg_rows"]
+    log = AuditLog.objects.get(action="inquiries.custom_updated")
+    # Private notes never reach the immutable log.
+    assert "Talla 12" not in str(log.diff) and log.diff["stage"] == ["", "making"]
+
+
+def test_custom_request_errors_keep_what_was_typed(owner):
+    from apps.inquiries.models import CustomRequest
+
+    obj = inquiry(topic="custom")
+    response = follow_up(owner, obj, stage="quoted", notes="Con esmeralda")
+    html = response.content.decode()
+    assert response.status_code == 422 and "Con esmeralda" in html
+    assert "Escribe el valor cotizado para pasar a esta etapa." in html
+    response = follow_up(owner, obj, quote_cents="1.000", deposit_cents="2.000")
+    assert "no puede ser mayor" in response.content.decode()
+    assert follow_up(owner, obj, quote_cents="-5").status_code == 422
+    assert not CustomRequest.objects.exists()
+    obj.refresh_from_db()
+    assert obj.status == "new"
+
+
+def test_custom_request_rules(owner, client):
+    other = inquiry(topic="piece")
+    assert follow_up(owner, other).status_code == 404
+    obj = inquiry(topic="custom")
+    route = reverse("admin:inquiries_contactinquiry_custom", args=[obj.pk])
+    assert owner.get(route).status_code == 405
+    user = get_user_model().objects.create_user(username="viewer", password="test", is_staff=True)
+    user.user_permissions.add(Permission.objects.get(codename="view_contactinquiry"))
+    login_verified(client, user)
+    assert follow_up(client, obj).status_code == 403

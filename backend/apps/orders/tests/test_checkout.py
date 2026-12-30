@@ -53,7 +53,10 @@ def test_happy_path(
         response = submit(client, payload, key)
     assert response.status_code == 201, response.data
     order = Order.objects.get()
-    assert order.customer_phone == "+573001234567" and order.total_cents == piece.price_cents + 200
+    assert (
+        order.customer_phone == "+573001234567"
+        and order.total_cents == (piece.price_cents or 0) + 200
+    )
     reservation = PieceReservation.objects.get()
     assert reservation.order == order and reservation.reference == order.number
     assert reservation.kind == ("online" if channel == "wompi" else "manual")

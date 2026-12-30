@@ -141,7 +141,7 @@ details.sp-group>ul .material-symbols-outlined{display:none}
 @media print{.sp-nav,.sp-top,.sp-bottom,.sp-scrim{display:none!important}.sp-content{padding:0}}
 
 /* ---- Lists, tiles and layouts shared by everyday screens ---- */
-.sp-actions{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.sp-actions{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
 .sp-find{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-4);max-width:640px}.sp-find .sp-input{flex:1;min-width:0}
 .sp-list{display:grid}.sp-card.sp-list{padding:var(--sp-2)}
 .sp-row{display:flex;align-items:center;gap:var(--sp-4);min-height:68px;padding:12px;border-radius:var(--sp-radius-s);color:var(--sp-ink)}.sp-row+.sp-row{border-top:1px solid var(--sp-line);border-radius:0}.sp-row:hover{background:var(--sp-soft)}

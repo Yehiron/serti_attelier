@@ -1,10 +1,10 @@
 <article class="order-card" data-card-content data-full-page="{% if full_page %}1{% else %}0{% endif %}" data-order-number="{{ order.number }}" data-status="{{ order.get_fulfillment_status_display }}" data-card-url="{{ card_url }}">
   <header class="oc-header">
-    <p class="oc-eyebrow">SERTI · PEDIDO</p>
+    <p class="oc-eyebrow">Pedido</p>
     <h2 id="order-card-title" tabindex="-1">{{ order.number }}</h2>
     <p class="oc-muted">{{ date }}</p>
-    <div class="oc-badges"><span>{{ order.get_payment_status_display }}</span><span>{{ order.get_fulfillment_status_display }}</span></div>
-    {% for incident in open_incidents %}<p class="oc-notice">{{ incident.get_kind_display }} · {% if incident.blocking %}bloquea preparación{% else %}no bloquea preparación{% endif %}</p>{% endfor %}
+    <div class="oc-badges"><span class="sp-tag" data-tone="{{ payment_tone }}">Pago: {{ order.get_payment_status_display }}</span><span class="sp-tag" data-tone="{{ delivery_tone }}">Entrega: {{ order.get_fulfillment_status_display }}</span></div>
+    {% for incident in open_incidents %}<p class="oc-notice">{% if incident.kind == 'other' %}{{ incident.detail|truncatechars:140 }}{% else %}{{ incident.get_kind_display }}{% endif %} · {% if incident.blocking %}no lo envíes hasta resolverlo{% else %}se puede enviar{% endif %}</p>{% endfor %}
   </header>
   {% if success %}<p class="oc-notice" role="status" data-update-success>{{ success }}</p>{% endif %}
 
@@ -25,7 +25,7 @@
     <p>Transportadora: <strong>{{ order.carrier|default:"Sin transportadora" }}</strong></p><p>Guía: {{ order.tracking_number|default:"Sin número de guía" }}</p>
     {% if order.tracking_url %}<a href="{{ order.tracking_url }}" target="_blank" rel="noopener">Seguir envío</a>{% endif %}
   </section>
-  <section><h3>Piezas</h3><ul class="oc-pieces">
+  <section><h3>Joyas</h3><ul class="oc-pieces">
     {% for piece in pieces %}<li>
       {% if piece.image %}<img src="{{ piece.image }}" width="64" height="72" alt="{{ piece.name }}">{% endif %}
       <div><strong><a href="{{ piece.url }}">{{ piece.name }}</a></strong><p class="oc-muted">Referencia {{ piece.sku }}</p><p>{{ piece.price }}</p><p class="oc-muted">Descuento: {{ piece.discount }}</p>
@@ -36,12 +36,12 @@
         <button type="submit" name="decision" value="release" class="oc-button">Volver a poner a la venta</button>
         <button type="submit" name="decision" value="retain" class="oc-button">Mantener retenida</button>
       </form>{% endif %}{% endif %}</div>
-    </li>{% empty %}<li>No hay piezas registradas.</li>{% endfor %}
+    </li>{% empty %}<li>No hay joyas registradas.</li>{% endfor %}
   </ul></section>
   <section><h3>Pagos</h3><p>{{ order.get_payment_channel_display }} · {{ order.get_payment_status_display }}</p>
     <h4>Intentos de pago</h4><ol class="oc-timeline">
     {% for payment in payments %}<li><p><strong>{{ payment.reference }}</strong> · {{ payment.method }} · {{ payment.status }} · {{ payment.amount }}</p><p class="oc-muted">Creado: {{ payment.created }} · Actualizado: {{ payment.updated }}</p></li>{% empty %}<li>Sin intentos registrados.</li>{% endfor %}</ol>
-    <h4>Eventos recibidos de Wompi</h4><ol class="oc-timeline">{% for event in payment_events %}<li>{{ event.date }} · {{ event.status }} · {{ event.result }}</li>{% empty %}<li>Sin eventos recibidos.</li>{% endfor %}</ol>
+    <h4>Avisos recibidos de Wompi</h4><ol class="oc-timeline">{% for event in payment_events %}<li>{{ event.date }} · {{ event.status }} · {{ event.result }}</li>{% empty %}<li>Sin avisos recibidos.</li>{% endfor %}</ol>
   </section>
 
   </div><div class="oc-side">
@@ -54,25 +54,25 @@
     {% if certificate_url %}<a class="oc-button" href="{{ certificate_url }}" target="_blank" rel="noopener">Imprimir certificado</a>{% endif %}
   </nav>{% endif %}
 
-  <section><h3>Incidencias</h3>
+  <section id="order-incidents"><h3>Problemas con este pedido</h3>
     {% if incident_error %}<p class="oc-notice" role="alert">{{ incident_error }}</p>{% endif %}
     {% for row in incidents %}{% with incident=row.incident %}
-      <p><strong>{{ incident.get_kind_display }}</strong> · {{ incident.get_status_display }}{% if incident.blocking and incident.status == 'open' %} · Bloquea preparación y envío{% endif %}</p>
+      <p><strong>{{ incident.get_kind_display }}</strong> · {{ incident.get_status_display }}{% if incident.blocking and incident.status == 'open' %} · No se puede enviar hasta resolverlo{% endif %}</p>
       <p class="oc-muted">{{ incident.created_at }} · {{ incident.created_by|default:"Sistema" }}</p><p class="oc-preserve">{{ incident.detail }}</p>
       {% if incident.resolved_at %}<p>{{ incident.resolved_at }} · {{ incident.resolved_by }}</p><p class="oc-preserve">{{ incident.resolution_note }}</p>{% endif %}
       {% if row.can_resolve and not print_mode %}<form action="{{ incident_url }}" method="post" data-incident-form class="oc-confirm oc-no-print">
         {% csrf_token %}<input type="hidden" name="incident_id" value="{{ incident.pk }}">
-        <label>Nota de resolución (sin datos de tarjeta)<textarea name="note" required minlength="5" maxlength="2000" rows="3"></textarea></label>
+        <label>¿Cómo lo resolviste? (no escribas datos de tarjetas)<textarea name="note" required minlength="5" maxlength="2000" rows="3"></textarea></label>
         <label class="oc-checkbox"><input type="checkbox" name="notify"> Avisar a SERTI</label>
-        <label class="oc-checkbox"><input type="checkbox" name="confirm" value="yes" required> Confirmo que la incidencia quedó resuelta</label>
-        <button type="submit" class="oc-button">Resolver</button>
+        <label class="oc-checkbox"><input type="checkbox" name="confirm" value="yes" required> Confirmo que el problema quedó resuelto</label>
+        <button type="submit" class="oc-button">Marcar como resuelto</button>
       </form>{% endif %}
-    {% endwith %}{% empty %}<p class="oc-muted">Sin incidencias.</p>{% endfor %}
-    {% if can_open_incident and not print_mode %}<form action="{{ incident_url }}" method="post" data-incident-form class="oc-confirm oc-no-print">
-      {% csrf_token %}<label>Detalle de la incidencia (sin datos de tarjeta)<textarea name="detail" required minlength="5" maxlength="2000" rows="3"></textarea></label>
-      <label class="oc-checkbox"><input type="checkbox" name="blocking" checked> Bloquea la preparación y el envío</label>
-      <button type="submit" class="oc-button">Abrir incidencia</button>
-    </form>{% endif %}
+    {% endwith %}{% empty %}<p class="oc-muted">Ninguno.</p>{% endfor %}
+    {% if can_open_incident and not print_mode %}<details class="oc-no-print" data-new-incident><summary class="oc-button">Anotar un problema</summary><form action="{{ incident_url }}" method="post" data-incident-form class="oc-confirm oc-no-print">
+      {% csrf_token %}<label>¿Qué pasó? (no escribas datos de tarjetas)<textarea name="detail" required minlength="5" maxlength="2000" rows="3"></textarea></label>
+      <label class="oc-checkbox"><input type="checkbox" name="blocking" checked> No dejar enviar el pedido hasta resolverlo</label>
+      <button type="submit" class="oc-button">Anotar el problema</button>
+    </form></details>{% endif %}
   </section>
   {% if can_transition %}<section id="order-state" class="oc-no-print"><h3>Estado del pedido</h3>
     <p>Estado actual: <strong>{{ order.get_fulfillment_status_display }}</strong></p>
@@ -91,16 +91,17 @@
         <label>Número de guía {{ form.tracking_number }}</label>
         <label>Enlace de seguimiento {{ form.tracking_url }}</label>
       </div>
-      <label>Nota interna (motivo obligatorio al cancelar, mínimo 5 caracteres) {{ form.note }}</label>
-      <label class="oc-checkbox">{{ form.include_reason }} <span>Incluir motivo en el correo de cancelación</span></label>
-      <label class="oc-checkbox">{{ form.notify }} <span>Enviar notificación al cliente por correo ({{ order.customer_email|default:"sin correo" }})</span></label>
+      <label>Nota (si cancelas, escribe el motivo) {{ form.note }}</label>
+      <label class="oc-checkbox">{{ form.include_reason }} <span>Contarle el motivo en el correo</span></label>
+      <label class="oc-checkbox">{{ form.notify }} <span>Avisarle al cliente por correo ({{ order.customer_email|default:"sin correo" }})</span></label>
       {% if not order.customer_email %}<p class="oc-muted">Este pedido no tiene correo; el cambio se guardará sin notificar.</p>{% endif %}
-      <p class="oc-muted" data-return-notice hidden>Las devoluciones se guardan sin enviar correo al cliente.</p>
+      {% if order.payment_status == 'approved' %}<p class="oc-muted" data-cancel-notice hidden>Este pedido ya está pagado. Al cancelarlo, la joya queda apartada hasta que decidas si vuelve a la venta, y tú le devuelves el dinero desde Wompi o tu banco: el panel no hace devoluciones de dinero.</p>{% endif %}
+      <p class="oc-muted" data-return-notice hidden>Las devoluciones se guardan sin enviar correo. La joya queda como vendida.</p>
       <div class="oc-actions"><button class="oc-button oc-primary" type="submit">Sí, cambiar estado</button><button class="oc-button" type="button" data-cancel-state>Cancelar</button></div>
     </form>
     <noscript><p>Selecciona el nuevo estado y confirma el cambio.</p><style>[data-status-form][hidden]{display:block!important}[data-state-choices]{display:none}</style></noscript>
   </section>{% endif %}
-  <section><h3>Comunicaciones</h3>
+  <section><h3>Correos y avisos enviados</h3>
     {% if communication_error %}<p class="oc-notice" role="alert">{{ communication_error }}</p>{% endif %}
     <ol class="oc-timeline">
     {% for row in communications %}{% with delivery=row.delivery %}<li>
@@ -114,21 +115,21 @@
       {% if row.can_resend or row.can_copy %}<form action="{{ communication_url }}" method="post" data-communication-form class="oc-confirm oc-no-print">
         {% csrf_token %}<input type="hidden" name="delivery_id" value="{{ delivery.pk }}">
         <input type="hidden" name="action" value="{% if row.can_copy %}copy{% else %}resend{% endif %}">
-        <label class="oc-checkbox"><input type="checkbox" name="confirm" value="yes" required> Confirmo el envío de esta comunicación</label>
+        <label class="oc-checkbox"><input type="checkbox" name="confirm" value="yes" required> Confirmo que quiero enviarlo</label>
         <button class="oc-button" type="submit">{% if row.can_copy %}Enviar copia al cliente{% else %}Reenviar{% endif %}</button>
       </form>{% endif %}{% endif %}
-    </li>{% endwith %}{% empty %}<li>Sin comunicaciones registradas.</li>{% endfor %}
+    </li>{% endwith %}{% empty %}<li>Todavía no se ha enviado nada.</li>{% endfor %}
     </ol>
   </section>
-  <section><h3>Historial de estados</h3><ol class="oc-timeline">
+  <section><h3>Historial de cambios</h3><ol class="oc-timeline">
     {% for change in history %}<li><p class="oc-muted">{{ change.date }}</p><p>{{ change.field }}: <strong>{{ change.previous }} → {{ change.next }}</strong> · {{ change.actor }}</p>{% if change.note %}<p class="oc-preserve">{{ change.note }}</p>{% endif %}</li>{% empty %}<li>Aún no hay cambios de estado.</li>{% endfor %}
   </ol></section>
-  {% if can_notes or can_add_note %}<section><h3>Notas internas</h3>
-    {% if can_notes %}{% for note in order.notes.all %}<p class="oc-preserve">{{ note.text }}</p><p class="oc-muted">{{ note.author }} · {{ note.created_at }}</p>{% empty %}<p class="oc-muted">Sin notas internas.</p>{% endfor %}{% endif %}
+  {% if can_notes or can_add_note %}<section><h3>Notas de tu equipo</h3>
+    {% if can_notes %}{% for note in order.notes.all %}<p class="oc-preserve">{{ note.text }}</p><p class="oc-muted">{{ note.author }} · {{ note.created_at }}</p>{% empty %}<p class="oc-muted">Sin notas.</p>{% endfor %}{% endif %}
     {% if can_add_note and not print_mode %}<form action="{{ note_url }}" method="post" class="oc-confirm oc-no-print" data-note-form>
       {% csrf_token %}
       {% if note_error %}<p class="oc-notice" role="alert">{{ note_error }}</p>{% endif %}
-      <label for="order-note">Agregar nota interna</label><textarea id="order-note" name="text" required maxlength="2000" rows="3">{{ note_text }}</textarea>
+      <label for="order-note">Agregar una nota (el cliente no la ve)</label><textarea id="order-note" name="text" required maxlength="2000" rows="3">{{ note_text }}</textarea>
       <button type="submit" class="oc-button oc-primary">Agregar nota</button>
     </form>{% endif %}
   </section>{% endif %}

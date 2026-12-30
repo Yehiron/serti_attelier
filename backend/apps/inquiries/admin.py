@@ -9,7 +9,12 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Avg, F
-from django.http import HttpResponseBadRequest, HttpResponseForbidden, HttpResponseRedirect
+from django.http import (
+    HttpResponseBadRequest,
+    HttpResponseForbidden,
+    HttpResponseNotAllowed,
+    HttpResponseRedirect,
+)
 from django.shortcuts import get_object_or_404
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
@@ -18,13 +23,52 @@ from django.utils.html import format_html
 from unfold.admin import ModelAdmin
 
 from apps.audit.services import record
+from apps.catalog.forms import pesos_text
+from apps.core.formatting import format_admin_cop
 
-from .models import ContactInquiry, normalize_phone
+from .forms import CustomRequestForm
+from .models import ContactInquiry, CustomRequest, normalize_phone
 
 if TYPE_CHECKING:
     _InquiryAdminBase = admin.ModelAdmin[ContactInquiry]
 else:
     _InquiryAdminBase = ModelAdmin
+
+
+CUSTOM_AUDITED = ("stage", "budget_cents", "quote_cents", "deposit_cents", "due_date")
+CUSTOM_MONEY = ("budget_cents", "quote_cents", "deposit_cents")
+STAGE_TONES = {"talking": "info", "quoted": "warn", "making": "wine", "delivered": "ok"}
+
+
+def stage_of(inquiry: ContactInquiry) -> dict[str, str]:
+    """Label and colour of a made-to-order request in the list."""
+    if inquiry.topic != "custom":
+        return {}
+    found = getattr(inquiry, "custom_request", None)
+    if found:
+        return {"label": found.get_stage_display(), "tone": STAGE_TONES.get(found.stage, "")}
+    if inquiry.status == "archived":
+        return {"label": "Archivada", "tone": ""}
+    return {"label": "Por evaluar", "tone": "warn"}
+
+
+def custom_values(current: CustomRequest | None, form: CustomRequestForm | None) -> dict[str, Any]:
+    """What the follow-up form shows: the saved values, or what was typed when it has errors."""
+    values: dict[str, Any] = {}
+    for name in CustomRequestForm.Meta.fields:
+        value: Any = form.data.get(name, "") if form else getattr(current, name, None) or ""
+        if not form and value and name in CUSTOM_MONEY:
+            value = pesos_text(value / 100)
+        elif not form and value and name == "due_date":
+            value = value.isoformat()
+        values[name] = value
+    balance = current.balance_cents if current else None
+    return {
+        **values,
+        "errors": {name: errors[0] for name, errors in form.errors.items()} if form else {},
+        "stages": CustomRequest.Stage.choices,
+        "balance": format_admin_cop(balance) if balance is not None else "",
+    }
 
 
 @admin.register(ContactInquiry)
@@ -38,13 +82,16 @@ class ContactInquiryAdmin(_InquiryAdminBase):
                 self.admin_site.admin_view(self.status_view),
                 name="inquiries_contactinquiry_status",
             ),
+            path(
+                "<int:object_id>/encargo/",
+                self.admin_site.admin_view(self.custom_view),
+                name="inquiries_contactinquiry_custom",
+            ),
             *super().get_urls(),
         ]
 
     def status_view(self, request, object_id):
         if request.method != "POST":
-            from django.http import HttpResponseNotAllowed
-
             return HttpResponseNotAllowed(["POST"])
         obj = get_object_or_404(self.get_queryset(request), pk=object_id)
         if not self.has_change_permission(request, obj):
@@ -57,6 +104,55 @@ class ContactInquiryAdmin(_InquiryAdminBase):
         query["mensaje"] = obj.pk
         return HttpResponseRedirect(
             reverse("admin:inquiries_contactinquiry_changelist") + "?" + query.urlencode()
+        )
+
+    def lookup_allowed(self, lookup, value, request=None):
+        return lookup.startswith("custom_request__") or super().lookup_allowed(
+            lookup, value, request
+        )
+
+    def custom_view(self, request, object_id):
+        """Save the follow-up of a made-to-order request: stage, quote, deposit and date."""
+        if request.method != "POST":
+            return HttpResponseNotAllowed(["POST"])
+        obj = get_object_or_404(self.get_queryset(request), pk=object_id, topic="custom")
+        if not self.has_change_permission(request, obj):
+            return HttpResponseForbidden()
+        with transaction.atomic():
+            ContactInquiry.objects.select_for_update().get(pk=obj.pk)
+            current = CustomRequest.objects.filter(inquiry=obj).first()
+            before = {name: getattr(current, name, None) for name in CUSTOM_AUDITED}
+            form = CustomRequestForm(request.POST, instance=current or CustomRequest(inquiry=obj))
+            valid = form.is_valid()
+            if valid:
+                saved = form.save()
+                changes: dict[str, list[object]] = {
+                    name: [str(before[name] or ""), str(getattr(saved, name) or "")]
+                    for name in CUSTOM_AUDITED
+                    if before[name] != getattr(saved, name)
+                }
+                if changes or "notes" in form.changed_data:
+                    # Notes may hold personal details, so the log only says that they changed.
+                    record(
+                        "inquiries.custom_updated",
+                        actor=request.user,
+                        obj=obj,
+                        diff=changes,
+                        request=request,
+                    )
+                if obj.status == "new":
+                    self._set_status(request, ContactInquiry.objects.filter(pk=obj.pk), "answered")
+        if not valid:
+            view = copy(request)
+            view.method, view.GET = "GET", request.GET.copy()
+            view.GET["bandeja"], view.GET["mensaje"] = "custom", str(obj.pk)
+            response = self.changelist_view(view, {"custom_form": form})
+            response.status_code = 422
+            return response
+        self.message_user(request, "Guardamos el seguimiento de esta personalización.")
+        return HttpResponseRedirect(
+            reverse("admin:inquiries_contactinquiry_changelist")
+            + f"?bandeja=custom&mensaje={obj.pk}"
         )
 
     def changelist_view(self, request, extra_context=None):
@@ -81,12 +177,23 @@ class ContactInquiryAdmin(_InquiryAdminBase):
         chosen = next(item[2] for item in specs if item[0] == filter_key)
         for key, value in chosen.items():
             clean.GET[key + "__exact"] = value
+        is_custom = filter_key == "custom"
+        stage = clean.GET.pop("etapa", [""])[-1]
+        if not is_custom:
+            stage = ""
+        elif stage == "nueva":
+            clean.GET["custom_request__isnull"] = "True"
+            clean.GET["status__in"] = "new,answered"
+        elif stage in CustomRequest.Stage.values:
+            clean.GET["custom_request__stage__exact"] = stage
+        else:
+            stage = ""
         response = super().changelist_view(clean, extra_context)
         if not isinstance(response, TemplateResponse) or "cl" not in (response.context_data or {}):
             return response
         context: dict[str, Any] = response.context_data or {}
         cl = context["cl"]
-        rows = list(cl.result_list)
+        rows = list(cl.result_list.select_related("custom_request"))
         selected = next((x for x in rows if str(x.pk) == request.GET.get("mensaje")), None)
         if selected is None and request.GET.get("mensaje", "").isdigit():
             selected = cl.queryset.filter(pk=int(request.GET["mensaje"])).first()
@@ -110,6 +217,26 @@ class ContactInquiryAdmin(_InquiryAdminBase):
             }
             for key, label, criteria in specs
         ]
+        if is_custom:
+            requests = searched.filter(topic="custom")
+            waiting = requests.filter(custom_request__isnull=True, status__in=["new", "answered"])
+            tabs = [
+                {
+                    "label": label,
+                    "count": found.count(),
+                    "active": key == stage,
+                    "url": query_url(etapa=key or None, bandeja="custom", mensaje=None, p=None),
+                }
+                for key, label, found in (
+                    ("", "Todas", requests),
+                    ("nueva", "Por evaluar", waiting),
+                    *(
+                        (value, label, requests.filter(custom_request__stage=value))
+                        for value, label in CustomRequest.Stage.choices
+                    ),
+                )
+            ]
+        follow_up = getattr(selected, "custom_request", None) if selected else None
         from apps.catalog.models import Piece
 
         piece = (
@@ -127,7 +254,7 @@ class ContactInquiryAdmin(_InquiryAdminBase):
         )["value"]
         average_text = None
         if average is not None:
-            minutes = max(0, round(average.total_seconds() / 60))
+            minutes = max(1, round(average.total_seconds() / 60))
             average_text = (
                 f"{minutes // 60} h {minutes % 60} min" if minutes >= 60 else f"{minutes} min"
             )
@@ -138,6 +265,7 @@ class ContactInquiryAdmin(_InquiryAdminBase):
             msg_rows=[
                 {
                     "obj": x,
+                    "stage": stage_of(x),
                     "initials": "".join(part[0].upper() for part in x.name.split()[:2]),
                     "url": query_url(mensaje=x.pk),
                 }
@@ -151,6 +279,13 @@ class ContactInquiryAdmin(_InquiryAdminBase):
                 + "?"
                 + request.GET.urlencode()
             )
+            if selected
+            else "",
+            is_custom=is_custom,
+            custom=custom_values(follow_up, context.get("custom_form"))
+            if selected and selected.topic == "custom"
+            else None,
+            custom_url=reverse("admin:inquiries_contactinquiry_custom", args=[selected.pk])
             if selected
             else "",
             can_change=bool(selected and self.has_change_permission(request, selected)),

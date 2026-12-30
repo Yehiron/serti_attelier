@@ -142,7 +142,11 @@
       "metal_purity": "Metal purity",
       "carats": "Carats",
       "weight_g": "Weight (g)",
-      "dimensions_mm": "Dimensions (mm)"
+      "dimensions_mm": "Dimensions (mm)",
+      "stone_cut": "Stone cut",
+      "stone_color": "Stone color",
+      "stone_clarity": "Stone clarity",
+      "certificate": "Certificate"
     },
     "wishMissing": "No longer available",
     "lookTitle": "Made once, for one person",

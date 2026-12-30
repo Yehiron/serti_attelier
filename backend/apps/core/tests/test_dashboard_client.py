@@ -180,7 +180,7 @@ def test_image_forms_and_sorting() -> None:
     assert "internal-json-marker" not in piece_html and "private-image-data" not in piece_html
     assert "Traceback /srv/private/decoder" not in piece_html
     # Piece photos that failed offer a retry instead of asking to upload again.
-    assert "No se pudo procesar" in piece_html and "Reintentar" in piece_html
+    assert '"status": "failed"' in piece_html and "photo_retry" in piece_html
     hero = HomeSection.objects.create(kind="hero", title_es="Portada")
     HeroSlide.objects.create(
         section=hero,

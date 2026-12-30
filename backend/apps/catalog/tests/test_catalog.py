@@ -169,7 +169,7 @@ def test_content_price_defence_and_form(make_piece: Callable[..., Piece]) -> Non
     )
     piece.name = "Editada"
     save_piece(piece, actor=user)
-    piece.price_cents += 100
+    piece.price_cents = (piece.price_cents or 0) + 100
     with pytest.raises(PermissionDenied):
         save_piece(piece, actor=user)
     assert "sale_state" not in PieceForm().fields

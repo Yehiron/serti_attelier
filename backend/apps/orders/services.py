@@ -70,7 +70,8 @@ def compute_quote(
             PricedItem(
                 p.sku,
                 p.name,
-                p.price_cents,
+                # The database requires a price for every piece that is not a draft.
+                cast(int, p.price_cents),
                 p.sale_price_cents,
                 p.category_id,
                 frozenset(c.pk for c in p.collections.all()),

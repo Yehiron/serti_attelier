@@ -72,7 +72,8 @@ def photo_rows(piece: Piece) -> list[dict[str, Any]]:
 
 
 def video_row(piece: Piece) -> dict[str, Any] | None:
-    video = PieceVideo.objects.filter(piece=piece).first()
+    # modeltranslation adds alt_es and alt_en.
+    video: Any = PieceVideo.objects.filter(piece=piece).first()
     if video is None:
         return None
     return {
@@ -426,7 +427,7 @@ class PieceLiveMixin(_Base):
     @method_decorator(require_POST)
     def live_video(self, request: HttpRequest, pk: int) -> JsonResponse:
         piece = self.live_piece(request, pk)
-        video = PieceVideo.objects.filter(piece=piece).first()
+        video: Any = PieceVideo.objects.filter(piece=piece).first()
         try:
             if request.POST.get("action") == "delete":
                 if not request.user.has_perm("catalog.delete_piecevideo"):
