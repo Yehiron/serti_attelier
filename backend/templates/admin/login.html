@@ -7,6 +7,8 @@
 {% if form.non_field_errors %}<p class="aviso" id="login-error" role="alert">{% translate "El usuario o la contraseña no coinciden. Revisa las mayúsculas e inténtalo otra vez." %}</p>{% endif %}
 {% if user.is_authenticated %}<p class="aviso">{% blocktranslate trimmed %}Has iniciado sesión como {{ username }}, pero no tienes autorización para acceder a esta página. ¿Quieres iniciar sesión con otra cuenta?{% endblocktranslate %}</p>{% endif %}
 <form action="{{ app_path }}" method="post" id="login-form">
+        {# Opened from a bookmark there is no ?next=: without this the person lands outside the panel. #}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
   {% csrf_token %}
   {% translate "Usuario" as user_label %}{% translate "Contraseña" as password_label %}
   {% include "admin/auth_field.html" with field=form.username label=user_label only %}

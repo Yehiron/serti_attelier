@@ -1,6 +1,7 @@
 import re
 
 import pytest
+from django.test import Client
 from django.urls import reverse
 
 from apps.accounts.roles import CONTENIDO, PROPIETARIO
@@ -28,3 +29,12 @@ def test_screens_link_their_topic_and_respect_the_role() -> None:
     editor, _ = staff(CONTENIDO)
     html = editor.get(reverse("cms-media"), follow=True).content.decode()
     assert '#tamanos"' in html
+
+
+def test_session_token_only_for_people_signed_in() -> None:
+    url = reverse("panel-session")
+    owner, _ = staff(PROPIETARIO)
+    response = owner.get(url)
+    assert response.status_code == 200 and response.json()["token"]
+    assert "no-store" in response["Cache-Control"]
+    assert Client().get(url).status_code == 302

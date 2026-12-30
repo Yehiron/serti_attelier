@@ -8,7 +8,7 @@
   const form = document.getElementById('piece_form');
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
-  const csrf = $('[name=csrfmiddlewaretoken]', form).value;
+  const csrf = () => $('[name=csrfmiddlewaretoken]', form).value;
   const draft = config.status === 'draft';
   const MAX_PHOTO = 25 * 1024 * 1024, MAX_VIDEO = 150 * 1024 * 1024;
   let state = config.state, version = state.version || '';
@@ -32,11 +32,16 @@
     if (!response.ok) throw new Failure(data.error || 'No se pudo guardar. Revisa lo que está marcado.', response.status, data);
     return data;
   }
-  async function send(url, body, headers = {}) {
+  async function send(url, body, headers = {}, again = false) {
     let response;
     try {
-      response = await fetch(url, {method: body === undefined ? 'GET' : 'POST', body, credentials: 'same-origin', headers: {Accept: 'application/json', 'X-CSRFToken': csrf, ...headers}});
+      response = await fetch(url, {method: body === undefined ? 'GET' : 'POST', body, credentials: 'same-origin', headers: {Accept: 'application/json', 'X-CSRFToken': csrf(), ...headers}});
     } catch { throw new Failure('No hay conexión con el panel.', 0); }
+    // The page outlived its session: if the person is signed in again, the same request goes through.
+    if (!again && (response.redirected || response.status === 403) && await window.SertiRenew?.()) {
+      if (body instanceof FormData && body.has('csrfmiddlewaretoken')) body.set('csrfmiddlewaretoken', csrf());
+      return send(url, body, headers, true);
+    }
     return read(response);
   }
 
@@ -273,7 +278,7 @@
   }
   function transfer(url, body, progress) {
     return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest(); xhr.open('POST', url); xhr.setRequestHeader('X-CSRFToken', csrf); xhr.setRequestHeader('Accept', 'application/json');
+      const xhr = new XMLHttpRequest(); xhr.open('POST', url); xhr.setRequestHeader('X-CSRFToken', csrf()); xhr.setRequestHeader('Accept', 'application/json');
       xhr.upload.addEventListener('progress', event => { if (event.lengthComputable) progress(event.loaded / event.total); });
       xhr.addEventListener('error', () => reject(new Failure('Se perdió la conexión.', 0)));
       xhr.addEventListener('load', () => read(new Response(xhr.response, {status: xhr.status || 500, headers: {'content-type': xhr.getResponseHeader('content-type') || ''}})).then(resolve, reject));

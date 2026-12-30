@@ -16,7 +16,8 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Max, Prefetch, Q, Sum
 from django.db.models.functions import Lower
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
+from django.middleware.csrf import get_token
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils import timezone
@@ -40,6 +41,12 @@ def require(request: HttpRequest, *permissions: str) -> None:
 
 def page_context(request: HttpRequest, title: str, **extra: Any) -> dict[str, Any]:
     return {**admin.site.each_context(request), "title": title, **extra}
+
+
+@require_GET
+def session_token(request: HttpRequest) -> JsonResponse:
+    """A valid form token for a page left open while the person signed in again elsewhere."""
+    return JsonResponse({"token": get_token(request)})
 
 
 def client_key(email: str) -> str:

@@ -21,6 +21,11 @@ from apps.notifications import views as notification_views
 urlpatterns: list[URLPattern | URLResolver] = [
     path(settings.ADMIN_URL + "guia/", admin.site.admin_view(guide_page), name="admin-guide"),
     path(
+        settings.ADMIN_URL + "sesion/",
+        admin.site.admin_view(panel_views.session_token),
+        name="panel-session",
+    ),
+    path(
         settings.ADMIN_URL + "buscar/",
         admin.site.admin_view(panel_views.search),
         name="panel-search",

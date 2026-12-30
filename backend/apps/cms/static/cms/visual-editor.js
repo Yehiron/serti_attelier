@@ -11,7 +11,7 @@
   let queue = [], failed, confirmation, dragId, slideFocus, scrollY = 0, allowUnload = false;
   const local = new Map();
   const slideEdits = new Map();
-  const csrf = root.querySelector('[name=csrfmiddlewaretoken]').value;
+  const csrf = () => root.querySelector('[name=csrfmiddlewaretoken]').value;
   const spec = row => state.registry.find(s => s.kind === row.kind);
   const row = () => local.get(selected);
   const status = text => { $('save-status').textContent = text; };
@@ -36,7 +36,7 @@
     clearTimeout(timer);
     const imageSlot=spec(row()).slots?.find(s=>s.key===slot);
     const recommendation=(slot.includes('mobile')?imageSlot?.mobile:imageSlot?.desktop)||'4:5 · 1600 x 2000 px';
-    window.CmsMediaLibrary.open({api:root.dataset.media,csrf,upload,recommendation,crop:row().kind==='brand'?(slot==='sharing'?'1.91:1':'1:1'):row().kind==='seo'?'1.91:1':slot==='slides.desktop'||row().kind==='hero'&&slot==='image'?'16:9':'4:5',onChoose:reference=>{
+    window.CmsMediaLibrary.open({api:root.dataset.media,csrf:csrf(),upload,recommendation,crop:row().kind==='brand'?(slot==='sharing'?'1.91:1':'1:1'):row().kind==='seo'?'1.91:1':slot==='slides.desktop'||row().kind==='hero'&&slot==='image'?'16:9':'4:5',onChoose:reference=>{
       if(selected==='new'){set(reference);properties();}
       else {if(!slot.startsWith('slides.'))row().values[slot]=reference;enqueue({action:'media-select',id:selected,slot,reference,slide});}
     }});
@@ -122,9 +122,15 @@
     if(job.payload.action==='create' || job.payload.action.startsWith('hero-'))$('properties-form').inert=true;
     try {
       const response = await fetch(`${root.dataset.api}?document=${encodeURIComponent(state.key)}`, {
-        method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':csrf},
+        method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':csrf()},
         body:JSON.stringify({...job.payload, expected_version:state.version})
       });
+      if (response.redirected || !(response.headers.get('content-type')||'').includes('json')) {
+        // Signed out (or the server failed): keep the job, so «Reintentar» sends what was typed.
+        failed = job; $('retry').hidden = false;
+        const message = response.status >= 500 ? 'No pudimos guardar. Inténtalo de nuevo.' : 'Tu sesión se cerró. Entra de nuevo en otra pestaña, vuelve aquí y toca «Reintentar»: lo escrito sigue en esta página.';
+        status(message); announce(message); return;
+      }
       const result = await response.json();
       if (response.status === 409) {
         blocked = true; failed = job; $('conflict').hidden = false; status('Error'); return;
@@ -390,7 +396,7 @@
     if(slot)data.append('slot',slot);if(device)data.append('device',device);
     data.append('alt_es',row().values[slot || 'image']?.alt?.es || ''); data.append('alt_en',row().values[slot || 'image']?.alt?.en || '');
     busy=true;uploadBusy=true;$('properties-form').inert=true;status('Guardando…');
-    try {const response=await fetch(root.dataset.api.replace('documento/','foto/'),{method:'POST',headers:{'X-CSRFToken':csrf},body:data});const result=await response.json();
+    try {const response=await fetch(root.dataset.api.replace('documento/','foto/'),{method:'POST',headers:{'X-CSRFToken':csrf()},body:data});const result=await response.json();
       if(response.status===409){blocked=true;$('conflict').hidden=false;status('Error');return;}
       if(!response.ok){showErrors(result.fields || {'image':[result.error]});status('Error');return;}
       state.version=result.version;root.dataset.version=state.version;state.pending=result.pending;state.preview=result.preview;state.can_discard=result.can_discard;state.sections=result.sections;if(result.image&&slot)row().values[slot]=result.image;else result.sections.forEach(s=>{if(s.id===selected)local.set(s.id,s);});properties();updateBar();refreshPreview();status('Guardado');if(slot && selected==='new')changed();
@@ -454,7 +460,7 @@
   $('confirm-yes').onclick=()=>{$('confirm').hidden=true;confirmation?.();confirmation=null;};
   $('discard').onclick=()=>confirmAction('¿Descartar los cambios sin publicar? Volverás a ver lo que hoy está en la tienda.',()=>enqueue({action:'discard'}));
   $('properties-form').onsubmit=e=>{e.preventDefault();dirty=true;flush();};
-  $('retry').onclick=()=>{if(failed&&!blocked){if(row()?.id===failed.payload.id && failed.payload.action==='update')failed.payload.values=Object.fromEntries(Object.keys(failed.payload.values).map(key=>[key,clone(row().values[key])]));
+  $('retry').onclick=async()=>{await window.SertiRenew?.();if(failed&&!blocked){if(row()?.id===failed.payload.id && failed.payload.action==='update')failed.payload.values=Object.fromEntries(Object.keys(failed.payload.values).map(key=>[key,clone(row().values[key])]));
     if(failed.payload.action==='hero-alt'){const slide=row()?.values.slides?.find(s=>s.id===failed.payload.slide);if(slide)failed.payload.alt=clone(slide.alt);}queue.unshift(failed);failed=null;$('retry').hidden=true;void drain();}};
   $('reload').onclick=()=>{allowUnload=true;location.reload();};
   if($('review'))$('review').onclick=e=>{if(pending()){e.preventDefault();flush();announce('Espera a que se guarden los cambios antes de revisar la publicación.');}};

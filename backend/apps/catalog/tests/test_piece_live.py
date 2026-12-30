@@ -265,3 +265,45 @@ def test_archived_piece_comes_back_as_draft():
     assert AuditLog.objects.filter(action="catalog.piece_restored").exists()
     with pytest.raises(ValidationError):
         services.restore_piece(piece, None)
+
+
+@pytest.mark.postgres
+@pytest.mark.django_db(transaction=True)
+def test_sale_in_person_and_online_checkout_at_the_same_time_have_one_winner():
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import timedelta
+    from threading import Barrier
+
+    from django.db import close_old_connections, connection
+    from django.utils import timezone
+
+    from apps.inventory.services import PieceNotAvailable
+
+    _, owner = staff(PROPIETARIO)
+    for number in range(5):
+        piece = Piece.objects.create(
+            sku=f"R{number}", name_es="R", price_cents=100, status="published"
+        )
+        barrier = Barrier(2)
+
+        def attempt(way, pk=piece.pk, gate=barrier):
+            close_old_connections()
+            try:
+                gate.wait(timeout=10)
+                if way == "shop":
+                    sell_in_person(pk, actor=owner)
+                else:
+                    until = timezone.now() + timedelta(minutes=5)
+                    reserve_piece(pk, kind="online", reference=f"R{pk}", expires_at=until)
+                return way
+            except (ValidationError, PieceNotAvailable):
+                return "refused"
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(attempt, ["shop", "online"]))
+        assert results.count("refused") == 1, results
+        piece.refresh_from_db()
+        assert piece.sale_state == ("sold" if "shop" in results else "reserved")
+        assert PieceStatusChange.objects.filter(piece=piece).count() == 1

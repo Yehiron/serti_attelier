@@ -8,6 +8,24 @@
     set(key, value) { try { sessionStorage.setItem(key, value); } catch { /* private mode */ } },
   };
 
+  /* A page left open keeps working after signing in again on another tab: its form tokens are renewed. */
+  let renewing = null;
+  window.SertiRenew = () => {
+    const url = document.querySelector('[data-session-url]')?.dataset.sessionUrl;
+    if (!url) return Promise.resolve(false);
+    renewing ||= fetch(url, {credentials: 'same-origin', headers: {Accept: 'application/json'}})
+      .then(response => response.ok && !response.redirected ? response.json() : null)
+      .then(data => {
+        if (!data?.token) return false;
+        document.querySelectorAll('input[name=csrfmiddlewaretoken]').forEach(input => { input.value = data.token; });
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => { renewing = null; });
+    return renewing;
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.SertiRenew(); });
+
   /* Menu drawer (tablet and phone) */
   const scrim = document.querySelector('.sp-scrim');
   let opener = null;

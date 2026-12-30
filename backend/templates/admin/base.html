@@ -11,7 +11,7 @@
 
 {% block base %}
     <a class="sp-skip" href="#content">Ir al contenido</a>
-    <div id="page" class="sp-shell" data-panel-shell>
+    <div id="page" class="sp-shell" data-panel-shell data-session-url="{% url 'panel-session' %}">
         {% if not is_popup and is_nav_sidebar_enabled %}
             {% block nav-sidebar %}
                 <aside id="nav-sidebar" class="sp-nav" aria-label="Menú principal">
