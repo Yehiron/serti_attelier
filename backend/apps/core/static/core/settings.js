@@ -11,7 +11,7 @@
     const updatePhone = () => {
       if (!phone) return;
       const value = phone.value.trim();
-      phoneInfo.textContent = value ? (value.startsWith('57') && value.length === 12 ? `+57 ${value.slice(2, 5)} ${value.slice(5, 8)} ${value.slice(8)}` : `+${value}`) : 'Falta WhatsApp';
+      phoneInfo.textContent = value ? (value.startsWith('57') && value.length === 12 ? `+57 ${value.slice(2, 5)} ${value.slice(5, 8)} ${value.slice(8)}` : `+${value}`) : 'Escribe tu número de WhatsApp';
       phoneLink.hidden = !/^[1-9][0-9]{1,14}$/.test(value);
       if (!phoneLink.hidden) phoneLink.href = `https://wa.me/${value}`;
     };
@@ -24,7 +24,7 @@
       const control = field.querySelector('input, textarea');
       const warning = field.querySelector('[data-social-warning]');
       if (warning && control) {
-        const update = () => { const value = control.value.trim(); const suspicious = /qa\.|test|prueba|example/i.test(value); warning.textContent = !value ? 'Sin configurar' : suspicious ? '¿Es la cuenta real? Parece de pruebas' : ''; warning.classList.toggle('set-warning', suspicious); };
+        const update = () => { const value = control.value.trim(); const suspicious = /qa\.|test|prueba|example/i.test(value); warning.textContent = !value ? 'Sin configurar' : suspicious ? 'Parece una cuenta de prueba. Revisa que sea la real.' : ''; warning.classList.toggle('set-warning', suspicious); };
         control.addEventListener('input', update); update();
       }
       const preview = field.querySelector('[data-preview]');
@@ -44,7 +44,7 @@
               rendered += example[key]; i = end;
             } else { if (char === '}') invalid = true; rendered += char; }
           }
-          error.textContent = invalid ? 'Solo se permiten {name}, {sku} y {url}.' : '';
+          error.textContent = invalid ? 'Revisa las llaves { }. Solo se permiten {name}, {sku} y {url}: usa los botones para agregarlos.' : '';
           preview.textContent = rendered;
         };
         field.querySelectorAll('[data-variable]').forEach(button => button.addEventListener('click', () => {
@@ -53,7 +53,7 @@
         control.addEventListener('input', update); update();
       }
       const counter = field.querySelector('.set-counter');
-      if (counter && control) { const limit = control.name.includes('description') ? 160 : 60; const update = () => { counter.textContent = `${control.value.length} / ${limit} recomendado`; counter.classList.toggle('set-over', control.value.length > limit); }; control.addEventListener('input', update); update(); }
+      if (counter && control) { const limit = control.name.includes('description') ? 160 : 60; const update = () => { counter.textContent = `${control.value.length} / ${limit} letras recomendadas`; counter.classList.toggle('set-over', control.value.length > limit); }; control.addEventListener('input', update); update(); }
     });
     // Pair translated fields while preserving both form controls in the submission.
     fields.filter(field => /_(es)$/.test(field.dataset.field)).forEach(es => {
@@ -61,7 +61,7 @@
       if (!en || !es.querySelector('input, textarea') || !en.querySelector('input, textarea')) return;
       const tabs = document.createElement('div'); tabs.className = 'set-tabs'; tabs.setAttribute('aria-label', 'Idioma');
       const show = lang => { es.hidden = lang !== 'es'; en.hidden = lang !== 'en'; [...tabs.children].forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang))); };
-      ['es', 'en'].forEach(lang => { const button = document.createElement('button'); button.type = 'button'; button.dataset.lang = lang; button.textContent = lang.toUpperCase(); button.addEventListener('click', () => show(lang)); tabs.append(button); });
+      ['es', 'en'].forEach(lang => { const button = document.createElement('button'); button.type = 'button'; button.dataset.lang = lang; button.textContent = lang === 'es' ? 'Español' : 'Inglés'; button.addEventListener('click', () => show(lang)); tabs.append(button); });
       es.before(tabs); en.querySelector('.errorlist') ? show('en') : show('es');
     });
     const googleTitle = form.querySelector('[data-google-title]');

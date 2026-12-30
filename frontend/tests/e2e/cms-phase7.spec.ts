@@ -55,7 +55,7 @@ print(json.dumps({'publication':doc.brand_publication_id,'snapshot':brand.public
   try {
     await editor();
     await expect(page.getByRole('group',{name:'Idioma de los textos',exact:true})).toBeHidden();
-    await expect(page.getByRole('button',{name:'Añadir sección',exact:true})).toBeHidden();
+    await expect(page.getByRole('button',{name:'Agregar a la página',exact:true})).toBeHidden();
     await expect(page.locator('#cms-sections .cms-row-tools')).toHaveCount(0);
     await expect(page.locator('#cms-section-actions button')).toHaveCount(0);
     await expect(page.getByText('Sin imagen (se usa la de cada página)',{exact:true})).toBeVisible();
@@ -80,7 +80,7 @@ print(json.dumps({'publication':doc.brand_publication_id,'snapshot':brand.public
     await save();
     await page.locator('#cms-review').click();
     await page.getByRole('button',{name:'Publicar ahora',exact:true}).click();
-    await expect(page.getByRole('heading',{name:'Historial de publicaciones',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Versiones anteriores',exact:true})).toBeVisible();
     await storefront.goto('/es');
     await expect.poll(()=>storefront.locator('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--color-wine').trim())).toBe('#6a1f36');
     await expect.poll(()=>storefront.locator('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--title-scale').trim())).toBe('1.1');

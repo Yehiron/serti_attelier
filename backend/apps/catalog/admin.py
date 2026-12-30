@@ -328,6 +328,26 @@ class TranslatedAdmin(
 
 
 class TaxonomyPaneMixin(TranslatedAdmin):
+    def pane_redirect(self, request, value):
+        """One screen per task: the stock forms only stay for popups and rejected posts."""
+        if request.method != "GET" or "_popup" in request.GET:
+            return None
+        url = reverse(f"admin:catalog_{self.opts.model_name}_changelist")
+        return HttpResponseRedirect(f"{url}?{self.opts.model_name}={value}")
+
+    def add_view(self, request, form_url="", extra_context=None):
+        if self.has_add_permission(request) and (pane := self.pane_redirect(request, "new")):
+            return pane
+        return super().add_view(request, form_url, extra_context)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        obj = self.get_object(request, object_id)
+        if obj and self.has_view_or_change_permission(request, obj):
+            pane = self.pane_redirect(request, obj.pk)
+            if pane:
+                return pane
+        return super().change_view(request, object_id, form_url, extra_context)
+
     @staticmethod
     def cover_url(obj):
         if not obj:

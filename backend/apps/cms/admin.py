@@ -11,7 +11,9 @@ from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.urls import path, reverse
+from django.utils.formats import date_format
 from django.utils.html import format_html
+from django.utils.timezone import localtime
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TabbedTranslationAdmin, TranslationTabularInline
 from unfold.admin import ModelAdmin, TabularInline
@@ -433,6 +435,25 @@ class PageAdmin(ContentAdmin):
 
     class Media:
         js = ("cms/character-count.js",)
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(
+            request,
+            {**(extra_context or {}), "can_edit_visual": request.user.has_perm("cms.edit_content")},
+        )
+        # Bulk actions answer with a redirect, which has no list to describe.
+        changelist = (getattr(response, "context_data", None) or {}).get("cl")
+        for page in changelist.result_list if changelist else ():
+            if not page.published_at:
+                page.pending_tag, page.pending_tone = "Sin publicar", ""
+                page.pending_label = "Todavía no se ve en la tienda"
+                continue
+            pending = pending_changes(document_key(page))["count"]
+            page.pending_tag = "Con cambios sin publicar" if pending else "En la tienda"
+            page.pending_tone = "warn" if pending else "ok"
+            published = date_format(localtime(page.published_at), "j \\d\\e F \\d\\e Y")
+            page.pending_label = f"Última publicación: {published}"
+        return response
 
     def get_inlines(self, request, obj=None):
         if obj and obj.kind == "personalize":

@@ -23,7 +23,7 @@ from apps.catalog.models import (
     PieceVideo,
 )
 from apps.cms.models import MediaAsset, Redirect
-from apps.inquiries.models import ContactInquiry
+from apps.inquiries.models import ContactInquiry, CustomRequest
 from apps.inventory.models import PieceReservation, PieceStatusChange
 from apps.notifications.models import (
     AdminNotification,
@@ -68,6 +68,10 @@ class Command(BaseCommand):
             pieces = all_pieces.exclude(pk__in=protected_ids).exclude(pk__in=other_reservations)
             piece_ids = list(pieces.values_list("pk", flat=True))
             steps = [
+                (
+                    "encargos de prueba",
+                    CustomRequest.objects.filter(inquiry__email__iendswith="@e2e.invalid"),
+                ),
                 (
                     "mensajes de prueba",
                     ContactInquiry.objects.filter(email__iendswith="@e2e.invalid"),

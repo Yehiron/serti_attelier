@@ -8,7 +8,7 @@
   });
   if (dialog?.hasAttribute('data-auto-open')) dialog.showModal();
   app.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {
-    app.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b === button));
+    app.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b === button); b.setAttribute('aria-pressed', String(b === button)); });
     app.querySelectorAll('[data-language]').forEach(panel => { panel.hidden = panel.dataset.language !== button.dataset.lang; });
   }));
   const grid = app.querySelector('[data-grid]');
@@ -24,7 +24,7 @@
   function move(id, index) { ids = ids.filter(x => x !== id); ids.splice(Math.max(0, Math.min(index, ids.length)), 0, id); render(); }
   function render() {
     grid.replaceChildren();
-    if (!ids.length) grid.append(el('p', 'collection-empty', 'Aún no hay piezas. Búscalas a la derecha y agrégalas.'));
+    if (!ids.length) grid.append(el('p', 'collection-empty', 'Aún no hay piezas. Búscalas en «Agregar piezas» y elige las que quieras.'));
     ids.forEach((id, index) => {
       const p = all.get(id), card = el('article', 'collection-card');
       card.tabIndex = 0; card.draggable = canEdit; card.dataset.pieceId = id;
@@ -36,6 +36,16 @@
       card.append(photo(p, 'collection-photo'));
       const tools = el('div', 'collection-tools'); tools.append(el('span', '', String(index + 1)));
       if (canEdit) { const remove = el('button', '', '×'); remove.type = 'button'; remove.setAttribute('aria-label', `Quitar ${p.name}`); remove.addEventListener('click', () => { ids = ids.filter(x => x !== id); render(); }); tools.append(remove); }
+      if (canEdit) {
+        const steps = el('div', 'collection-steps');
+        [['arrow_back', -1, 'Mover antes'], ['arrow_forward', 1, 'Mover después']].forEach(([icon, step, text]) => {
+          const b = el('button'); b.type = 'button'; b.disabled = index + step < 0 || index + step >= ids.length; b.dataset.step = step; b.setAttribute('aria-label', `${text}: ${p.name}`);
+          const glyph = el('span', 'material-symbols-outlined', icon); glyph.setAttribute('aria-hidden', 'true'); b.append(glyph);
+          b.addEventListener('click', () => { move(id, index + step); const next = grid.querySelector(`[data-piece-id="${id}"]`); (next?.querySelector(`[data-step="${step}"]:not(:disabled)`) || next)?.focus(); });
+          steps.append(b);
+        });
+        card.append(steps);
+      }
       card.append(tools, el('b', '', p.name), el('small', '', p.price));
       if (p.sale_state === 'sold') card.append(el('span', 'collection-badge', 'Vendida'));
       if (p.status === 'hidden') card.append(el('span', 'collection-badge', 'Oculta'));
@@ -51,8 +61,8 @@
       const item = el('div', 'collection-item'); item.draggable = canEdit && !ids.includes(p.id);
       item.addEventListener('dragstart', () => { dragging = p.id; });
       const info = el('div'); info.append(el('b', '', p.name), el('small', '', p.sku)); item.append(photo(p, ''), info);
-      if (ids.includes(p.id)) item.append(el('small', '', '✓ ya está'));
-      else if (canEdit) { const add = el('button', 'cat-button', '＋'); add.type = 'button'; add.setAttribute('aria-label', `Agregar ${p.name}`); add.addEventListener('click', () => move(p.id, ids.length)); item.append(add); }
+      if (ids.includes(p.id)) item.append(el('small', '', 'Ya está'));
+      else if (canEdit) { const add = el('button', 'sp-btn', 'Agregar'); add.type = 'button'; add.setAttribute('aria-label', `Agregar ${p.name}`); add.addEventListener('click', () => move(p.id, ids.length)); item.append(add); }
       list.append(item);
     });
   }

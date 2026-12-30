@@ -440,7 +440,7 @@ def test_history_interleaves_restorations_and_publications(actor):
     assert entries[0]["row"]["publication"].pk == recent.pk
     assert any("restoration" in entry for entry in entries)
     html = response.content.decode()
-    assert html.index("Publicación</p>") < html.index("Restauración del borrador")
+    assert html.index("Publicado por") < html.index("Restaurado desde la publicación")
 
 
 def test_history_query_count_constant_with_more_publications(actor):

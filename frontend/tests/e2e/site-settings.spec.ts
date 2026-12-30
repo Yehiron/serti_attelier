@@ -13,7 +13,7 @@ test('datos del sitio: navegación, vista previa y restauración', async ({ page
   const message = page.locator('[name="whatsapp_sold_es"]');
   const original = await message.inputValue();
   try {
-    for (const name of ['Contacto y redes', 'Mensajes de WhatsApp', 'Pagos y reservas', 'Google (SEO)', 'Horario y zona']) {
+    for (const name of ['Contacto y redes', 'Mensajes de WhatsApp', 'Pagos y reservas', 'Visibilidad en Google', 'Horario y zona']) {
       await page.locator('.set-nav').getByRole('link', { name, exact: true }).click();
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     }

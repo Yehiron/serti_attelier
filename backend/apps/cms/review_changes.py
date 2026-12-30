@@ -73,7 +73,7 @@ def home_groups(current, previous):
                 "subtitle": "Subtítulo",
                 "body": "Texto",
                 "cta_label": "Texto del enlace",
-                "image_alt": "Texto alternativo",
+                "image_alt": "Descripción de la foto",
             }
             for field, label in labels.items():
                 for lang, language in (("es", "español"), ("en", "inglés")):

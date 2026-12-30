@@ -375,7 +375,9 @@ def validate_image(value):
         raise ValidationError("Las versiones de imagen se generan al cargar el archivo.")
     if any(type(value[k]) is not int or value[k] <= 0 for k in ("width", "height")):
         raise ValidationError("La imagen necesita medidas mayores que cero.")
-    validate_fields((text("alt", "Texto alternativo", 300, required=True),), {"alt": value["alt"]})
+    validate_fields(
+        (text("alt", "Descripción de la foto", 300, required=True),), {"alt": value["alt"]}
+    )
     return deepcopy(value)
 
 

@@ -18,7 +18,7 @@
   app.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {
     language = button.dataset.lang;
     app.querySelectorAll('[data-language]').forEach(group => { group.hidden = group.dataset.language !== language; });
-    app.querySelectorAll('[data-lang]').forEach(tab => tab.classList.toggle('cat-lang-active', tab === button));
+    app.querySelectorAll('[data-lang]').forEach(tab => { tab.classList.toggle('cat-lang-active', tab === button); tab.setAttribute('aria-pressed', String(tab === button)); });
     updatePreview();
   }));
   app.querySelectorAll('[id^="id_name_"], [id^="id_description_"]').forEach(input => input.addEventListener('input', updatePreview));
@@ -65,17 +65,30 @@
     row.addEventListener('drop', async event => {
       event.preventDefault();
       if (!dragged || dragged === row || dragged.dataset.parent !== row.dataset.parent) return;
-      const siblings = [...app.querySelectorAll('.cat-row')].filter(item => item.dataset.parent === row.dataset.parent);
-      const ids = siblings.map(item => Number(item.dataset.id));
+      const ids = siblingsOf(row).map(item => Number(item.dataset.id));
       ids.splice(ids.indexOf(Number(dragged.dataset.id)), 1);
       ids.splice(ids.indexOf(Number(row.dataset.id)), 0, Number(dragged.dataset.id));
+      await saveOrder(ids);
+    });
+    // Phones and keyboards cannot drag: the same order, one step at a time.
+    const siblings = siblingsOf(row), index = siblings.indexOf(row), name = row.querySelector('b').textContent.trim();
+    const tools = document.createElement('span'); tools.className = 'cat-order';
+    [['arrow_upward', -1, `Subir ${name}`], ['arrow_downward', 1, `Bajar ${name}`]].forEach(([icon, step, label]) => {
+      const button = document.createElement('button'); button.type = 'button'; button.disabled = !siblings[index + step]; button.setAttribute('aria-label', label);
+      const glyph = document.createElement('span'); glyph.className = 'material-symbols-outlined'; glyph.setAttribute('aria-hidden', 'true'); glyph.textContent = icon; button.append(glyph);
+      button.addEventListener('click', () => { const ids = siblings.map(item => Number(item.dataset.id)); ids.splice(index + step, 0, ids.splice(index, 1)[0]); void saveOrder(ids); });
+      tools.append(button);
+    });
+    row.append(tools);
+  });
+  function siblingsOf(row) { return [...app.querySelectorAll('.cat-row')].filter(item => item.dataset.parent === row.dataset.parent); }
+  async function saveOrder(ids) {
       const body = new FormData(); body.append('ids', JSON.stringify(ids));
-      const csrf = app.querySelector('[name=csrfmiddlewaretoken]')?.value;
+      const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
       try {
         const response = await fetch(app.dataset.reorderUrl, {method: 'POST', headers: {'X-CSRFToken': csrf}, body});
         if (!response.ok) throw new Error();
         window.location.reload();
-      } catch (_) { window.alert('No se pudo guardar el orden.'); }
-    });
-  });
+      } catch (_) { window.alert('No pudimos guardar el orden. Revisa tu conexión e inténtalo de nuevo.'); }
+  }
 })();

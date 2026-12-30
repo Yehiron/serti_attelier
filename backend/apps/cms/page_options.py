@@ -183,7 +183,7 @@ def seo_groups(current, previous):
     from .review_changes import display, equivalent
 
     rows = []
-    for field, label in (("title", "Título SEO"), ("description", "Descripción SEO")):
+    for field, label in (("title", "Título en Google"), ("description", "Descripción en Google")):
         for lang in ("es", "en"):
             left, right = previous.get(field, {}).get(lang), current.get(field, {}).get(lang)
             if not equivalent(left, right):

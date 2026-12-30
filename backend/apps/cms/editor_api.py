@@ -1,8 +1,9 @@
 """Session + CSRF API for the three panel editor (no public write surface)."""
 
 import json
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
+from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -36,7 +37,8 @@ def editor(request):
         "admin/cms/editor.html",
         {
             **admin.site.each_context(request),
-            "title": "Editor de la página web",
+            "title": "Mi página web",
+            "site_host": urlsplit(settings.PUBLIC_SITE_URL).netloc,
             "api_url": reverse("cms-editor-document"),
             "can_publish": request.user.has_perm("cms.publish_content"),
             "can_restore": request.user.has_perm("cms.restore_content"),

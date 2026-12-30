@@ -50,7 +50,7 @@ print(json.dumps({'page':r.pk,'url':page_payload(p,'es',r)['alternates']['es'],'
     await expect(publicPage.locator('.desktop-nav summary').first()).toHaveText(`Joyería ${tag}`);
 
     await page.goto(`${root}editor/?document=page:shipping&section=seo`);
-    await page.getByLabel('Título SEO (ES)', { exact: true }).fill(`Envíos seguros ${tag}`);
+    await page.getByLabel('Título en Google (ES)', { exact: true }).fill(`Envíos seguros ${tag}`);
     await page.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
     await publish();
     await publicPage.goto(`/es/envios-${tag}`);
@@ -61,7 +61,7 @@ print(json.dumps({'page':r.pk,'url':page_payload(p,'es',r)['alternates']['es'],'
     await page.getByLabel('Título (ES)', { exact: true }).fill(`Texto pendiente ${tag}`);
     await page.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
     await saved();
-    await page.getByRole('button', { name: 'EN', exact: true }).click();
+    await page.getByRole('button', { name: 'Inglés', exact: true }).click();
     await page.getByLabel('Título (EN)', { exact: true }).fill(`Texto pendiente ${tag}`);
     await page.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
     await saved();

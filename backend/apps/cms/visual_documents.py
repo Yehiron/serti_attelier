@@ -206,8 +206,8 @@ def applicable_registry(key):
             "name": "Buscadores y redes sociales",
             "icon": "search",
             "fields": [
-                asdict(text("title", "Título SEO", 60)),
-                asdict(text("description", "Descripción SEO", 155, type="long_text")),
+                asdict(text("title", "Título en Google", 60)),
+                asdict(text("description", "Descripción en Google", 155, type="long_text")),
                 asdict(Field("image", "image", "Foto para compartir", default=None)),
                 asdict(Field("noindex", "boolean", "No indexar", default=False)),
             ],
@@ -485,7 +485,8 @@ def mutate(key, action, data, actor, request):
                 services.delete_hero_slide(slide, actor=actor, request=request)
             else:
                 alt = validate_fields(
-                    (text("alt", "Texto alternativo", 300, required=True),), {"alt": data["alt"]}
+                    (text("alt", "Descripción de la foto", 300, required=True),),
+                    {"alt": data["alt"]},
                 )["alt"]
                 slide.alt_es, slide.alt_en = alt["es"], alt["en"]
                 services.save_hero_slide(slide, actor=actor, request=request)

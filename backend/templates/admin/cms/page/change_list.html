@@ -1,0 +1,6 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<header class="sp-head"><div><h1 class="sp-h1">Páginas</h1><p class="sp-lead">Contacto, Personaliza y las páginas de información legal. Toca una para cambiar sus textos.</p></div></header>
+<section class="sp-card sp-list">{% for page in cl.result_list %}<a class="sp-row" href="{% if can_edit_visual %}{% url 'visual-editor' %}?document=page:{{ page.kind }}{% else %}{% url 'admin:cms_page_change' page.pk %}{% endif %}"><span class="sp-row-main"><b>{{ page.title_es }}</b><small>{{ page.pending_label }}</small></span><span class="sp-tag" data-tone="{{ page.pending_tone }}">{{ page.pending_tag }}</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>{% empty %}<div class="sp-empty"><span class="material-symbols-outlined" aria-hidden="true">article</span><h2>No hay páginas</h2></div>{% endfor %}</section>
+{% endblock %}
+{% block footer %}{% endblock %}

@@ -78,7 +78,7 @@ save_section(HomeSection(kind='statement',title_es='${tag}',title_en='English',p
       await expect(contentPage.locator('#cms-review')).toHaveCount(0);
     } finally {await contentContext.close();}
     await page.locator('#cms-review').click();
-    await expect(page.getByText('Revisar y publicar',{exact:true}).first()).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Revisar y publicar',exact:true})).toBeVisible();
     await page.getByLabel('Nota opcional').fill('Prueba del editor visual');
     await page.getByRole('button',{name:'Publicar ahora'}).click();
     // Public context has no draft cookies.
@@ -96,7 +96,7 @@ test('el cajón permite editar en ancho tableta', async ({page,context,isMobile}
   await expect(page.locator('.cms-structure')).toBeVisible();
   await page.locator('.cms-section-select').first().click();
   await expect(page.locator('.cms-properties')).toBeVisible();
-  await page.getByRole('button',{name:'Vista previa',exact:true}).click();
+  await page.getByRole('button',{name:'Ver cómo quedará',exact:true}).click();
   await expect(page.locator('.cms-preview')).toBeVisible();
 });
 
@@ -123,8 +123,8 @@ save_section(HomeSection(kind='hero',title_es='${tag}',title_en='Test cover',pos
     const state=await (await context.request.get(api)).json();
     heroId=state.sections.find((s: {values:{title?:{es:string}}})=>s.values.title?.es===tag).id;
     const mobile=page.locator('[data-carousel="mobile"]');
-    await mobile.getByRole('button',{name:'Elegir de la biblioteca',exact:true}).click();
-    const library=page.getByRole('dialog',{name:'Elegir de la biblioteca'});
+    await mobile.getByRole('button',{name:'Elegir de mis fotografías',exact:true}).click();
+    const library=page.getByRole('dialog',{name:'Elegir de mis fotografías'});
     const [upload] = await Promise.all([
       page.waitForResponse(response=>response.url().endsWith('/biblioteca/api/') && response.request().method()==='POST'),
       library.getByLabel('Subir nuevas fotos').setInputFiles({name:'portada.png',mimeType:'image/png',buffer:Buffer.concat([readFileSync(resolve(__dirname,'fixtures/cms-carousel-mobile.png')),Buffer.from(tag)])}),
@@ -134,8 +134,8 @@ save_section(HomeSection(kind='hero',title_es='${tag}',title_en='Test cover',pos
     await expect.poll(async ()=>(await (await context.request.get(`${root}biblioteca/api/${assetId}/`,{timeout:5000})).json()).state,{timeout:45000}).toBe('ready');
     // The ready poll redraws the fields; fill only after that redraw completes.
     await expect(library.getByRole('button',{name:'Usar esta foto',exact:true})).toBeEnabled({timeout:10000});
-    await library.getByLabel('Texto alternativo (ES)',{exact:true}).fill(tag);
-    await library.getByLabel('Texto alternativo (EN)',{exact:true}).fill('Workshop photo');
+    await library.getByLabel('Descripción de la foto (ES)',{exact:true}).fill(tag);
+    await library.getByLabel('Descripción de la foto (EN)',{exact:true}).fill('Workshop photo');
     await expect(library.getByRole('button',{name:'Usar esta foto',exact:true})).toBeEnabled({timeout:60000});
     await library.getByRole('button',{name:'Usar esta foto',exact:true}).click();
     await expect(library).not.toBeVisible({timeout:60000});

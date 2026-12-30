@@ -205,7 +205,7 @@ def _library_changed_alt(obj, actor):
     from .registry import text, validate_fields
 
     alt = {lang: getattr(obj, f"{field}_{lang}") or "" for lang in ("es", "en")}
-    validate_fields((text("alt", "Texto alternativo", 300, required=True),), {"alt": alt})
+    validate_fields((text("alt", "Descripción de la foto", 300, required=True),), {"alt": alt})
     asset = MediaAsset.objects.select_for_update(of=("self",)).get(pk=ref["asset"])
     payload = deepcopy(asset.versions[str(ref["version"])][ref["crop"]])
     payload["alt"] = alt

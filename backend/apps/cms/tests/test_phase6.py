@@ -413,6 +413,12 @@ def test_menu_migration_idempotent_structure_and_safe_reverse():
     before = [("cms", "0022_menupublication_redirect_and_more")]
     target = [("cms", "0023_initial_menus")]
     module = import_module("apps.cms.migrations.0023_initial_menus")
+    from apps.cms.models import ContentDocument, MenuPublication
+
+    # 0029 published clean menus after this seed, so on a fresh database they count as edited.
+    ContentDocument.objects.filter(key__in=["menu:main", "menu:footer"]).delete()
+    menus = MenuPublication.objects.all()
+    menus._raw_delete(menus.db)
     try:
         executor.migrate(before)
         apps = executor.loader.project_state(before).apps
@@ -832,10 +838,16 @@ def test_home_reorder_lists_editor_section_names():
         ),
     ],
 )
-def test_review_translation_notice_agrees_with_count(count, notice):
+def test_review_translation_notice_agrees_with_count(rf, count, notice):
+    from django.contrib.auth.models import AnonymousUser
     from django.template.loader import render_to_string
 
-    html = render_to_string("admin/cms/review_publish.html", {"missing_translations": [{}] * count})
+    # The panel's shell reads the request (current section, person signed in).
+    request = rf.get("/")
+    request.user = AnonymousUser()
+    html = render_to_string(
+        "admin/cms/review_publish.html", {"missing_translations": [{}] * count}, request=request
+    )
     assert notice in html
 
 

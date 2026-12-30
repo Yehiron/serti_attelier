@@ -36,7 +36,10 @@ def test_render_and_permissions():
     url = reverse("admin:catalog_material_changelist")
     html = browser.get(url).content.decode()
     assert (
-        "1 piezas" in html and "1 sin piezas" in html and "Plata" in html and "¿quilates?" in html
+        "1 pieza<" in html
+        and "1 sin piezas" in html
+        and "Plata" in html
+        and "Falta indicar los quilates" in html
     )
     assert browser.get(url + "?material=new").status_code == 200
     user.groups.clear()

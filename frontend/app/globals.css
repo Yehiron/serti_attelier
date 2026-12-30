@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Browser-test leftovers are not source code. */
+@source not "../test-results";
+@source not "../playwright-report";
 
 /* Ninna (Margot Lévêque) for display text. The files are installed per environment and
    never committed; without them the headings fall back to Cormorant (docs/marca.md). */

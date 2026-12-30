@@ -111,14 +111,16 @@ def test_empty_category_visible_and_append_position():
     assert {item["slug"] for item in home_categories("es")} >= {"gorras", "nueva"}
     browser, _ = staff(PROPIETARIO)
     assert (
-        "Sin piezas publicadas o sin portada"
+        ">Sin piezas</span>"
         in browser.get(reverse("admin:catalog_category_changelist")).content.decode()
     )
     response = browser.get("/api/v1/catalog/taxonomy?locale=en")
     assert "gorras" in str(response.data)
     assert (
         "aunque no tengan piezas ni foto"
-        in browser.get(reverse("admin:catalog_category_change", args=[cat.pk])).content.decode()
+        in browser.get(
+            reverse("admin:catalog_category_change", args=[cat.pk]), follow=True
+        ).content.decode()
     )
     cat.is_active = False
     cat.save()

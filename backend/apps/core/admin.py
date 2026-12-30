@@ -55,6 +55,13 @@ else:
 class SiteSettingsForm(BaseSettingsForm):
     certificate_price_cents = PesosField(label=_("Precio del certificado (COP)"), min_value=0)
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # Plain words on screen; the model names stay as they are, so no migration is needed.
+        for field in self.fields.values():
+            label = str(field.label or "").replace("SEO del inicio", "en Google")
+            field.label = label.replace("[es]", "(español)").replace("[en]", "(inglés)")
+
     def clean(self) -> dict[str, Any]:
         cleaned: dict[str, Any] = super().clean() or {}
         for prefix, allowed in (
@@ -157,7 +164,7 @@ class SiteSettingsAdmin(ClientPresentationMixin, TranslationAdmin[SiteSettings],
                 },
             ),
             (
-                _("Google (SEO)"),
+                _("Visibilidad en Google"),
                 {
                     "fields": (
                         "seo_home_title_es",

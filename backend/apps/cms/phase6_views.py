@@ -119,8 +119,8 @@ def document_pending_translations(key, document):
         "question": "Pregunta",
         "answer": "Respuesta",
         "description": "Descripción",
-        "alt": "Texto alternativo",
-        "image_alt": "Texto alternativo",
+        "alt": "Descripción de la foto",
+        "image_alt": "Descripción de la foto",
         "cta_label": "Texto del enlace",
     }
     sections = read_sections(key)
@@ -138,7 +138,7 @@ def document_pending_translations(key, document):
                 {
                     "section": names.get(section["kind"], "Sección"),
                     "label": labels.get(path.split(".")[-1], "Texto")
-                    + (" SEO" if section["id"] == "seo" else ""),
+                    + (" en Google" if section["id"] == "seo" else ""),
                     "es": es,
                     "en": en,
                     "url": reverse("visual-editor")
@@ -173,7 +173,7 @@ def pending_translations():
             groups.append({"name": name, "items": items})
     photos = [
         {
-            "label": "Texto alternativo",
+            "label": "Descripción de la foto",
             "es": asset.alt_es,
             "en": asset.alt_en,
             "url": reverse("cms-media") + "?" + urlencode({"asset": asset.pk, "language": "en"}),
@@ -183,7 +183,7 @@ def pending_translations():
         and (not asset.alt_en.strip() or asset.alt_es.strip() == asset.alt_en.strip())
     ]
     if photos:
-        groups.append({"name": "Biblioteca de fotos", "items": photos})
+        groups.append({"name": "Mis fotografías", "items": photos})
     return groups
 
 

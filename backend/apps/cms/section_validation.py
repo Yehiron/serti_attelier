@@ -30,7 +30,7 @@ def validate_instance(obj):
             from .registry import text
 
             validate_fields(
-                (text("alt", "Texto alternativo", 300, required=True),),
+                (text("alt", "Descripción de la foto", 300, required=True),),
                 {
                     "alt": {
                         lang: getattr(obj, f"image_alt_{lang}", "") or "" for lang in ("es", "en")

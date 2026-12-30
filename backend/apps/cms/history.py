@@ -168,7 +168,7 @@ def home_source_summary(current, previous):
                             "body": "Texto",
                             "subtitle": "Subtítulo",
                             "cta_label": "Texto del enlace",
-                            "image_alt": "Texto alternativo",
+                            "image_alt": "Descripción de la foto",
                         }[field]
                         changes.append(
                             f"{label} · {field_label} ({language}): "

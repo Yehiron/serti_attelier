@@ -19,12 +19,12 @@ test('biblioteca: describir, filtrar y archivar una foto', async ({ page, contex
   await expect.poll(async () => (await (await context.request.get(`${root}biblioteca/api/${id}/`)).json()).state, { timeout: 60_000 }).toBe('ready');
   await expect(page.getByRole('status')).not.toContainText('Preparando versiones', { timeout: 60_000 });
   const detail = page.getByRole('complementary', { name: 'Detalle de la foto' });
-  await expect(detail.getByLabel('Texto alternativo (ES)')).toBeVisible();
+  await expect(detail.getByLabel('Descripción de la foto (ES)')).toBeVisible();
   await expect(page.locator('.cms-library-card').filter({ hasText: 'Sin descripción' }).first()).toBeVisible();
-  await detail.getByLabel('Texto alternativo (ES)').fill(description);
-  await detail.getByLabel('Texto alternativo (EN)').fill(description);
+  await detail.getByLabel('Descripción de la foto (ES)').fill(description);
+  await detail.getByLabel('Descripción de la foto (EN)').fill(description);
   await Promise.all([page.waitForResponse(r => r.url().endsWith(`/biblioteca/api/${id}/`) && r.request().method() === 'POST'), detail.getByRole('button', { name: 'Guardar foto y recortes' }).click()]);
-  await page.getByRole('searchbox').fill(description);
+  await page.getByRole('searchbox', { name: 'Buscar por texto, título o etiqueta' }).fill(description);
   await expect(page.locator('.cms-library-card').filter({ hasText: description })).toBeVisible();
   await page.getByRole('button', { name: /^Sin usar \d/ }).click();
   await expect(page.locator('.cms-library-card').filter({ hasText: description })).toBeVisible();

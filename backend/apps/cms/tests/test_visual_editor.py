@@ -40,7 +40,7 @@ def test_view(role: str, tab: str) -> None:
     browser, user = staff(role)
     response = browser.get(reverse("visual-editor"), {"tab": tab, "device": "mobile"})
     assert response.status_code == 200
-    assert "Editor de la página web" in response.content.decode()
+    assert "Mi página web" in response.content.decode()
     assert 'title="Vista previa de la tienda"' in response.content.decode()
     entry = next(group for group in NAVIGATION if str(group.get("title")) == "Mi página web")[
         "items"

@@ -55,7 +55,7 @@ def test_redirect_and_sections(client, owner):
         "Contacto y redes",
         "Mensajes de WhatsApp",
         "Pagos y reservas",
-        "Google (SEO)",
+        "Visibilidad en Google",
         "Horario y zona",
     ):
         assert section in response.content.decode()
@@ -78,7 +78,7 @@ def test_save_and_audit_redaction(client, owner):
     assert diff["whatsapp_number"][1] == data["whatsapp_number"]
     assert diff["whatsapp_sold_es"] == ["[redactado]", "[redactado]"]
     assert (
-        "Parece de pruebas"
+        "Parece una cuenta de prueba"
         in client.get(reverse("admin:core_sitesettings_change", args=[1])).content.decode()
     )
 

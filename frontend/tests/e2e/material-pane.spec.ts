@@ -12,7 +12,7 @@ test('materiales: crear y editar tono', async ({ page, context, baseURL, isMobil
     await page.goto(`${root}catalog/material/?material=new`);
     await page.locator('[name=name_es]').fill(`E2E Material ${stamp}`);
     await page.locator('[name=name_en]').fill(`E2E Material ${stamp}`);
-    await page.locator('summary').filter({ hasText: 'Dirección web' }).click();
+    await page.locator('summary').filter({ hasText: 'Enlace en la tienda' }).click();
     await page.locator('[name=slug_es]').fill(`e2e-material-${stamp}`);
     await page.locator('[name=slug_en]').fill(`e2e-material-${stamp}`);
     await page.locator('.mat-form button[type=submit]').click();

@@ -86,7 +86,7 @@ def replace_section_image(
     if alt is not None:
         from .registry import text, validate_fields
 
-        validate_fields((text("alt", "Texto alternativo", 300, required=True),), {"alt": alt})
+        validate_fields((text("alt", "Descripción de la foto", 300, required=True),), {"alt": alt})
         for lang in ("es", "en"):
             setattr(section, f"image_alt_{lang}", alt[lang])
     for locale in ("es", "en"):
@@ -144,7 +144,7 @@ def upload_editor_image(upload, alt, actor=None, request=None):
     """Reuse the existing metadata-free CMS image pipeline, without a media library."""
     from .registry import text, validate_fields
 
-    validate_fields((text("alt", "Texto alternativo", 300, required=True),), {"alt": alt})
+    validate_fields((text("alt", "Descripción de la foto", 300, required=True),), {"alt": alt})
     holder = HomeSection(kind="image_text", image=upload)
     services.process_image(holder, actor, request)
     image = {

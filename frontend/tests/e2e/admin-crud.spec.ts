@@ -79,7 +79,7 @@ test.describe('Categorías', () => {
       await page.locator('[data-lang=en]').click();
       await page.locator('#id_name_en').fill(`E2E Category ${tag}`);
       await page.locator('#id_description_en').fill('English description');
-      await page.locator('summary').filter({ hasText: 'Google y dirección web' }).click();
+      await page.locator('summary').filter({ hasText: 'Visibilidad en Google y enlace' }).click();
       await page.locator('#id_slug_en').fill(`e2e-category-${tag}`);
       await page.locator('[data-lang=es]').click();
       await page.locator('#id_slug_es').fill(slug);
@@ -123,7 +123,7 @@ test.describe('Piedras', () => {
     const tag = stamp(), slug = `e2e-piedra-${tag}`;
     try {
       await page.goto(`${root}catalog/stone/?stone=new`); await page.locator('#id_name_es').fill(`E2E Piedra ${tag}`);
-      await page.locator('summary').filter({ hasText: 'Google y dirección web' }).click(); await page.locator('#id_slug_es').fill(slug);
+      await page.locator('summary').filter({ hasText: 'Visibilidad en Google y enlace' }).click(); await page.locator('#id_slug_es').fill(slug);
       await page.locator('[data-swatch="0"]').click(); await savePane(page);
       await expect(page.locator('.cat-row').filter({ hasText: `E2E Piedra ${tag}` }).locator('.stone-dot')).toHaveCSS('background-color', 'rgb(31, 122, 85)');
       await page.locator('#id_description_es').fill('Gema editada'); await savePane(page); await page.reload(); await expect(page.locator('#id_description_es')).toHaveValue('Gema editada');
@@ -144,7 +144,7 @@ test.describe('Colecciones', () => {
   test.skip(({ isMobile }) => isMobile);
   test('crear, curar, reordenar y retirar piezas', async ({ page }) => {
     const tag = stamp(), slug = `e2e-coleccion-${tag}`, first = createPiece(), second = createPiece();
-    await page.goto(`${root}catalog/collection/?collection=new`); await page.locator('#id_name_es').fill(`E2E Colección ${tag}`); await page.locator('summary').filter({ hasText: 'Google y dirección web' }).click(); await page.locator('#id_slug_es').fill(slug); await page.locator('.collection-dialog button[type=submit]').click();
+    await page.goto(`${root}catalog/collection/?collection=new`); await page.locator('#id_name_es').fill(`E2E Colección ${tag}`); await page.locator('summary').filter({ hasText: 'Visibilidad en Google y enlace' }).click(); await page.locator('#id_slug_es').fill(slug); await page.locator('.collection-dialog button[type=submit]').click();
     for (const p of [first, second]) { await page.locator('[data-search]').fill(p.sku); await page.locator('.collection-item button').click(); }
     await page.locator('.collection-card').nth(1).focus(); await page.keyboard.press('ArrowLeft'); await expect(page.locator('.collection-card').first()).toContainText(second.name);
     await page.getByRole('button', { name: `Quitar ${first.name}` }).click(); await page.locator('[data-save]').click(); await expect(page.locator('[data-message]')).toHaveText('Colección guardada.'); await page.reload(); await expect(page.locator('.collection-card')).toHaveCount(1); await expect(page.locator('.collection-card')).toContainText(second.name); result('La curación y el orden sobreviven a la recarga.');

@@ -36,7 +36,7 @@
                 <div id="content" tabindex="-1" class="{% block coltype %}colM{% endblock %}">
                     {% if not is_popup %}
                     {# CSS hides the h1 on screens that already bring their own. #}
-                    <div class="sp-page-head"><h1>{{ content_title|default:title }}</h1><div class="sp-page-tools">{% action_list %}{{ nav_global_side }}</div></div>
+                    <div class="sp-page-head"><h1>{% firstof content_title title %}</h1><div class="sp-page-tools">{% action_list %}{{ nav_global_side }}</div></div>
                     {% endif %}
                     {% if cl %}
                         {% tab_list "changelist" cl.opts %}

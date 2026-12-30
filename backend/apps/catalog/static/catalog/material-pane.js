@@ -17,9 +17,16 @@
     const body = new URLSearchParams({ids: JSON.stringify(ids)});
     const csrf = document.cookie.split('; ').find(x => x.startsWith('csrftoken='))?.split('=')[1] || app.querySelector('[name=csrfmiddlewaretoken]')?.value;
     const response = await fetch(app.dataset.reorderUrl, {method:'POST', headers:{'X-CSRFToken':csrf || '', 'Content-Type':'application/x-www-form-urlencoded'}, body});
-    if (!response.ok) { alert('No se pudo guardar el orden.'); location.reload(); }
+    if (!response.ok) { alert('No pudimos guardar el orden. Revisa tu conexión e inténtalo de nuevo.'); location.reload(); }
   };
   grid.querySelectorAll('[data-id][draggable=true]').forEach(card => {
+    const actions = card.querySelector('.mat-body .mat-actions'), title = card.querySelector('h2')?.textContent;
+    if (actions) [['arrow_back', -1, 'Mover antes'], ['arrow_forward', 1, 'Mover después']].forEach(([icon, step, text]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sp-icon'; b.setAttribute('aria-label', `${text}: ${title}`);
+      const glyph = document.createElement('span'); glyph.className = 'material-symbols-outlined'; glyph.setAttribute('aria-hidden', 'true'); glyph.textContent = icon; b.append(glyph);
+      b.addEventListener('click', () => { const cards = [...grid.querySelectorAll('[data-id]')], other = cards[cards.indexOf(card) + step]; if (!other) return; grid.insertBefore(card, step < 0 ? other : other.nextSibling); b.focus(); save(); });
+      actions.append(b);
+    });
     card.addEventListener('dragstart', e => { dragged = card; e.dataTransfer.effectAllowed = 'move'; });
     card.addEventListener('dragover', e => e.preventDefault());
     card.addEventListener('drop', e => { e.preventDefault(); if (dragged && dragged !== card) { grid.insertBefore(dragged, card); save(); } });

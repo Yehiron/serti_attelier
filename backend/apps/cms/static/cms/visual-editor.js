@@ -3,6 +3,8 @@
   'use strict';
   const root = document.querySelector('#cms-editor');
   if (!root) return;
+  // The publish bar takes the place of the phone's bottom menu.
+  document.documentElement.classList.add('sp-has-actionbar');
   const $ = id => document.getElementById(`cms-${id}`);
   const clone = value => structuredClone(value);
   let state, selected, language = 'es', timer, busy = false, uploadBusy = false, blocked = false, dirty = false;
@@ -24,14 +26,17 @@
     const el = element('button', text, { type: 'button' });
     el.disabled = disabled; el.onclick = action; return el;
   }
-  function pickMedia(slot, set, slide) {
+  function iconButton(icon, action, disabled = false) {
+    const el = button('', action, disabled); el.append(element('span', icon, {class:'material-symbols-outlined','aria-hidden':'true'})); return el;
+  }
+  function pickMedia(slot, set, slide, upload = false) {
     if (busy || blocked || queue.length || uploadBusy) { announce('Espera a que se guarden los cambios.'); return; }
     if (dirty && selected !== 'new') { flush(); announce('Espera a que se guarden los textos y vuelve a elegir la foto.'); return; }
     if(failed && selected!=='new'){announce('Corrige y guarda los textos antes de elegir la foto.');return;}
     clearTimeout(timer);
     const imageSlot=spec(row()).slots?.find(s=>s.key===slot);
     const recommendation=(slot.includes('mobile')?imageSlot?.mobile:imageSlot?.desktop)||'4:5 · 1600 x 2000 px';
-    window.CmsMediaLibrary.open({api:root.dataset.media,csrf,recommendation,crop:row().kind==='brand'?(slot==='sharing'?'1.91:1':'1:1'):row().kind==='seo'?'1.91:1':slot==='slides.desktop'||row().kind==='hero'&&slot==='image'?'16:9':'4:5',onChoose:reference=>{
+    window.CmsMediaLibrary.open({api:root.dataset.media,csrf,upload,recommendation,crop:row().kind==='brand'?(slot==='sharing'?'1.91:1':'1:1'):row().kind==='seo'?'1.91:1':slot==='slides.desktop'||row().kind==='hero'&&slot==='image'?'16:9':'4:5',onChoose:reference=>{
       if(selected==='new'){set(reference);properties();}
       else {if(!slot.startsWith('slides.'))row().values[slot]=reference;enqueue({action:'media-select',id:selected,slot,reference,slide});}
     }});
@@ -55,6 +60,11 @@
     if(state.key==='brand:identity' && $('brand-page'))url.searchParams.set('path',state.brand_preview_pages[Number($('brand-page').value)||0].paths[$('preview-language').value]);
     url.searchParams.set('refresh',Date.now()); $('frame').src = url.href;
   }
+  function showPanel(name) {
+    document.querySelector('.cms-panels').dataset.panel = name;
+    document.querySelectorAll('.cms-mobile-tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.panel === name)));
+    sizePreview();
+  }
   function sizePreview() {
     const width = Number($('device').value), space = $('preview-space');
     const scale = Math.min(1, space.clientWidth / width);
@@ -71,16 +81,16 @@
     if (event.data?.type === 'cms:scroll' && Number.isFinite(event.data.y)) scrollY = Math.max(0, event.data.y);
     if (event.data?.type === 'cms:selected' && typeof event.data.id === 'string' && local.has(event.data.id)) select(event.data.id);
   });
-  $('frame').onload = () => { $('preview-status').textContent = 'Vista previa'; sizePreview(); highlight(); };
+  $('frame').onload = () => { $('preview-status').textContent = 'Así se verá'; sizePreview(); highlight(); };
   new ResizeObserver(sizePreview).observe($('preview-space'));
   $('device').onchange = sizePreview;
   $('preview-language').onchange = () => { scrollY = 0; refreshPreview(); };
   $('refresh').onclick = async () => { try {const response=await fetch(`${root.dataset.api}?document=${encodeURIComponent(state.key)}`);if(!response.ok)throw Error();const result=await response.json();state.preview=result.preview;refreshPreview();}catch{$('preview-status').textContent='No se pudo recargar. Inténtalo de nuevo.';} }; 
   function updateBar() {
-    $('pending').textContent = `${state.pending} ${state.pending === 1 ? "cambio" : "cambios"} sin publicar`;
+    $('pending').textContent = state.pending ? `${state.pending} ${state.pending === 1 ? "cambio" : "cambios"} sin publicar` : 'La tienda ya muestra todo';
     if ($('review')) $('review').href = state.review_url;
     $('history').href = state.history_url;
-    $('discard').hidden = !state.can_discard;
+    $('discard').hidden = !state.can_discard || !state.pending;
     $('discard').disabled = !!pending();
   }
   async function load(key = 'home') {
@@ -95,8 +105,9 @@
     const available = state.key === 'home' ? state.registry.filter(s=>s.kind!=='seo' && !s.retired) : [];
     $('kind').replaceChildren(...available.map(s => element('option', s.name, {value:s.kind})));
     $('add').disabled = !available.length;
-    $('add').hidden = state.key==='brand:identity';
-    $('kind').closest('label').hidden = state.key==='brand:identity';
+    document.querySelector('.cms-add-box').hidden = !available.length;
+    document.querySelector('.cms-workspace').dataset.single = String(state.sections.length === 1);
+    showPanel(state.sections.length === 1 || new URLSearchParams(location.search).has('field') ? 'properties' : 'structure');
     document.querySelector('.cms-language-tabs').hidden = state.key==='brand:identity';
     selected = state.sections.find(s=>s.id===new URLSearchParams(location.search).get('section'))?.id || state.sections[0]?.id; dirty = false; blocked = false; failed = null;
     $('conflict').hidden = true; $('retry').hidden = true;
@@ -180,10 +191,13 @@
     $('sections').replaceChildren(...[...local.values()].map((section, index, rows) => {
       const li = element('li', '', {'aria-current':String(section.id === selected),'data-section':section.id});
       const title = spec(section);
-      const pick = button('', () => { select(section.id); if (innerWidth < 1100) document.querySelector('.cms-panels').dataset.panel='properties'; });
+      const pick = button('', () => { select(section.id); if (innerWidth <= 1100) showPanel('properties'); });
       pick.className = 'cms-section-select';
       const icon = element('span', title.icon, {class:'material-symbols-outlined','aria-hidden':'true'});
-      pick.append(icon, document.createTextNode(` ${title.name}${section.values.title?.es ? ' · '+section.values.title.es.slice(0,45):''}${!section.visible ? ' · Oculta':''}${section.changed ? ' · Con cambios':''}${section.errors ? ' · Con errores':''}`));
+      const text = element('span', '', {class:'cms-section-text'}); text.append(element('strong', title.name));
+      if (section.values.title?.es) text.append(element('small', section.values.title.es.slice(0,60)));
+      for (const [on, label, tone] of [[!section.visible,'Oculta',''],[section.changed,'Guardando…','info'],[section.errors,'Revisa los datos','bad']]) if (on) text.append(element('span', label, {class:'sp-tag','data-tone':tone}));
+      pick.append(icon, text);
       li.append(pick);
       if (title.can_reorder && section.id !== 'new') {
         li.draggable = true;
@@ -191,7 +205,7 @@
         li.ondragover = e => e.preventDefault();
         li.ondrop = e => { e.preventDefault(); move(dragId, index); };
         const tools = element('div', '', {class:'cms-row-tools'});
-        tools.append(button('↑', () => move(section.id, index - 1), index === 0), button('↓', () => move(section.id, index + 1), index === rows.filter(r=>spec(r).can_reorder).length - 1));
+        tools.append(iconButton('arrow_upward', () => move(section.id, index - 1), index === 0), iconButton('arrow_downward', () => move(section.id, index + 1), index === rows.filter(r=>spec(r).can_reorder).length - 1));
         tools.children[0].setAttribute('aria-label', `Subir ${title.name}`); tools.children[1].setAttribute('aria-label', `Bajar ${title.name}`);
         li.append(tools);
       }
@@ -246,8 +260,8 @@
         wrap.append(input,count);
         if(value.es?.trim()&&value.es.trim()===value.en?.trim()&&!state.translation_exemptions?.[`${selected}.${path}`])wrap.append(button("Es igual en ambos idiomas",()=>{flush();enqueue({action:"translation-equal",id:selected,path});}));
         if (field.key==='slug') {
-          const address=element('small',`serti.co${state.paths?.[language]||`/${language}/${input.value}`}`,{class:'cms-help cms-address'});wrap.append(address);
-          input.addEventListener('input',()=>address.textContent=`serti.co/${language}/${input.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}`);
+          const address=element('small',`${root.dataset.site}${state.paths?.[language]||`/${language}/${input.value}`}`,{class:'cms-help cms-address'});wrap.append(address);
+          input.addEventListener('input',()=>address.textContent=`${root.dataset.site}/${language}/${input.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}`);
           wrap.append(element('p','Al publicar, la dirección anterior llevará automáticamente a la nueva.',{class:'cms-help'}));
         }
         if(field.type==='markdown') {
@@ -267,7 +281,7 @@
       } else if (field.type === 'list') {
         value ||= []; values[field.key] = value;
         value.forEach((item,index) => {
-          const group = element('fieldset'); group.append(element('legend',`${field.label} ${index+1}`));
+          const group = element('fieldset'); group.append(element('legend',`${field.label==='Enlaces'?'Enlace':field.label} ${index+1}`));
           fields(field.fields,item,group,`${path}.${index}.`);
           const shift = delta => { const next = index+delta; [value[index],value[next]]=[value[next],value[index]]; changed(); properties(); focusList(path,next); };
           group.append(button('Subir',()=>shift(-1),index===0),button('Bajar',()=>shift(1),index===value.length-1),button('Quitar',()=>{value.splice(index,1);changed();properties();focusList(path,Math.max(0,index-1));},value.length <= (field.min || 0)));
@@ -280,7 +294,7 @@
         input.append(element('option','Selecciona…',{value:''}),...options.map(o=>element('option',o.name,{value:o.id})));
         input.value = value ?? ''; input.onchange=()=>set(field.type==='select' && !field.key.endsWith('_scale')?input.value:Number(input.value)); wrap.append(input);
       } else if (field.type === 'boolean') {
-        const input=element('input','',{type:'checkbox','aria-label':field.label}); input.checked=!!value; input.onchange=()=>set(input.checked); wrap.append(input); if(field.key==='noindex'){input.disabled=!state.can_noindex;wrap.append(element('p','Atención: esta opción pide a Google que retire la página de sus resultados. Solo la Propietaria puede cambiarla.',{class:'cms-field-error'}));}
+        const input=element('input','',{type:'checkbox','aria-label':field.label}); input.checked=!!value; input.onchange=()=>set(input.checked); wrap.append(input);wrap.classList.add('cms-switch'); if(field.key==='noindex'){input.disabled=!state.can_noindex;wrap.append(element('p','Atención: esta opción pide a Google que retire la página de sus resultados. Solo la Propietaria puede cambiarla.',{class:'cms-field-error'}));}
       } else if (field.type === 'cta') {
         let kinds = {none:'Sin enlace',catalog:'Catálogo',personalize:'Personaliza',contact:'Contacto',category:'Categoría',collection:'Colección',piece:'Pieza',stone:'Piedra',page:'Página legal',external:'Enlace externo HTTPS'};
         if(row().kind==='menu'){
@@ -300,24 +314,24 @@
       } else if (field.type === 'image') {
         if(row().kind==='brand'){
           const original=field.key==='sharing'?'Sin imagen (se usa la de cada página)':field.key==='icon'?'Ícono original':'Logo original';
-          wrap.append(element('p',value?.asset?`Foto ${value.asset}`:original,{class:'cms-help'}),button('Elegir de la biblioteca',()=>pickMedia(field.key,set)),button(field.key==='sharing'?'Quitar imagen':original,()=>{set(null);properties();}));
+          wrap.append(element('p',value?.asset?`Foto ${value.asset}`:original,{class:'cms-help'}),button('Elegir de mis fotografías',()=>pickMedia(field.key,set)),button(field.key==='sharing'?'Quitar imagen':original,()=>{set(null);properties();}));
           wrap.append(element('p',field.key==='sharing'?'Imagen para compartir: proporción 1.91:1. No necesita transparencia.':field.key.includes('icon')?'Imagen cuadrada de al menos 512 × 512 px.':'Usa PNG o WebP con transparencia. No se admite SVG porque puede contener scripts. No deformes ni recolorees la marca. Conserva el espacio libre: logotipo de al menos 32 px y monograma de 24 px.',{class:'cms-help'}));return;
         }
-        wrap.append(button('Elegir de la biblioteca',()=>pickMedia(field.key,set)),button('Subir nueva',()=>pickMedia(field.key,set)));
+        wrap.append(button('Elegir de mis fotografías',()=>pickMedia(field.key,set)),button('Subir fotografía',()=>pickMedia(field.key,set,undefined,true)));
         if(value?.asset){
-          const image=element('img','',{alt:'Foto elegida de la biblioteca',width:'160'});wrap.append(image,element('p',`Foto de biblioteca · recorte ${value.crop}`,{class:'cms-help'}));
+          const image=element('img','',{alt:'Foto elegida',width:'160'});wrap.append(image,element('p',`Forma del recorte: ${value.crop}`,{class:'cms-help'}));
           fetch(`${root.dataset.media}${value.asset}/`).then(r=>r.json()).then(a=>{if(a.thumbnail)image.src=a.thumbnail;}).catch(()=>{});
           wrap.append(button('Ajustar foto y recorte',()=>pickMedia(field.key,set)));if(!field.required)wrap.append(button('Quitar imagen',()=>{set(null);properties();}));return;
         }
         if(row().kind==='seo'){wrap.append(element('p','Recorte para compartir: 1.91:1 · 1200 × 628 px.',{class:'cms-help'}));return;}
-        const slot = spec(row()).slots?.find(s=>s.key===field.key);wrap.append(element('p',`Recomendación: ${slot?.desktop || '4:5 · 1600 × 2000 px'}. Celular: ${slot?.mobile || '4:5 · 1080 × 1350 px'}. Texto alternativo obligatorio en ES y EN.`,{class:'cms-help'}));
+        const slot = spec(row()).slots?.find(s=>s.key===field.key);wrap.append(element('p',`Recomendación: ${slot?.desktop || '4:5 · 1600 × 2000 px'}. Celular: ${slot?.mobile || '4:5 · 1080 × 1350 px'}. Describe la foto en español y en inglés.`,{class:'cms-help'}));
         if(value?.src) wrap.append(element('img','',{src:value.src,alt:'Foto elegida',width:'160'}));
         if (spec(row()).storage === 'columns') {
-          if(!value){value={alt:{es:'',en:''}};values[field.key]=value;} fields([{key:'alt',type:'short_text',label:'Texto alternativo',translated:true,max:300}],value,wrap,path+'.');
+          if(!value){value={alt:{es:'',en:''}};values[field.key]=value;} fields([{key:'alt',type:'short_text',label:'Descripción de la foto',translated:true,max:300}],value,wrap,path+'.');
 
         } else {
           if(!value) { wrap.append(button('Elegir una foto',()=>{set({src:'',srcset:'',width:1600,height:2000,alt:{es:'',en:''}});properties();})); return; }
-          fields([{key:'alt',type:'short_text',label:'Texto alternativo',translated:true,max:300}],value,wrap,path+'.');
+          fields([{key:'alt',type:'short_text',label:'Descripción de la foto',translated:true,max:300}],value,wrap,path+'.');
 
           if(!field.required) wrap.append(button('Quitar imagen',()=>{set(null);properties();}));
         }
@@ -346,23 +360,23 @@
         card.append(element('p',`Foto ${index+1}`));
         if(slide.reference?.asset)card.append(button('Ajustar foto y recorte',()=>pickMedia(`slides.${device}`,null,slide.id)));
         for(const [lang,label] of (slide.reference?.asset ? [] : [['es','ES'],['en','EN']])) {
-          const input=element('input','',{'aria-label':`Texto alternativo foto ${index+1} (${label})`,maxlength:'300','data-text-language':lang});input.value=slide.alt[lang] || '';
+          const input=element('input','',{'aria-label':`Descripción foto ${index+1} (${label})`,maxlength:'300','data-text-language':lang});input.value=slide.alt[lang] || '';
           input.oninput=()=>{
             slide.alt[lang]=input.value;
             slideEdits.set(slide.id,{action:'hero-alt',id:selected,device,slide:slide.id,alt:slide.alt});
             status('Cambios pendientes');clearTimeout(timer);timer=setTimeout(flush,800);updateBar();
           };
           input.onchange=flush;
-          card.append(element('label',`Texto alternativo (${label})`),input);
+          card.append(element('label',`Descripción de la foto (${label})`),input);
         }
         const up=button('Subir',()=>moveSlide(slide.id,index-1),index===0);
         const down=button('Bajar',()=>moveSlide(slide.id,index+1),index===slides.length-1);
-        const remove=button('Eliminar foto',()=>confirmAction('¿Eliminar esta foto del carrusel?',()=>{flush();enqueue({action:'hero-delete',id:selected,device,slide:slide.id});}));
+        const remove=button('Eliminar foto',()=>confirmAction('¿Quitar esta foto de la portada? Seguirá guardada en «Mis fotografías».',()=>{flush();enqueue({action:'hero-delete',id:selected,device,slide:slide.id});}));
         for(const [control,label] of [[up,'Subir'],[down,'Bajar'],[remove,'Eliminar']])control.setAttribute('aria-label',`${label} foto ${index+1}`);
         card.append(up,down,remove);
         group.append(card);
       });
-      group.append(button('Elegir de la biblioteca',()=>pickMedia(`slides.${device}`)),button('Subir nueva',()=>pickMedia(`slides.${device}`)));
+      group.append(button('Elegir de mis fotografías',()=>pickMedia(`slides.${device}`)),button('Subir fotografía',()=>pickMedia(`slides.${device}`,undefined,undefined,true)));
 
       container.append(group);
     }
@@ -391,7 +405,7 @@
     const values=row().values;const title=values.title?.[language]||(page?page.values.title?.[language]??'':fallback.title);const description=values.description?.[language]||fallback.description;
     box.replaceChildren();
     for(const name of ['Vista previa en Google','Vista previa en WhatsApp y Facebook']){
-      const card=element('section','',{class:'cms-seo-card'});card.append(element('h3',name),element('small','serti.co'),element('strong',title),element('p',description));
+      const card=element('section','',{class:'cms-seo-card'});card.append(element('h3',name),element('small',root.dataset.site),element('strong',title),element('p',description));
       if(name.includes('WhatsApp')&&values.image?.asset){const image=element('img','',{alt:'Foto para compartir'});card.prepend(image);fetch(`${root.dataset.media}${values.image.asset}/`).then(r=>r.json()).then(a=>{if(a.thumbnail)image.src=a.thumbnail;}).catch(()=>{});}
       box.append(card);
     }
@@ -429,26 +443,27 @@
     if(current.kind==='page'&&state.legal){$('fields').prepend(element('p',`Versión legal ${state.legal.version} · Última actualización: ${state.legal.updated_at?new Intl.DateTimeFormat('es-CO',{dateStyle:'long',timeZone:'America/Bogota'}).format(new Date(state.legal.updated_at)):'Sin publicar'}. Publicar cambiará la versión legal visible.`,{class:'cms-help'}));}
     missing();if(current.errors)showErrors(current.errors);
     if(state.key==='home' && current.kind!=='seo' && current.id!=='new') {
-      $('section-actions').append(button(current.visible?'Ocultar sección':'Mostrar sección',()=>{flush();enqueue({action:'visibility',id:current.id,visible:!current.visible});}));
-      if(type.multiple)$('section-actions').append(button('Duplicar sección',()=>{flush();enqueue({action:'duplicate',id:current.id});}));
-      $('section-actions').append(button('Eliminar sección',()=>confirmAction('¿Eliminar esta sección del borrador?',()=>{flush();enqueue({action:'delete',id:current.id});})));
+      $('section-actions').append(element('h3','Opciones de esta parte'),button(current.visible?'Ocultar en la tienda':'Mostrar en la tienda',()=>{flush();enqueue({action:'visibility',id:current.id,visible:!current.visible});}));
+      if(type.multiple)$('section-actions').append(button('Duplicar esta parte',()=>{flush();enqueue({action:'duplicate',id:current.id});}));
+      $('section-actions').append(button('Eliminar esta parte',()=>confirmAction('¿Eliminar esta parte de la página? La tienda no cambia hasta que publiques, y puedes recuperarla desde «Versiones anteriores».',()=>{flush();enqueue({action:'delete',id:current.id});})));
 
     }
   }
   function confirmAction(message, action) { confirmation=action;$('confirm-message').textContent=message;$('confirm').hidden=false;$('confirm-no').focus(); }
   $('confirm-no').onclick=()=>{$('confirm').hidden=true;confirmation=null;};
   $('confirm-yes').onclick=()=>{$('confirm').hidden=true;confirmation?.();confirmation=null;};
-  $('discard').onclick=()=>confirmAction('¿Volver a la última publicación? Los cambios del borrador se reemplazarán.',()=>enqueue({action:'discard'}));
+  $('discard').onclick=()=>confirmAction('¿Descartar los cambios sin publicar? Volverás a ver lo que hoy está en la tienda.',()=>enqueue({action:'discard'}));
   $('properties-form').onsubmit=e=>{e.preventDefault();dirty=true;flush();};
   $('retry').onclick=()=>{if(failed&&!blocked){if(row()?.id===failed.payload.id && failed.payload.action==='update')failed.payload.values=Object.fromEntries(Object.keys(failed.payload.values).map(key=>[key,clone(row().values[key])]));
     if(failed.payload.action==='hero-alt'){const slide=row()?.values.slides?.find(s=>s.id===failed.payload.slide);if(slide)failed.payload.alt=clone(slide.alt);}queue.unshift(failed);failed=null;$('retry').hidden=true;void drain();}};
   $('reload').onclick=()=>{allowUnload=true;location.reload();};
   if($('review'))$('review').onclick=e=>{if(pending()){e.preventDefault();flush();announce('Espera a que se guarden los cambios antes de revisar la publicación.');}};
-  $('copy').onclick=async()=>{const lines=[];const visit=(fields,values,prefix='')=>fields.forEach(f=>{const v=values?.[f.key];if(f.translated){for(const lang of ['es','en'])if(v?.[lang])lines.push(`${prefix}${f.label} (${lang.toUpperCase()}): ${v[lang]}`);}else if(f.key==='slides'&&Array.isArray(v))v.forEach((slide,i)=>{for(const lang of ['es','en'])if(slide.alt?.[lang])lines.push(`Foto ${i+1} (${slide.device==='mobile'?'celular':'computador'}) · Texto alternativo (${lang.toUpperCase()}): ${slide.alt[lang]}`);});else if(f.type==='list'&&Array.isArray(v))v.forEach((item,i)=>visit(f.fields,item,`${f.label} ${i+1} · `));else if(f.type==='cta'&&v)for(const lang of ['es','en'])if(v.label?.[lang])lines.push(`Enlace (${lang.toUpperCase()}): ${v.label[lang]}`);});for(const r of local.values()){lines.push(spec(r).name);visit(spec(r).fields,r.values);}const texts=lines.join('\n\n');const area=$('copy-text');area.hidden=false;area.value=texts;area.focus();area.select();try{await navigator.clipboard.writeText(texts);}catch{/* Text remains selected for manual copying. */}};
+  $('copy').onclick=async()=>{const lines=[];const visit=(fields,values,prefix='')=>fields.forEach(f=>{const v=values?.[f.key];if(f.translated){for(const lang of ['es','en'])if(v?.[lang])lines.push(`${prefix}${f.label} (${lang.toUpperCase()}): ${v[lang]}`);}else if(f.key==='slides'&&Array.isArray(v))v.forEach((slide,i)=>{for(const lang of ['es','en'])if(slide.alt?.[lang])lines.push(`Foto ${i+1} (${slide.device==='mobile'?'celular':'computador'}) · Descripción de la foto (${lang.toUpperCase()}): ${slide.alt[lang]}`);});else if(f.type==='list'&&Array.isArray(v))v.forEach((item,i)=>visit(f.fields,item,`${f.label} ${i+1} · `));else if(f.type==='cta'&&v)for(const lang of ['es','en'])if(v.label?.[lang])lines.push(`Enlace (${lang.toUpperCase()}): ${v.label[lang]}`);});for(const r of local.values()){lines.push(spec(r).name);visit(spec(r).fields,r.values);}const texts=lines.join('\n\n');const area=$('copy-text');area.hidden=false;area.value=texts;area.focus();area.select();try{await navigator.clipboard.writeText(texts);}catch{/* Text remains selected for manual copying. */}};
   $('document').onchange=()=>{const key=$('document').value;if(pending()){ $('document').value=state.key;announce('Espera a que se guarden los cambios antes de cambiar de página.');return;}void load(key).catch(e=>status(e.message));};
-  $('add').onclick=()=>{if(uploadBusy)return;flush();if(local.has('new'))return;const kind=$('kind').value;const type=state.registry.find(s=>s.kind===kind);local.set('new',{id:'new',kind,visible:true,changed:true,values:Object.fromEntries(type.fields.map(f=>[f.key,clone(f.default)]))});selected='new';structure();properties();document.querySelector('.cms-panels').dataset.panel='properties';};
+  $('add').onclick=()=>{if(uploadBusy)return;flush();if(local.has('new'))return;const kind=$('kind').value;const type=state.registry.find(s=>s.kind===kind);local.set('new',{id:'new',kind,visible:true,changed:true,values:Object.fromEntries(type.fields.map(f=>[f.key,clone(f.default)]))});selected='new';structure();properties();showPanel('properties');};
   document.querySelectorAll('[data-language]').forEach(el=>el.onclick=()=>{language=el.dataset.language;document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));properties();});
-  document.querySelectorAll('[data-panel]').forEach(el=>{if(el.tagName==='BUTTON')el.onclick=()=>{document.querySelector('.cms-panels').dataset.panel=el.dataset.panel;sizePreview();};});
+  document.querySelectorAll('.cms-mobile-tabs button').forEach(el=>el.onclick=()=>showPanel(el.dataset.panel));
+  if(innerWidth<700)$('device').value='390';
   window.addEventListener('beforeunload',e=>{if(!allowUnload && pending()){e.preventDefault();e.returnValue='';}});
   if(new URLSearchParams(location.search).get('language')==='en'){language='en';document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language==='en')));}
   void load(new URLSearchParams(location.search).get('document') || 'home').catch(e=>status(e.message));
