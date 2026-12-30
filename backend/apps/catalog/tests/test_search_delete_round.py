@@ -117,7 +117,7 @@ def test_empty_category_visible_and_append_position():
     response = browser.get("/api/v1/catalog/taxonomy?locale=en")
     assert "gorras" in str(response.data)
     assert (
-        "aunque no tengan joyas ni foto"
+        "aunque no tenga joyas ni foto"
         in browser.get(
             reverse("admin:catalog_category_change", args=[cat.pk]), follow=True
         ).content.decode()

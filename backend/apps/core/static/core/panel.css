@@ -174,3 +174,7 @@ form>.flex.gap-6>.sp-card{margin-top:0}form>.flex.gap-6>.sp-head{margin-bottom:0
 #content:has(form .sp-head) .sp-page-head{display:none}
 .sp-narrow{max-width:760px;display:grid;gap:var(--sp-4)}.sp-narrow p{margin:0}.sp-bullets{margin:0;padding-left:20px;list-style:disc}.sp-more-plain summary{cursor:pointer;color:var(--sp-wine);font-weight:600;min-height:36px}
 .sp-history{list-style:none;margin:0;padding:0}.sp-history li{padding:14px 0;border-bottom:1px solid var(--sp-line);overflow-wrap:anywhere}.sp-history li:last-child{border:0}.sp-history p{margin:0 0 4px;font-size:15px}
+
+/* Unfold's switches in the brand colour; the top bar already offers the store on wide screens. */
+.sp-content input[type=checkbox][class*=rounded-full]:checked{background-color:var(--sp-wine)}
+@media(min-width:768px){.home-store{display:none}}

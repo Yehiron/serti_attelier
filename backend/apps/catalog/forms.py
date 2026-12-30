@@ -282,12 +282,7 @@ class ValidatedImageForm(BaseImageForm):
 
 class CategoryForm(ValidatedImageForm):
     def visibility_help(self):
-        return (
-            "Las categorías activas aparecen en Joyería aunque no tengan joyas ni foto. "
-            "Las principales también aparecen en Comprar por categoría si esa sección "
-            "está publicada. Recarga la tienda para ver los cambios. "
-            "Las joyas recién publicadas pueden tardar unos minutos en aparecer."
-        )
+        return "Si está visible, aparece en Joyería aunque no tenga joyas ni foto."
 
     class Meta:
         model = Category
@@ -301,6 +296,7 @@ class CategoryForm(ValidatedImageForm):
             cast(
                 "forms.ModelChoiceField[Category]", self.fields["parent"]
             ).queryset = Category.objects.filter(parent=None).exclude(pk=self.instance.pk)
+            cast(Any, self.fields["parent"]).empty_label = "No, es principal"
             self.fields["parent"].help_text = (
                 "Déjalo vacío si es una categoría principal (p. ej. Anillos). "
                 "Elige una si es subcategoría (p. ej. Solitarios dentro de Anillos)."

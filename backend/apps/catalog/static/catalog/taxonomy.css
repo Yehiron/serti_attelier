@@ -83,3 +83,5 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
   .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:var(--sp-4);gap:var(--sp-3)}.collection-legend,.collection-foot{padding-inline:var(--sp-4)}.collection-foot{bottom:72px}.collection-foot>div,.collection-foot .sp-btn{width:100%}.collection-foot>div>a{display:none}
   .mat-grid{grid-template-columns:minmax(0,1fr)}.mat-visual{height:120px}.mat-orb{width:76px}.mat-new{min-height:120px}.mat-header .sp-btn,.collection-header .sp-btn{width:100%}
 }
+/* Category options read top to bottom; related-object shortcuts live in the list itself. */
+.cat-field textarea{height:132px;min-height:96px}.cat-parent .related-widget-wrapper>:not(:first-child){display:none}.cat-parent .related-widget-wrapper,.cat-parent .related-widget-wrapper>:first-child{width:100%;max-width:420px}.cat-visible>span{display:flex;align-items:center;gap:12px;min-height:var(--sp-tap)}
