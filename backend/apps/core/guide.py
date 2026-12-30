@@ -63,6 +63,8 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "No la publiques ni la compartas.",
                     "Escribe tu usuario y tu contraseña.",
                     "Si pasas 30 minutos sin usar el panel, se cierra solo: vuelve a entrar.",
+                    "¿Estabas escribiendo y te dice que la sesión se cerró? No cierres esa página: "
+                    "entra de nuevo en otra pestaña, regresa y guarda.",
                 ),
                 (
                     "El menú está a la izquierda. En el celular está abajo: con **Menú** ves todo.",
@@ -233,8 +235,8 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "**Información general:** el nombre, la categoría y una descripción corta.",
                     "**Características:** la piedra, el metal y las medidas que sepas. Lo que "
                     "dejes vacío no se muestra.",
-                    "**Precio y publicación:** el precio en pesos, sin puntos. A un lado ves "
-                    "cómo quedará.",
+                    "**Precio y publicación:** escribe el precio en pesos; los puntos se "
+                    "ponen solos. También ves cómo quedará.",
                     "Pulsa **Publicar en mi tienda**, o **Guardar para después** si te falta algo.",
                 ),
                 (
@@ -345,12 +347,13 @@ CHAPTERS: tuple[Chapter, ...] = (
                 (
                     "Entra a **Categorías** o a **Piedras** y elige una en la lista.",
                     "Cambia el nombre, la descripción o la foto. Abajo ves cómo queda.",
-                    "Pulsa **Guardar**.",
-                    "Para cambiar el orden, arrastra o usa **Subir** y **Bajar**.",
-                    "Para crear otra, pulsa **Nueva**.",
+                    "Pulsa **Guardar cambios**.",
+                    "Para cambiar el orden, arrastra o usa las flechas de la lista.",
+                    "Para crear otra, pulsa **Agregar categoría** o **Agregar piedra**.",
                 ),
                 (
-                    "Con **EN** escribes los textos en inglés.",
+                    "Con **Inglés** escribes los textos en ese idioma.",
+                    "Con **Mostrar en la tienda** apagado, los clientes no la ven.",
                     "No se puede eliminar una categoría que tenga joyas: primero muévelas a otra.",
                 ),
                 link="admin:catalog_category_changelist",
@@ -365,10 +368,10 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Grupos especiales, como Regalos o Novedades.",
                 (
                     "Entra a **Colecciones** y elige una arriba.",
-                    "Para agregar joyas, búscalas a la derecha y pulsa **+**.",
+                    "Para agregar joyas, búscalas a la derecha y pulsa **Agregar**.",
                     "Para quitar una, pulsa la **×** sobre su foto. La joya no se borra.",
-                    "Arrastra las fotos, o usa **Mover antes** y **Mover después**, para "
-                    "cambiar el orden.",
+                    "Para cambiar el orden, arrastra las fotos o usa sus flechas.",
+                    "Pulsa **Guardar colección**.",
                     "Con **Editar nombre, texto y portada** cambias lo demás.",
                 ),
                 (
@@ -458,7 +461,8 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Menús y otras páginas",
                 "Personaliza, contacto, envíos y textos legales.",
                 (
-                    "Entra a **Textos y fotos** y elige la página arriba, en **Página**.",
+                    "Entra a **Textos y fotos** y elige la página arriba, en "
+                    "**¿Qué quieres cambiar?**",
                     "Cambia los textos y publica igual que en el inicio.",
                     "En **Menús de la página** cambias los enlaces de arriba y los del final.",
                 ),

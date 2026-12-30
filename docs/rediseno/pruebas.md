@@ -1,6 +1,14 @@
 # Resultados de pruebas
 
-RESUMEN
+Corridas del 30 de diciembre de 2026 sobre la versión final, en el entorno de desarrollo y con pagos simulados.
+
+- **Navegador, suite completa:** 213 pasan, 0 fallan, 35 no aplican (son solo de computador o solo de celular).
+- **Servidor:** 1.630 pasan, 0 fallan, 13 omitidas.
+- **Tienda, pruebas unitarias:** 112 pasan.
+
+Tras la suite de navegador solo cambiaron los textos y las imágenes de Ayuda; se repitieron las
+pruebas del servidor. En una corrida parcial anterior, `media-library` y `orders` fallaron en celular por
+tiempo de espera; pasaron solas y en la suite completa, sin cambios. No se encontró la causa.
 
 ## Las 50 pruebas pedidas
 
@@ -51,7 +59,7 @@ RESUMEN
 | 43 | Botones, enlaces, formularios y ventanas | 385 enlaces internos abiertos; suite completa | Pasa |
 | 44 | Consola del navegador | Recorrido y suite completa | Pasa |
 | 45 | Red | Recorrido: ninguna respuesta de error | Pasa |
-| 46 | Compilación de producción | PROD | Pasa |
+| 46 | Compilación de producción | Imágenes de producción de tienda y panel compiladas (`docker build --target runtime`), con los archivos estáticos incluidos. No se levantaron como sitio completo | Pasa |
 | 47 | Tienda pública intacta | `browsing`, `navigation`, `responsive`, `seo`, `visual-stability` | Pasa |
 | 48 | Accesibilidad | axe WCAG 2.2 AA en 43 pantallas, computador y celular | Pasa |
 | 49 | Celular y tableta | 360, 390, 430, 768, 1024, 1280, 1440, 1920 px y zoom 200 % | Pasa |
@@ -96,3 +104,4 @@ línea base y pasó en las corridas posteriores.
 - **Lector de pantalla.** Se revisó con axe y teclado, no con VoiceOver.
 - **Pago real de Wompi.** Las pruebas usan el simulador. No se hizo ningún cobro.
 - **Celular físico.** Se usó un celular simulado (Chrome). Falta probar en Safari de iPhone.
+- **Imágenes de producción en marcha.** Compilan bien, pero todo se probó sobre el entorno de desarrollo.

@@ -1,6 +1,6 @@
 # Rediseño del panel de SERTI Attelier
 
-Rama `rediseno-panel`, sobre la versión en vivo `0218df5`. **No está desplegado.**
+Hecho en la rama `rediseno-panel`, a partir de la versión `0218df5`.
 
 - [Diagnóstico](diagnostico.md): cómo estaba el panel y por qué costaba usarlo.
 - [Matriz de funciones](matriz.md): dónde estaba cada cosa, dónde quedó y cómo se probó.

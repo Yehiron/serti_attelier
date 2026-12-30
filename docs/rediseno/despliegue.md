@@ -1,6 +1,6 @@
 # Despliegue y vuelta atrás
 
-**Pendiente de autorización.** Nada de esta rama está en `sertiattelier.com`.
+Despliegue autorizado por el dueño el 30 de diciembre de 2026.
 
 ## Cambios en la base de datos
 
