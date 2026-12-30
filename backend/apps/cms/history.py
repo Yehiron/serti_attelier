@@ -245,7 +245,7 @@ def history(request):
     key, title, queryset = document(request)
     context = {
         **admin.site.each_context(request),
-        "title": "Historial de publicaciones",
+        "title": "Versiones anteriores",
         "document": key,
         "document_title": title,
         "show_home": request.user.has_perm("cms.view_homepublication"),

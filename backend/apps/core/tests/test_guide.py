@@ -68,6 +68,6 @@ def test_rich_text_is_escaped():
 
 def test_menu_has_the_guide_and_a_single_home_editor():
     titles = [str(entry["title"]) for group in NAVIGATION for entry in group["items"]]
-    assert "Guía de uso" in titles
-    assert "Editor visual" in titles
+    assert "Ayuda" in titles
+    assert "Textos y fotos" in titles
     assert "Página de inicio" not in titles

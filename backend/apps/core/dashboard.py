@@ -54,10 +54,42 @@ def item(title: str, icon: str, model: str) -> dict[str, Any]:
     }
 
 
-def new_contact_count(request: HttpRequest) -> int:
+def new_contact_count(request: HttpRequest) -> str:
+    """New messages except the made-to-order requests, which have their own entry."""
     from apps.inquiries.models import ContactInquiry
 
-    return ContactInquiry.objects.filter(status="new").count()
+    return str(ContactInquiry.objects.filter(status="new").exclude(topic="custom").count() or "")
+
+
+def new_custom_count(request: HttpRequest) -> str:
+    from apps.inquiries.models import ContactInquiry
+
+    return str(ContactInquiry.objects.filter(status="new", topic="custom").count() or "")
+
+
+def orders_to_prepare(request: HttpRequest) -> str:
+    """Same rule as the «Por preparar» filter of the orders screen."""
+    from django.db.models import Exists, OuterRef
+
+    from apps.orders.models import Order, OrderIncident
+
+    blocked = OrderIncident.objects.filter(order_id=OuterRef("pk"), status="open", blocking=True)
+    return str(
+        Order.objects.filter(payment_status="approved", fulfillment_status="unfulfilled")
+        .filter(~Exists(blocked))
+        .count()
+        or ""
+    )
+
+
+def inbox_active(custom: bool) -> Callable[[HttpRequest], bool]:
+    """Messages and made-to-order requests share one screen with different filters."""
+
+    def active(request: HttpRequest) -> bool:
+        inbox = str(reverse_lazy("admin:inquiries_contactinquiry_changelist"))
+        return request.path.startswith(inbox) and (request.GET.get("bandeja") == "custom") == custom
+
+    return active
 
 
 def web_active(route: str, section: str = "") -> Callable[[HttpRequest], bool]:
@@ -81,120 +113,204 @@ def web_active(route: str, section: str = "") -> Callable[[HttpRequest], bool]:
     return active
 
 
+def is_staff(request: HttpRequest) -> bool:
+    return request.user.is_active and request.user.is_staff
+
+
+CONTENT = permission("cms.edit_content")
+
+
+def screen(
+    title: str, icon: str, route: str, allowed: Callable[[HttpRequest], bool], **extra: Any
+) -> dict[str, Any]:
+    return {
+        "title": _(title),
+        "icon": icon,
+        "link": reverse_lazy(route),
+        "permission": allowed,
+        **extra,
+    }
+
+
+# ``keywords`` lets the search box find a screen by the words people actually use.
 NAVIGATION: list[dict[str, Any]] = [
     {
         "items": [
+            screen("Inicio", "home", "admin:index", is_staff, keywords="resumen panel"),
             {
-                "title": _("Inicio"),
-                "icon": "home",
-                "link": reverse_lazy("admin:index"),
-                "permission": lambda request: request.user.is_active and request.user.is_staff,
+                **item("Mis joyas", "diamond", "catalog.piece"),
+                "keywords": "piezas productos anillos precio foto publicar catálogo",
             },
             {
-                "title": _("Guía de uso"),
-                "icon": "menu_book",
-                "link": reverse_lazy("admin-guide"),
-                "permission": lambda request: request.user.is_active and request.user.is_staff,
+                **item("Pedidos", "shopping_bag", "orders.order"),
+                "badge": "apps.core.dashboard.orders_to_prepare",
+                "keywords": "ventas compras envíos guía despacho",
             },
+            {
+                **item("Personalizaciones", "draw", "inquiries.contactinquiry"),
+                "link": format_lazy(
+                    "{}?bandeja=custom", reverse_lazy("admin:inquiries_contactinquiry_changelist")
+                ),
+                "active": inbox_active(custom=True),
+                "badge": "apps.core.dashboard.new_custom_count",
+                "keywords": "joya a la medida encargo diseño cotización",
+            },
+            {
+                **item("Mensajes", "mail", "inquiries.contactinquiry"),
+                "active": inbox_active(custom=False),
+                "badge": "apps.core.dashboard.new_contact_count",
+                "keywords": "contacto preguntas citas",
+            },
+            screen(
+                "Clientes",
+                "group",
+                "panel-clients",
+                permission("orders.view_order"),
+                keywords="compradores personas celular correo",
+            ),
+            screen(
+                "Inventario",
+                "inventory_2",
+                "panel-inventory",
+                permission("inventory.view_piecestatuschange"),
+                keywords="disponibles vendidas reservadas apartadas venta física existencias",
+            ),
         ]
     },
     {
-        "title": _("Pedidos"),
+        "title": _("Organizar joyas"),
+        "icon": "category",
+        "collapsible": True,
         "items": [
-            item("Pedidos", "shopping_bag", "orders.order"),
-            {
-                **item("Mensajes de contacto", "mail", "inquiries.contactinquiry"),
-                "badge": "apps.core.dashboard.new_contact_count",
-            },
-            {
-                "title": _("Avisos de pedidos"),
-                "icon": "notifications",
-                "link": reverse_lazy("admin-notifications"),
-                "permission": permission("orders.view_order"),
-            },
+            {**item("Categorías", "category", "catalog.category"), "keywords": "anillos aretes"},
+            {**item("Colecciones", "collections", "catalog.collection"), "keywords": "grupos"},
+            {**item("Piedras", "deployed_code", "catalog.stone"), "keywords": "esmeralda diamante"},
+            {**item("Materiales", "texture", "catalog.material"), "keywords": "oro plata metal"},
         ],
     },
     {
-        "title": _("Catálogo"),
+        "title": _("Mi página web"),
+        "icon": "web",
+        "collapsible": True,
         "items": [
-            item(title, icon, f"catalog.{model}")
-            for title, icon, model in [
-                ("Piezas", "diamond", "piece"),
-                ("Categorías", "category", "category"),
-                ("Piedras", "deployed_code", "stone"),
-                ("Colecciones", "collections", "collection"),
-                ("Materiales", "texture", "material"),
-            ]
-        ],
-    },
-    {
-        "title": _("Página web"),
-        "items": [
-            {
-                "title": _("Editor visual"),
-                "icon": "preview",
-                "link": reverse_lazy("visual-editor"),
-                "active": web_active("visual-editor", "editor"),
-                "permission": lambda request: request.user.has_perm("cms.edit_content"),
-            },
-            {
-                "title": _("Biblioteca de fotos"),
-                "icon": "photo_library",
-                "link": reverse_lazy("cms-media"),
-                "permission": lambda request: request.user.has_perm("cms.edit_content"),
-            },
-            {
-                "title": _("Menús"),
-                "icon": "menu",
-                "link": format_lazy("{}?document=menu:main", reverse_lazy("visual-editor")),
-                "active": web_active("visual-editor", "menus"),
-                "permission": lambda request: request.user.has_perm("cms.edit_content"),
-            },
-            {
-                "title": _("Identidad de marca"),
-                "icon": "palette",
-                "link": format_lazy("{}?document=brand:identity", reverse_lazy("visual-editor")),
-                "active": web_active("visual-editor", "brand"),
-                "permission": permission("cms.edit_content"),
-            },
-            {
-                "title": _("Redirecciones"),
-                "icon": "alt_route",
-                "link": reverse_lazy("cms-redirect-management"),
-                "active": web_active("cms-redirect-management"),
-                "permission": lambda request: request.user.has_perm("cms.edit_content"),
-            },
-            {
-                "title": _("Traducciones pendientes"),
-                "icon": "translate",
-                "link": reverse_lazy("cms-translations"),
-                "active": web_active("cms-translations"),
-                "permission": lambda request: request.user.has_perm("cms.edit_content"),
-            },
+            screen(
+                "Textos y fotos",
+                "edit_document",
+                "visual-editor",
+                CONTENT,
+                active=web_active("visual-editor", "editor"),
+                keywords="editor visual portada inicio banner cambiar texto frase imagen",
+            ),
+            screen(
+                "Mis fotografías",
+                "photo_library",
+                "cms-media",
+                CONTENT,
+                keywords="biblioteca de fotos imágenes galería",
+            ),
+            screen(
+                "Menús de la página",
+                "menu",
+                "visual-editor",
+                CONTENT,
+                link=format_lazy("{}?document=menu:main", reverse_lazy("visual-editor")),
+                active=web_active("visual-editor", "menus"),
+                keywords="navegación pie enlaces",
+            ),
+            screen(
+                "Logo y colores",
+                "palette",
+                "visual-editor",
+                CONTENT,
+                link=format_lazy("{}?document=brand:identity", reverse_lazy("visual-editor")),
+                active=web_active("visual-editor", "brand"),
+                keywords="identidad de marca letra tipografía",
+            ),
             # The home page is edited in the visual editor; its old list stays reachable by URL.
-            item("Páginas", "article", "cms.page"),
             {
-                "title": _("Historial de publicaciones"),
-                "icon": "history",
-                "link": reverse_lazy("cms-history"),
-                "permission": lambda request: (
+                **item("Páginas", "article", "cms.page"),
+                "keywords": "políticas envíos devoluciones contacto preguntas frecuentes",
+            },
+            screen(
+                "Textos por traducir",
+                "translate",
+                "cms-translations",
+                CONTENT,
+                active=web_active("cms-translations"),
+                keywords="traducciones pendientes inglés idioma",
+            ),
+            screen(
+                "Enlaces que cambiaron",
+                "alt_route",
+                "cms-redirect-management",
+                CONTENT,
+                active=web_active("cms-redirect-management"),
+                keywords="redirecciones direcciones",
+            ),
+            screen(
+                "Versiones anteriores",
+                "history",
+                "cms-history",
+                lambda request: (
                     request.user.has_perm("cms.view_homepublication")
                     or request.user.has_perm("cms.view_pagerevision")
                 ),
-            },
+                keywords="historial publicaciones restaurar recuperar deshacer",
+            ),
         ],
     },
-    {"title": _("Promociones"), "items": [item("Cupones", "sell", "promotions.coupon")]},
     {
-        "title": _("Ajustes"),
+        "title": _("Promociones e informes"),
+        "icon": "sell",
+        "collapsible": True,
         "items": [
-            item("Datos del sitio", "settings", "core.sitesettings"),
-            item("Equipo", "group", "accounts.user"),
-            item("Auditoría", "history", "audit.auditlog"),
+            {
+                **item("Cupones", "confirmation_number", "promotions.coupon"),
+                "keywords": "promociones descuentos rebajas código",
+            },
+            screen(
+                "Informes",
+                "bar_chart",
+                "panel-reports",
+                permission("orders.view_order"),
+                keywords="ventas estadísticas mes reporte",
+            ),
         ],
+    },
+    {
+        "title": _("Configuración"),
+        "icon": "settings",
+        "collapsible": True,
+        "items": [
+            {
+                **item("Datos de la tienda", "storefront", "core.sitesettings"),
+                "keywords": "whatsapp correo envíos redes datos del sitio teléfono",
+            },
+            {
+                **item("Personas con acceso", "badge", "accounts.user"),
+                "keywords": "equipo usuarios roles permisos contraseña",
+            },
+            {
+                **item("Quién cambió qué", "manage_search", "audit.auditlog"),
+                "keywords": "auditoría historial actividad cambios",
+            },
+            screen(
+                "Avisos de pedidos",
+                "notifications",
+                "admin-notifications",
+                permission("orders.view_order"),
+                keywords="notificaciones campana",
+            ),
+        ],
+    },
+    {
+        "items": [
+            screen("Ayuda", "help", "admin-guide", is_staff, keywords="guía de uso manual tutorial")
+        ]
     },
     {
         "title": _("Herramientas técnicas"),
+        "icon": "build",
         "collapsible": True,
         "items": [
             {**item(title, "build", model), "permission": technical_permission(model)}

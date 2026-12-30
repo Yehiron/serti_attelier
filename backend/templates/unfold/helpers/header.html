@@ -1,0 +1,16 @@
+{% load static %}
+<header class="sp-top" id="header-inner">
+    {% if not is_popup %}
+    <button type="button" class="sp-icon sp-nav-open" data-nav-open aria-controls="nav-sidebar" aria-expanded="false" aria-label="Abrir el menú"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+    <a class="sp-back" data-panel-back href="{% url 'admin:index' %}" hidden><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver</span></a>
+    {% if has_permission %}
+    <form class="sp-search" role="search" action="{% url 'panel-search' %}" data-panel-search>
+        <label class="sp-sr" for="sp-q">Buscar joyas, pedidos, clientes o ayuda</label>
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input id="sp-q" type="search" name="q" autocomplete="off" placeholder="Buscar joya, pedido o cliente" value="{% if panel_query %}{{ panel_query }}{% endif %}">
+        <div class="sp-results" data-search-results aria-live="polite" hidden></div>
+    </form>
+    {% include "unfold/helpers/userlinks.html" %}
+    {% endif %}
+    {% endif %}
+</header>

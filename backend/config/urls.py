@@ -14,11 +14,37 @@ from apps.cms.editor_api import photo as editor_photo
 from apps.cms.history import history
 from apps.cms.publishing import review_publish
 from apps.cms.registry_view import section_registry
+from apps.core import panel_views
 from apps.core.guide import guide_page
 from apps.notifications import views as notification_views
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path(settings.ADMIN_URL + "guia/", admin.site.admin_view(guide_page), name="admin-guide"),
+    path(
+        settings.ADMIN_URL + "buscar/",
+        admin.site.admin_view(panel_views.search),
+        name="panel-search",
+    ),
+    path(
+        settings.ADMIN_URL + "clientes/",
+        admin.site.admin_view(panel_views.clients),
+        name="panel-clients",
+    ),
+    path(
+        settings.ADMIN_URL + "clientes/<slug:key>/",
+        admin.site.admin_view(panel_views.client),
+        name="panel-client",
+    ),
+    path(
+        settings.ADMIN_URL + "inventario/",
+        admin.site.admin_view(panel_views.inventory),
+        name="panel-inventory",
+    ),
+    path(
+        settings.ADMIN_URL + "informes/",
+        admin.site.admin_view(panel_views.reports),
+        name="panel-reports",
+    ),
     path(
         settings.ADMIN_URL + "redirecciones/",
         admin.site.admin_view(phase6_views.redirects),

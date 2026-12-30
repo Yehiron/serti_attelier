@@ -194,7 +194,24 @@ UNFOLD = {
     "SCRIPTS": [dashboard.paint_script],
     "SITE_TITLE": "SERTI",
     "SITE_HEADER": "SERTI",
+    # One carefully contrasted theme: every screen of the panel is designed on light surfaces.
+    "THEME": "light",
+    "BORDER_RADIUS": "10px",
     "COLORS": {
+        # Warm neutrals of the panel (docs/rediseno/sistema-de-diseno.md).
+        "base": {
+            "50": "#faf9f7",
+            "100": "#f4f2ee",
+            "200": "#e8e5e0",
+            "300": "#d6d1c9",
+            "400": "#a39c92",
+            "500": "#7a736a",
+            "600": "#5e574f",
+            "700": "#463f39",
+            "800": "#2e2925",
+            "900": "#212121",
+            "950": "#161412",
+        },
         # Official palette: crimson 600, wine 800, plum 950 (docs/marca.md).
         "primary": {
             "50": "#f8f1f3",

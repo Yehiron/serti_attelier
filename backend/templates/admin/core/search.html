@@ -1,0 +1,5 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<header class="sp-head"><div><h1 class="sp-h1">Buscar</h1><p class="sp-lead">{% if term %}Resultados para «{{ term }}».{% else %}Escribe arriba el nombre de una joya, un pedido o un cliente.{% endif %}</p></div></header>
+{% if term %}<div class="sp-card">{% include "admin/core/search_results.html" %}</div>{% endif %}
+{% endblock %}

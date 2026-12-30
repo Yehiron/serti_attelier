@@ -234,9 +234,9 @@ def test_role_services_http_and_menu(role, edit, can_publish):
     if role == OPERACIONES:
         request = RequestFactory().get("/")
         request.user = user
-        group = next(group for group in NAVIGATION if str(group.get("title")) == "Página web")
+        group = next(group for group in NAVIGATION if str(group.get("title")) == "Mi página web")
         assert all(not item["permission"](request) for item in group["items"])
-        assert "Página web" not in browser.get(reverse("admin:index")).content.decode()
+        assert "Mi página web" not in browser.get(reverse("admin:index")).content.decode()
 
 
 def test_preview_revocation_and_role_sync():

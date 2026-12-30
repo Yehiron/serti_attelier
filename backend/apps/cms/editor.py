@@ -154,7 +154,7 @@ def editor(request: HttpRequest) -> HttpResponse:
         {
             **admin.site.each_context(request),
             **home_admin.publication_context(request),
-            "title": _("Editor visual"),
+            "title": _("Textos y fotos"),
             "sections": sections,
             "groups": groups,
             "stones": next(group["cards"] for group in groups if group["model"] == "stone"),

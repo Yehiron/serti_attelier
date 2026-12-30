@@ -45,17 +45,16 @@ def staff(role: str) -> tuple[Client, User]:
 @pytest.mark.parametrize(
     ("role", "areas"),
     [
-        (PROPIETARIO, {"Pedidos", "Catálogo", "Página web", "Promociones", "Ajustes"}),
-        (OPERACIONES, {"Pedidos", "Catálogo", "Promociones"}),
-        (CONTENIDO, {"Catálogo", "Página web"}),
+        (PROPIETARIO, {"Organizar joyas", "Mi página web", "Promociones e informes", "Configuración"}),
+        (OPERACIONES, {"Organizar joyas", "Promociones e informes", "Configuración"}),
+        (CONTENIDO, {"Organizar joyas", "Mi página web"}),
         (
             "developer",
             {
-                "Pedidos",
-                "Catálogo",
-                "Página web",
-                "Promociones",
-                "Ajustes",
+                "Organizar joyas",
+                "Mi página web",
+                "Promociones e informes",
+                "Configuración",
                 "Herramientas técnicas",
             },
         ),
@@ -81,7 +80,7 @@ def test_navigation_and_index(role: str, areas: set[str]) -> None:
     if role != "developer":
         assert "Herramientas técnicas" not in html
     if role == CONTENIDO:
-        assert "Agregar pieza" not in html and "Publicar inicio" not in html
+        assert "Agregar una joya" not in html and "Agregar pieza" not in html and "Publicar inicio" not in html
         assert "Pedidos pendientes de pago" not in html
 
 
@@ -338,7 +337,7 @@ def test_sorting_uses_existing_save_service(model: str) -> None:
 def test_branding_and_spanish_device_label() -> None:
     browser, _ = staff("developer")
     html = browser.get(reverse("admin:index")).content.decode()
-    for asset in ("wordmark-wine.webp", "wordmark-gold.webp", "favicon.svg"):
+    for asset in ("wordmark-gold.webp", "favicon.svg"):
         assert asset in html
     assert "TOTP devices" not in html
     assert "Dispositivos de verificación" in html
@@ -380,7 +379,7 @@ def test_audit_navigation_and_permissions(role, expected):
         entry
         for group in index.context["sidebar_navigation"]
         for entry in group["items"]
-        if str(entry["title"]) == "Auditoría"
+        if str(entry["title"]) == "Quién cambió qué"
     ]
     assert bool(links and links[0]["has_permission"]) == (expected == 200)
     if expected == 200:

@@ -1,18 +1,7 @@
-{% load i18n static unfold %}
-
-{% if not is_popup %}
-    <div class="flex flex-row gap-3 items-center ml-auto">
-        {% if environment %}
-            {% include "unfold/helpers/label.html" with text=environment.0 type=environment.1 %}
-        {% endif %}
-
-        {% action_list %}
-
-        {% if nav_global_side %}
-            {{ nav_global_side }}
-        {% endif %}
-    </div>
-{% endif %}
+{% load static unfold %}
+<div class="sp-tools">
+    <a class="sp-store" href="{{ store_url|default:'/es' }}" target="_blank" rel="noopener" aria-label="Ver mi tienda en otra pestaña"><span class="material-symbols-outlined" aria-hidden="true">storefront</span><span>Ver mi tienda</span></a>
+</div>
 {% if has_permission and perms.orders.view_order %}
 <link rel="stylesheet" href="{% static 'notifications/panel.css' %}">
 <script src="{% static 'notifications/panel.js' %}" defer></script>

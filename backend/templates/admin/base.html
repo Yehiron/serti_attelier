@@ -1,0 +1,61 @@
+{% extends 'unfold/layouts/skeleton.html' %}
+
+{% load admin_list i18n static unfold %}
+
+{# Last block of <head>: the panel stylesheet must win over Unfold and over each screen. #}
+{% block responsive %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="{% static 'core/panel.css' %}">
+    <script src="{% static 'core/panel.js' %}" defer></script>
+{% endblock %}
+
+{% block base %}
+    <a class="sp-skip" href="#content">Ir al contenido</a>
+    <div id="page" class="sp-shell" data-panel-shell>
+        {% if not is_popup and is_nav_sidebar_enabled %}
+            {% block nav-sidebar %}
+                <aside id="nav-sidebar" class="sp-nav" aria-label="Menú principal">
+                    {% include "unfold/helpers/navigation.html" %}
+                </aside>
+                <button type="button" class="sp-scrim" data-nav-close tabindex="-1" aria-label="Cerrar el menú" hidden></button>
+            {% endblock %}
+        {% endif %}
+
+        <div id="main" class="sp-main">
+            {% block header %}
+                {% include "unfold/helpers/header.html" %}
+            {% endblock %}
+
+            {% block messages %}
+                {% if messages %}
+                    <div class="sp-messages" role="status">{% include "unfold/helpers/messages.html" %}</div>
+                {% endif %}
+            {% endblock messages %}
+
+            <div class="@container sp-content">
+                <div id="content" tabindex="-1" class="{% block coltype %}colM{% endblock %}">
+                    {% if not is_popup %}
+                    {# CSS hides the h1 on screens that already bring their own. #}
+                    <div class="sp-page-head"><h1>{{ content_title|default:title }}</h1><div class="sp-page-tools">{% action_list %}{{ nav_global_side }}</div></div>
+                    {% endif %}
+                    {% if cl %}
+                        {% tab_list "changelist" cl.opts %}
+                    {% elif opts %}
+                        {% tab_list "changeform" opts %}
+                    {% endif %}
+
+                    {% block content %}
+                        {% block object-tools %}{% endblock %}
+
+                        {{ content }}
+                    {% endblock %}
+
+                    {% block sidebar %}{% endblock %}
+                </div>
+            </div>
+
+            {% block footer %}{% endblock %}
+        </div>
+        {% if not is_popup and is_nav_sidebar_enabled %}{% include "admin/core/bottom_nav.html" %}{% endif %}
+    </div>
+{% endblock %}

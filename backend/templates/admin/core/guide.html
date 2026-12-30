@@ -2,7 +2,7 @@
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'core/guide.css' %}">{% endblock %}
 {% block extrahead %}{{ block.super }}<script src="{% static 'core/guide.js' %}" defer></script>{% endblock %}
 {% block content %}<div class="gu" data-guide>
-<header class="gu-head"><div><h1>Guía de uso</h1><p>Cómo administrar SERTI, paso a paso.{% if roles %} Ves los temas de tu rol: {{ roles }}.{% endif %}</p></div><button type="button" class="gu-button gu-print" data-guide-print hidden>Imprimir o guardar en PDF</button></header>
+<header class="gu-head"><div><h1>Ayuda</h1><p>Cómo administrar SERTI, paso a paso.{% if roles %} Ves los temas de tu rol: {{ roles }}.{% endif %}</p></div><button type="button" class="gu-button gu-print" data-guide-print hidden>Imprimir o guardar en PDF</button></header>
 <div class="gu-search" data-guide-search hidden><label class="gu-sr" for="gu-q">Buscar en la guía</label><input id="gu-q" type="search" placeholder="¿Qué quieres hacer? Por ejemplo: cambiar precio" autocomplete="off"><p data-guide-count role="status"></p></div>
 <nav class="gu-index" aria-label="Temas de la guía">{% for chapter in chapters %}<section><h2><span class="material-symbols-outlined" aria-hidden="true">{{ chapter.icon }}</span>{{ chapter.title }}</h2><ul>{% for topic in chapter.topics %}<li><a href="#{{ topic.slug }}">{{ topic.title }}</a></li>{% endfor %}</ul></section>{% endfor %}</nav>
 {% for chapter in chapters %}<section class="gu-chapter" data-guide-chapter><h2>{{ chapter.title }}</h2>

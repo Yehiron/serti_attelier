@@ -83,7 +83,7 @@ def redirects(request):
         "admin/cms/redirects.html",
         {
             **admin.site.each_context(request),
-            "title": "Redirecciones",
+            "title": "Enlaces que cambiaron",
             "rows": rows,
             "form": form,
             "can_change": can_change,
@@ -198,7 +198,7 @@ def translations(request):
         "admin/cms/translations.html",
         {
             **admin.site.each_context(request),
-            "title": "Traducciones pendientes",
+            "title": "Textos por traducir",
             "groups": groups,
             "count": sum(len(g["items"]) for g in groups),
         },

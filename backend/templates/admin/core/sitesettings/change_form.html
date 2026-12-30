@@ -2,7 +2,7 @@
 {% load static %}
 {% block nav-global-side %}{% endblock %}
 {% block form_top %}
-<header class="set-header"><div><h1>Datos del sitio</h1><p>Los cambios se ven en la tienda en 1 minuto</p></div>{% if has_change_permission %}<button type="submit" name="_continue" class="set-primary">Guardar cambios</button>{% endif %}</header>
+<header class="set-header"><div><h1>Datos de la tienda</h1><p>Los cambios se ven en la tienda en 1 minuto</p></div>{% if has_change_permission %}<button type="submit" name="_continue" class="set-primary">Guardar cambios</button>{% endif %}</header>
 {{ settings_example|json_script:"set-example" }}
 {% endblock %}
 {% block field_sets %}

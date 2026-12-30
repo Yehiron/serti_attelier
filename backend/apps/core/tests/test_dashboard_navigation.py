@@ -12,19 +12,20 @@ from apps.core.dashboard import NAVIGATION
 @pytest.mark.parametrize(
     ("route", "document", "expected"),
     [
-        ("visual-editor", "", "Editor visual"),
-        ("visual-editor", "home:home", "Editor visual"),
-        ("visual-editor", "page:story", "Editor visual"),
-        ("visual-editor", "menu:main", "Menús"),
-        ("visual-editor", "menu:footer", "Menús"),
-        ("visual-editor", "brand:identity", "Identidad de marca"),
-        ("cms-redirect-management", "", "Redirecciones"),
-        ("cms-translations", "", "Traducciones pendientes"),
+        ("visual-editor", "", "Textos y fotos"),
+        ("visual-editor", "home:home", "Textos y fotos"),
+        ("visual-editor", "page:story", "Textos y fotos"),
+        ("visual-editor", "menu:main", "Menús de la página"),
+        ("visual-editor", "menu:footer", "Menús de la página"),
+        ("visual-editor", "brand:identity", "Logo y colores"),
+        ("cms-redirect-management", "", "Enlaces que cambiaron"),
+        ("cms-translations", "", "Textos por traducir"),
     ],
 )
 def test_web_navigation_selects_only_current_section(route, document, expected):
     request = RequestFactory().get(reverse(route), {"document": document})
-    entries = [entry for group in NAVIGATION for entry in group["items"] if "active" in entry]
+    web = next(group for group in NAVIGATION if str(group.get("title")) == "Mi página web")
+    entries = [entry for entry in web["items"] if "active" in entry]
     assert [str(entry["title"]) for entry in entries if entry["active"](request)] == [expected]
 
 
@@ -34,7 +35,7 @@ def test_identity_navigation_requires_content_permission(can_edit):
         entry
         for group in NAVIGATION
         for entry in group["items"]
-        if str(entry["title"]) == "Identidad de marca"
+        if str(entry["title"]) == "Logo y colores"
     )
     request = RequestFactory().get("/")
     request.user = SimpleNamespace(has_perm=lambda name: can_edit and name == "cms.edit_content")

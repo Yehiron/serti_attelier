@@ -81,7 +81,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "Entra a **Inicio** y mira **Pendientes para hoy**: ahí está lo que "
                     "necesita atención.",
                     "En **Pedidos**, revisa **Por preparar** y **Pagos manuales por confirmar**.",
-                    "Responde los **Mensajes de contacto** que estén sin responder.",
+                    "Responde los **Mensajes** que estén sin responder.",
                     "Mira la campana de arriba a la derecha: avisa cuando llega un pedido.",
                     "Entra a la tienda con **Ver tienda** y confirma que todo se vea bien.",
                 ),
@@ -180,7 +180,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Responder mensajes",
                 "Los que llegan desde la página de Contacto.",
                 (
-                    "Entra a **Mensajes de contacto** y elige uno de la lista.",
+                    "Entra a **Mensajes** y elige uno de la lista.",
                     "Escribe tu respuesta o empieza con una plantilla, como **Agendar cita**.",
                     "Pulsa **Responder por WhatsApp** o **Responder por correo**. Se abre tu "
                     "aplicación con el texto listo; envíalo desde ahí.",
@@ -348,7 +348,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Cambiar textos y fotos del inicio",
                 "Trabajas en un borrador: nadie lo ve hasta que publicas.",
                 (
-                    "Entra a **Editor visual**. Arriba eliges qué página editar.",
+                    "Entra a **Textos y fotos**. Arriba eliges qué página editar.",
                     "A la izquierda, elige una sección, por ejemplo **Portada**.",
                     "A la derecha, cambia el texto o la foto. En el centro ves cómo queda.",
                     "Cambia **Tamaño** a celular para revisar cómo se ve en el teléfono.",
@@ -361,9 +361,9 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "**Descartar cambios** borra el borrador y vuelve a lo que está publicado.",
                 ),
                 link="visual-editor",
-                link_label="Ir al Editor visual",
+                link_label="Ir a Textos y fotos",
                 image="editor",
-                image_alt="Editor visual con las secciones, la vista previa y los campos",
+                image_alt="Textos y fotos con las secciones, la vista previa y los campos",
                 permission=WEB,
             ),
             Topic(
@@ -374,7 +374,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "En el editor, pulsa **Revisar y publicar**.",
                     "Lee la lista de cambios. Si quieres, escribe una nota.",
                     "Pulsa **Publicar ahora**. La tienda se actualiza en unos minutos.",
-                    "¿Te equivocaste? Entra a **Historial de publicaciones**.",
+                    "¿Te equivocaste? Entra a **Versiones anteriores**.",
                     "Busca la versión que te gustaba y pulsa **Restaurar como borrador**.",
                     "Revísala en el editor y publícala de nuevo.",
                 ),
@@ -398,7 +398,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 ),
                 notes=(
                     "Deja la joya en el centro: en algunos lugares se recortan los bordes.",
-                    "En **Biblioteca de fotos** puedes marcar el **punto de interés** para que "
+                    "En **Mis fotografías** puedes marcar el **punto de interés** para que "
                     "el recorte nunca corte la joya.",
                     "No uses fotos con texto escrito encima: se cruza con los títulos.",
                     "En la portada elige fotos oscuras arriba y a la izquierda, para que se "
@@ -413,13 +413,13 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Menús y otras páginas",
                 "Personaliza, contacto, envíos y textos legales.",
                 (
-                    "Entra a **Editor visual** y elige la página arriba, en **Página**.",
+                    "Entra a **Textos y fotos** y elige la página arriba, en **Página**.",
                     "Cambia los textos y publica igual que en el inicio.",
                     "En **Menús** cambias los enlaces de arriba y los del final de la página.",
                 ),
                 (
-                    "En **Traducciones pendientes** ves qué textos faltan en inglés.",
-                    "**Identidad de marca** cambia los colores y logos de toda la tienda. "
+                    "En **Textos por traducir** ves qué textos faltan en inglés.",
+                    "**Logo y colores** cambia los colores y logos de toda la tienda. "
                     "Úsala solo si el cambio está decidido.",
                 ),
                 "Los términos y la política de privacidad son textos legales. Pide revisión "
@@ -459,10 +459,10 @@ CHAPTERS: tuple[Chapter, ...] = (
             ),
             Topic(
                 "datos",
-                "Datos del sitio",
+                "Datos de la tienda",
                 "WhatsApp, correo, redes, pagos y Google.",
                 (
-                    "Entra a **Datos del sitio** y elige la sección a la izquierda.",
+                    "Entra a **Datos de la tienda** y elige la sección a la izquierda.",
                     "Cambia lo que necesites y pulsa **Guardar cambios**.",
                     "Espera un minuto y revisa la tienda.",
                 ),
@@ -474,9 +474,9 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "tiempo que se guarda una pieza.",
                 ),
                 link="admin:core_sitesettings_changelist",
-                link_label="Ir a Datos del sitio",
+                link_label="Ir a Datos de la tienda",
                 image="datos",
-                image_alt="Datos del sitio, sección Contacto y redes",
+                image_alt="Datos de la tienda, sección Contacto y redes",
                 permission="core.view_sitesettings",
             ),
             Topic(
@@ -504,7 +504,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 notes=(
                     "Conviene que haya **dos Propietarios**: si uno pierde el celular, el otro "
                     "le devuelve el acceso.",
-                    "En **Auditoría** ves quién hizo cada cambio y cuándo.",
+                    "En **Quién cambió qué** ves quién hizo cada cambio y cuándo.",
                 ),
                 link="admin:accounts_user_changelist",
                 link_label="Ir a Equipo",
@@ -529,7 +529,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 ),
                 notes=(
                     "Lo que publicas en la página web sí se puede recuperar desde "
-                    "**Historial de publicaciones**.",
+                    "**Versiones anteriores**.",
                 ),
                 permission=COMMERCIAL,
             ),
@@ -635,7 +635,7 @@ def guide_page(request: HttpRequest) -> TemplateResponse:
         "admin/core/guide.html",
         {
             **admin.site.each_context(request),
-            "title": "Guía de uso",
+            "title": "Ayuda",
             "chapters": guide_chapters(request),
             "roles": ", ".join(request.user.groups.values_list("name", flat=True)),
         },

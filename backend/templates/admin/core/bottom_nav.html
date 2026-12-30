@@ -1,0 +1,8 @@
+{# Phone only: the four daily destinations plus the complete menu. #}
+<nav class="sp-bottom" aria-label="Accesos principales">
+    <a href="{% url 'admin:index' %}" {% if request.path == home_path %}aria-current="page"{% endif %}><span class="material-symbols-outlined" aria-hidden="true">home</span>Inicio</a>
+    {% if perms.catalog.view_piece %}<a href="{% url 'admin:catalog_piece_changelist' %}" {% if opts.model_name == 'piece' %}aria-current="page"{% endif %}><span class="material-symbols-outlined" aria-hidden="true">diamond</span>Mis joyas</a>{% endif %}
+    {% if perms.catalog.add_piece %}<a class="sp-bottom-add" href="{% url 'admin:catalog_piece_add' %}"><span class="material-symbols-outlined" aria-hidden="true">add</span>Agregar</a>{% endif %}
+    {% if perms.orders.view_order %}<a href="{% url 'admin:orders_order_changelist' %}" {% if opts.model_name == 'order' %}aria-current="page"{% endif %}><span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>Pedidos</a>{% endif %}
+    <button type="button" data-nav-open aria-controls="nav-sidebar" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span>Menú</button>
+</nav>

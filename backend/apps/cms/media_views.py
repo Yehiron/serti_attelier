@@ -102,7 +102,7 @@ def library(request):
         "admin/cms/media.html",
         {
             **admin.site.each_context(request),
-            "title": "Biblioteca de fotos",
+            "title": "Mis fotografías",
             "media_api": reverse("cms-media-api"),
         },
     )

@@ -1,0 +1,22 @@
+{% load static unfold %}
+<div class="sp-nav-inner" id="nav-sidebar-inner">
+    <div class="sp-nav-head">
+        <a href="{% url 'admin:index' %}" class="sp-brand" aria-label="SERTI, ir a Inicio"><img src="{% static 'core/brand/wordmark-gold.webp' %}" alt="SERTI" width="112"></a>
+        <button type="button" class="sp-nav-x" data-nav-close aria-label="Cerrar el menú"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+    </div>
+    <nav id="nav-sidebar-apps" class="sp-nav-scroll" aria-label="Secciones del panel">
+        {% for group in sidebar_navigation %}
+            {% if group.items %}{% has_nav_item_active group.items as has_active %}
+                {% if group.collapsible %}
+                    <details class="sp-group" data-nav-group="{{ forloop.counter }}" {% if has_active %}open data-active{% endif %}>
+                        <summary>{% if group.icon %}<span class="material-symbols-outlined" aria-hidden="true">{{ group.icon }}</span>{% endif %}<span>{{ group.title }}</span><span class="material-symbols-outlined sp-chevron" aria-hidden="true">expand_more</span></summary>
+                        {% include "admin/core/nav_items.html" with items=group.items %}
+                    </details>
+                {% else %}
+                    <div class="sp-group">{% if group.title %}<h2>{{ group.title }}</h2>{% endif %}{% include "admin/core/nav_items.html" with items=group.items %}</div>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+    </nav>
+    {% include "unfold/helpers/navigation_user.html" %}
+</div>

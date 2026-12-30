@@ -1,0 +1,8 @@
+{% load i18n %}
+<details class="sp-user" data-popover>
+    <summary><span class="sp-avatar" aria-hidden="true">{{ request.user.get_full_name.0|default:request.user.get_username.0|upper }}</span><span class="sp-user-name"><b>{{ request.user.get_full_name|default:request.user.get_username }}</b><small>Mi cuenta</small></span><span class="material-symbols-outlined" aria-hidden="true">unfold_more</span></summary>
+    <div class="sp-menu sp-menu-up">
+        {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}"><span class="material-symbols-outlined" aria-hidden="true">key</span>Cambiar mi contraseña</a>{% endif %}
+        <form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Cerrar sesión</button></form>
+    </div>
+</details>
