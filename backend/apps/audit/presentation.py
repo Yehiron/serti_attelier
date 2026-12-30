@@ -210,6 +210,12 @@ def _value(value, field):
     return str(value)
 
 
+def _label(field):
+    # Reverse relations (a piece's collections) carry no verbose_name of their own.
+    name = getattr(field, "verbose_name", None)
+    return str(name or field.related_model._meta.verbose_name_plural)
+
+
 def changes(entry):
     result = []
     model = entry.content_type.model_class() if entry.content_type_id else None
@@ -223,7 +229,7 @@ def changes(entry):
         label = field.replace("_", " ").capitalize()
         if model:
             with contextlib.suppress(FieldDoesNotExist):
-                label = str(model._meta.get_field(field).verbose_name).capitalize()
+                label = _label(model._meta.get_field(field)).capitalize()
         before, after = _value(values[0], field), _value(values[1], field)
         # e.g. "" → None both read «Vacío»: nothing the owner could see changed.
         if before == after and before != "(oculto por seguridad)":

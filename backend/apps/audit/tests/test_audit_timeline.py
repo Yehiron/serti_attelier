@@ -130,3 +130,18 @@ def test_changes_skip_rows_that_read_the_same():
         diff={"description_en": ["", None], "name": ["Aretes", "Aros"]},
     )
     assert [row["label"] for row in changes(entry)] == ["Name"]
+
+
+def test_deleted_piece_with_collections_does_not_break_the_page():
+    from types import SimpleNamespace
+
+    from apps.catalog.models import Piece
+
+    entry = SimpleNamespace(
+        content_type_id=1,
+        content_type=SimpleNamespace(model_class=lambda: Piece),
+        diff={"name": ["Anillo Aurora", None], "collections": [["Eterna"], None]},
+    )
+    rows = {row["label"]: row for row in changes(entry)}
+    assert rows["Colecciones"]["before"] == "Eterna"
+    assert rows["Colecciones"]["after"] == "Vacío"
