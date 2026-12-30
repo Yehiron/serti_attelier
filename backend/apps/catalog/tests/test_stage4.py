@@ -63,10 +63,10 @@ def test_permissions_button_csrf():
     )
     piece = Piece.objects.create(sku="BUTTON", name_es="Pieza", slug_es="pieza", price_cents=10000)
     url = reverse("admin:catalog_piece_change", args=[piece.pk])
-    assert b"data-category-open" not in browser.get(url).content
+    assert b"data-category-form" not in browser.get(url).content
     assert browser.post(quick_url(), {"name": "Prohibida"}).status_code == 403
     user.user_permissions.add(permission)
-    assert b"data-category-open" in browser.get(url).content
+    assert b"data-category-form" in browser.get(url).content
     csrf = Client(enforce_csrf_checks=True)
     csrf.cookies = browser.cookies
     assert csrf.post(quick_url(), {"name": "Sin token"}).status_code == 403
@@ -130,16 +130,6 @@ def test_photo_replacement_markup_and_post(make_piece):
     photo = photos_for(piece, 1)[0]
     old_name = photo.original.name
     url, data = change_data(browser, piece)
-    html = browser.get(url).content.decode()
-    assert "Reemplazar foto" in html and 'for="id_images-0-original"' in html
-    assert 'name="images-0-original"' in html
-    assert 'name="images-0-original-clear"' not in html
-    assert "Descripción de la foto (para accesibilidad y Google)" in html
-    assert "Descripción en inglés (opcional)" in html
-    assert (
-        "related-widget-wrapper"
-        not in html.split("ca-photo-original")[1].split("ca-photo-field")[0]
-    )
     data["images-0-original"] = image_file(size=(20, 20))
     response = browser.post(url, data)
     assert response.status_code == 302, response.context and response.context["errors"]

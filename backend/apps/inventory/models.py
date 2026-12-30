@@ -84,6 +84,8 @@ class PieceStatusChange(models.Model):
         RESERVATION_EXPIRED = "reservation_expired", _("Reserva vencida")
         RELEASED = "released", _("Liberada")
         ADMIN = "admin", _("Administración")
+        PHYSICAL_SALE = "physical_sale", _("Venta física")
+        PHYSICAL_SALE_UNDONE = "physical_sale_undone", _("Venta física deshecha")
 
     piece = models.ForeignKey(
         Piece,

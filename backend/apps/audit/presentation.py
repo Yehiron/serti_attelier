@@ -25,6 +25,7 @@ _add(
         "catalog.piece_deleted": "eliminó la pieza",
         "catalog.piece_hidden": "ocultó la pieza",
         "catalog.piece_archived": "archivó la pieza",
+        "catalog.piece_restored": "recuperó la pieza archivada",
         "catalog.piece_duplicated": "duplicó la pieza",
         "catalog.relations_updated": "actualizó las relaciones de la pieza",
         "catalog.photos_updated": "actualizó las fotos de la pieza",
@@ -32,6 +33,8 @@ _add(
         "catalog.collection_curated": "organizó la colección",
         "inventory.cancelled_piece_released": "liberó la pieza del pedido cancelado",
         "inventory.cancelled_piece_retained": "retuvo la pieza del pedido cancelado",
+        "inventory.sold_in_person": "registró la venta física de la pieza",
+        "inventory.sale_in_person_undone": "deshizo la venta física de la pieza",
     },
 )
 for kind, noun in (

@@ -19,13 +19,13 @@ from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
 from django.utils.decorators import method_decorator
 from django.utils.text import slugify
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.exceptions import DomainError
 from apps.core.formatting import format_admin_cop
 
 from . import services
-from .models import Piece, PieceVideo
+from .models import Collection, Material, Piece, PieceVideo, Stone
 
 if TYPE_CHECKING:
     _Base = admin.ModelAdmin[Piece]
@@ -99,11 +99,13 @@ def live_state(piece: Piece) -> dict[str, Any]:
 class PieceLiveMixin(_Base):
     if TYPE_CHECKING:
         has_commercial_permission: Any
+        detail_allowed: Any
 
     def live_urls(self) -> list[Any]:
         views = (
             ("nueva/borrador/", self.live_start, "start"),
             ("<int:pk>/autoguardar/", self.live_autosave, "autosave"),
+            ("<int:pk>/estado/", self.live_status, "status"),
             ("<int:pk>/fotos/subir/", self.live_photo_upload, "photo_upload"),
             ("<int:pk>/fotos/estado/", self.live_photo_state, "photo_state"),
             ("<int:pk>/fotos/<int:image>/reemplazar/", self.live_photo_replace, "photo_replace"),
@@ -173,17 +175,25 @@ class PieceLiveMixin(_Base):
                     )
                 ):
                     data[f"slug_{lang}"] = ""
-            if re.fullmatch(r"SRT-GEN-\d{4,}", stored.sku) and data.get("sku") == stored.sku:
-                if data.get("category"):
-                    data["sku"] = ""
+            provisional = re.fullmatch(r"SRT-GEN-\d{4,}", stored.sku) is not None
+            if provisional and data.get("sku") == stored.sku and data.get("category"):
+                data["sku"] = ""
             form = form_class(data, instance=piece)
+            for name in ("name_es", "price_cents"):
+                if name in form.fields:
+                    form.fields[name].required = False
             form.is_valid()
             errors = {name: [str(e) for e in rows] for name, rows in form.errors.items()}
             for name in form.errors:
-                if name in form.fields and hasattr(stored, name) and name not in (
-                    "stones",
-                    "materials",
-                    "related",
+                if (
+                    name in form.fields
+                    and hasattr(stored, name)
+                    and name
+                    not in (
+                        "stones",
+                        "materials",
+                        "related",
+                    )
                 ):
                     setattr(piece, name, getattr(stored, name))
             if "__all__" in errors:
@@ -202,6 +212,7 @@ class PieceLiveMixin(_Base):
                         piece, relations, actor=request.user, request=request
                     )
                     self.save_collections(request, piece)
+                    services.rename_photo_descriptions(piece, stored.name_es or "")
             except PermissionDenied as exc:
                 return failure(exc, 403)
             except ValidationError as exc:
@@ -209,11 +220,136 @@ class PieceLiveMixin(_Base):
                 return JsonResponse({"errors": {**errors, **fields}, "saved": False}, status=400)
         return JsonResponse({"saved": True, "errors": errors, **live_state(piece)})
 
+    @method_decorator(require_GET)
+    def live_status(self, request: HttpRequest, pk: int) -> JsonResponse:
+        """What the page needs to know while photos and video are being prepared."""
+        return JsonResponse(live_state(self.live_piece(request, pk)))
+
     def save_collections(self, request: HttpRequest, piece: Piece) -> None:
         if request.POST.get("collections_present") != "1":
             return
         ids = {int(pk) for pk in request.POST.getlist("collections") if pk.isdigit()}
         services.set_piece_collections(piece, ids, actor=request.user, request=request)
+
+    # ---- The page ----
+
+    def assistant_context(self, request: HttpRequest, piece: Piece, form: Any) -> dict[str, Any]:
+        """Everything «Agregar joya» shows besides the form fields."""
+        from apps.core.routes import href
+        from apps.inventory.services import can_undo_sale_in_person
+
+        from .forms import pesos_text
+
+        def chosen(name: str) -> set[str]:
+            value = form[name].value() if name in form.fields else []
+            return {str(getattr(item, "pk", item)) for item in (value or [])}
+
+        def options(rows: Any, selected: set[str]) -> list[dict[str, Any]]:
+            return [
+                {
+                    "id": row.pk,
+                    "name": row.name_es or "Joya sin nombre",
+                    "color": getattr(row, "color", ""),
+                    "selected": str(row.pk) in selected,
+                }
+                for row in rows
+            ]
+
+        collections = (
+            set(request.POST.getlist("collections"))
+            if request.method == "POST"
+            else {str(pk) for pk in piece.collections.values_list("pk", flat=True)}
+            if piece.pk
+            else set()
+        )
+        draft = piece.status == Piece.Status.DRAFT
+        commercial = bool(self.has_commercial_permission(request, piece if piece.pk else None))
+        operations = []
+        if piece.pk:
+            for name, label, icon in (
+                ("hide", "Ocultar de la tienda", "visibility_off"),
+                ("unhide", "Volver a publicar", "publish"),
+                ("preorder_on", "Ofrecer en preventa", "schedule"),
+                ("preorder_off", "Quitar de preventa", "event_available"),
+                ("release_cancelled", "Volver a poner a la venta", "restart_alt"),
+                ("duplicate", "Duplicar como borrador", "content_copy"),
+                ("restore", "Recuperar", "unarchive"),
+                ("archive", "Archivar", "archive"),
+            ):
+                if self.detail_allowed(request, piece.pk, name):
+                    operations.append(
+                        {
+                            "label": label,
+                            "icon": icon,
+                            "url": reverse(f"admin:catalog_piece_detail_{name}", args=[piece.pk]),
+                        }
+                    )
+        try:
+            store = href("piece", "es", piece) if piece.status == Piece.Status.PUBLISHED else ""
+        except ValueError:
+            store = ""
+        placeholder = 987654321
+        names = ("autosave", "status", "photo_upload", "photo_state", "video", "sell", "unsell")
+        config = {
+            "id": piece.pk,
+            "status": piece.status,
+            "live": bool(piece.pk) or bool(self.has_add_permission(request)),
+            "start": reverse("admin:catalog_piece_live_start"),
+            "placeholder": str(placeholder),
+            "urls": {
+                **{
+                    name: reverse(f"admin:catalog_piece_live_{name}", args=[placeholder])
+                    for name in names
+                },
+                "photo_replace": reverse(
+                    "admin:catalog_piece_live_photo_replace", args=[placeholder, 0]
+                ),
+                "photo_retry": reverse("admin:catalog_piece_photo_retry", args=[placeholder, 0]),
+                "publish": reverse("admin:catalog_piece_detail_publish", args=[placeholder]),
+            },
+            "list": reverse("admin:catalog_piece_changelist"),
+            "add": reverse("admin:catalog_piece_add"),
+            "can_publish": commercial and draft,
+            "can_delete_photos": request.user.has_perm("catalog.delete_pieceimage"),
+            "can_delete_video": request.user.has_perm("catalog.delete_piecevideo"),
+            "state": live_state(piece)
+            if piece.pk
+            else {"photos": [], "video": None, "missing": services.publication_missing(piece)},
+        }
+        related = Piece.objects.exclude(pk=piece.pk).exclude(status="archived")
+        return {
+            "is_draft": draft,
+            "steps": (
+                ("fotos", "Fotografías", "Fotos"),
+                ("informacion", "Información", "Datos"),
+                ("caracteristicas", "Características", "Detalles"),
+                ("precio", "Precio y publicación", "Precio"),
+            ),
+            "price_readonly": format_admin_cop(piece.price_cents)
+            if piece.price_cents
+            else "Sin precio",
+            "assistant": config,
+            "store_link": store,
+            "piece_operations": operations,
+            "can_sell": commercial
+            and bool(piece.pk)
+            and piece.status != Piece.Status.ARCHIVED
+            and piece.sale_state in (Piece.SaleState.AVAILABLE, Piece.SaleState.PREORDER),
+            "can_unsell": commercial and bool(piece.pk) and can_undo_sale_in_person(piece),
+            "can_edit_price": "price_cents" in form.fields,
+            "price_text": pesos_text(form["price_cents"].value())
+            if "price_cents" in form.fields
+            else "",
+            "sale_price_text": pesos_text(form["sale_price_cents"].value())
+            if "sale_price_cents" in form.fields
+            else "",
+            "choices": {
+                "stones": options(Stone.objects.all(), chosen("stones")),
+                "materials": options(Material.objects.all(), chosen("materials")),
+                "collections": options(Collection.objects.all(), collections),
+                "related": options(related.order_by("name_es", "pk"), chosen("related")),
+            },
+        }
 
     # ---- Photos and video ----
 
@@ -257,7 +393,7 @@ class PieceLiveMixin(_Base):
                     photo.is_hover = row["id"] == data.get("hover")
                     # A photo always needs a description; the jewel's name is the fallback.
                     photo.alt_es = str(row.get("alt_es") or "").strip()[:300] or (
-                        piece.name_es or "Joya de SERTI"
+                        piece.name_es or services.DEFAULT_ALT
                     )
                     photo.alt_en = str(row.get("alt_en") or "").strip()[:300] or None
                     photos.append(photo)
@@ -367,5 +503,3 @@ class PieceLiveMixin(_Base):
         except (ValidationError, DomainError) as exc:
             return failure(exc, 409)
         return JsonResponse({"sale_state": "available"})
-
-

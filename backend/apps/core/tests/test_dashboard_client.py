@@ -45,7 +45,10 @@ def staff(role: str) -> tuple[Client, User]:
 @pytest.mark.parametrize(
     ("role", "areas"),
     [
-        (PROPIETARIO, {"Organizar joyas", "Mi página web", "Promociones e informes", "Configuración"}),
+        (
+            PROPIETARIO,
+            {"Organizar joyas", "Mi página web", "Promociones e informes", "Configuración"},
+        ),
         (OPERACIONES, {"Organizar joyas", "Promociones e informes", "Configuración"}),
         (CONTENIDO, {"Organizar joyas", "Mi página web"}),
         (
@@ -80,7 +83,11 @@ def test_navigation_and_index(role: str, areas: set[str]) -> None:
     if role != "developer":
         assert "Herramientas técnicas" not in html
     if role == CONTENIDO:
-        assert "Agregar una joya" not in html and "Agregar pieza" not in html and "Publicar inicio" not in html
+        assert (
+            "Agregar una joya" not in html
+            and "Agregar pieza" not in html
+            and "Publicar inicio" not in html
+        )
         assert "Pedidos pendientes de pago" not in html
 
 

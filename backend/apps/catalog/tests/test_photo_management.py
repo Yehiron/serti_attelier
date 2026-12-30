@@ -224,7 +224,8 @@ def test_retry_csrf_ownership_and_task(make_piece, django_capture_on_commit_call
     assert csrf_browser.post(url).status_code == 403
     piece.images.filter(pk=images[1].pk).update(processing_status="failed", error="error")
     page = csrf_browser.get(reverse("admin:catalog_piece_change", args=[piece.pk]))
-    assert b"Reintentar" in page.content and b"photo-status.js" in page.content
+    states = [photo["status"] for photo in page.context["assistant"]["state"]["photos"]]
+    assert "failed" in states and "photo_retry" in page.context["assistant"]["urls"]
     with patch("apps.catalog.tasks.process_piece_image.delay") as task:
         with django_capture_on_commit_callbacks(execute=True):
             response = csrf_browser.post(

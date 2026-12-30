@@ -54,6 +54,9 @@ INSTALLED_APPS = [
     "apps.orders",
 ]
 
+# No panel or store page may be shown inside another site.
+X_FRAME_OPTIONS = "DENY"
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

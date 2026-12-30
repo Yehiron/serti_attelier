@@ -4,7 +4,6 @@ import json
 import re
 import unicodedata
 from collections.abc import Sequence
-from copy import copy
 from typing import Any, ClassVar, cast
 from urllib.parse import quote
 
@@ -34,7 +33,6 @@ from django.urls import path, reverse
 from django.utils.decorators import method_decorator
 from django.utils.html import format_html, format_html_join, strip_tags
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST
 from modeltranslation.admin import (
     TabbedTranslationAdmin,
@@ -45,9 +43,8 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
 
 from apps.core.admin_presentation import ClientPresentationMixin, thumbnail_url
-from apps.core.admin_selection import OptionalSelectionMixin
 from apps.core.exceptions import DomainError
-from apps.core.formatting import format_admin_cop, format_cop
+from apps.core.formatting import format_admin_cop
 from apps.core.selectors import piece_url
 from apps.inventory.services import set_preorder
 
@@ -72,6 +69,8 @@ from .models import (
     PieceVideo,
     Stone,
 )
+from .piece_list import PieceChangeList, PieceListMixin, incomplete_piece
+from .piece_live import PieceLiveMixin
 from .selectors import missing_english_translation
 
 
@@ -669,7 +668,7 @@ class CollectionAdmin(TaxonomyPaneMixin):
                 "name": piece.name_es,
                 "sku": piece.sku,
                 "image": thumbnail_url(photo) if photo and photo.original else "",
-                "price": f"$ {piece.price_cents // 100:,}".replace(",", "."),
+                "price": f"$ {(piece.price_cents or 0) // 100:,}".replace(",", "."),
                 "status": piece.status,
                 "sale_state": piece.sale_state,
                 "category": (category.parent_id or category.pk) if category else None,
@@ -940,8 +939,6 @@ class PieceImageInline(TranslationTabularInline[PieceImage, Piece], TabularInlin
     tab = False
     verbose_name = _("Foto")
     verbose_name_plural = _("Fotos")
-    template = "admin/catalog/photo_grid.html"
-    template_before = "admin/catalog/new_photos.html"
     model = PieceImage
     form: Any = PieceImageForm
     formset = PieceImageFormSet
@@ -1049,14 +1046,17 @@ def piece_image_count() -> Coalesce:
 
 
 class CatalogHealthFilter(admin.SimpleListFilter):
-    title = _("Salud del catálogo")
+    title = _("Le falta algo")
     parameter_name = "health"
 
     def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
         return [
-            ("missing_en", str(_("Sin traducción inglesa"))),
-            ("failed_images", str(_("Imágenes con errores"))),
-            ("few_photos", str(_("Necesitan fotos"))),
+            ("missing_en", str(_("Sin traducir al inglés"))),
+            ("failed_images", str(_("Con fotos que fallaron"))),
+            ("few_photos", str(_("Con menos de 2 fotos"))),
+            ("no_photos", str(_("Sin fotografías"))),
+            ("no_price", str(_("Sin precio"))),
+            ("incomplete", str(_("Por completar"))),
         ]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[Piece]) -> QuerySet[Piece]:
@@ -1068,6 +1068,12 @@ class CatalogHealthFilter(admin.SimpleListFilter):
             )
         if self.value() == "failed_images":
             return queryset.filter(images__processing_status="failed").distinct()
+        if self.value() == "no_photos":
+            return queryset.filter(images=None)
+        if self.value() == "no_price":
+            return queryset.filter(price_cents=None)
+        if self.value() == "incomplete":
+            return queryset.filter(incomplete_piece())
         return queryset
 
 
@@ -1088,7 +1094,8 @@ class RootCategoryFilter(admin.SimpleListFilter):
 
 @admin.register(Piece)
 class PieceAdmin(
-    OptionalSelectionMixin,
+    PieceLiveMixin,
+    PieceListMixin,
     CatalogAuditHistoryMixin,
     ClientPresentationMixin,
     TranslationAdmin[Piece],
@@ -1156,6 +1163,10 @@ class PieceAdmin(
                     "dimensions_mm",
                     "weight_g",
                     "carats",
+                    "stone_cut",
+                    "stone_color",
+                    "stone_clarity",
+                    "certificate",
                 )
             },
         ),
@@ -1193,7 +1204,16 @@ class PieceAdmin(
         ),
     )
     inlines = (PieceImageInline, PieceVideoInline, CollectionPieceInline)
-    actions = ("publish", "hide", "unhide", "archive", "preorder_on", "preorder_off", "duplicate")
+    actions = (
+        "publish",
+        "hide",
+        "unhide",
+        "archive",
+        "restore",
+        "preorder_on",
+        "preorder_off",
+        "duplicate",
+    )
 
     actions_detail = (
         "detail_publish",
@@ -1203,15 +1223,14 @@ class PieceAdmin(
         "detail_preorder_off",
         "detail_release_cancelled",
         "detail_archive",
+        "detail_restore",
         "detail_duplicate",
     )
     delete_confirmation_template = "admin/catalog/delete_confirmation.html"
     actions_submit_line = ()
-    change_form_before_template = "admin/catalog/piece_status.html"
 
     class Media:
-        css = {"all": ("catalog/catalog-admin.css", "core/selection.css")}
-        js = ("catalog/photo-status.js", "catalog/catalog-admin.js", "core/selection.js")
+        css = {"all": ("catalog/catalog-admin.css",)}
 
     def get_list_display(self, request: HttpRequest) -> Any:
         @admin.display(description="Acciones")
@@ -1267,6 +1286,10 @@ class PieceAdmin(
                 )
             if Piece.Status.HIDDEN in services.EDITORIAL_TRANSITIONS[obj.status]:
                 operations.append(("hide", "Ocultar", "visibility_off"))
+            if obj.status == Piece.Status.ARCHIVED:
+                operations.append(("restore", "Recuperar", "unarchive"))
+            else:
+                operations.append(("archive", "Archivar", "archive"))
             links.extend(
                 (
                     reverse(f"admin:catalog_piece_detail_{op}", args=[obj.pk]),
@@ -1309,162 +1332,14 @@ class PieceAdmin(
             obj.get_sale_state_display(),
         )
 
+    def get_changelist(self, request: HttpRequest, **kwargs: Any) -> Any:
+        return PieceChangeList
+
     def changelist_view(self, request: HttpRequest, extra_context: Any = None) -> HttpResponse:
         response = super().changelist_view(request, extra_context)
         if hasattr(response, "context_data") and "cl" in response.context_data:
-            cl = response.context_data["cl"]
-            count_list = copy(cl)
-            count_list.filter_params = {
-                k: v for k, v in cl.filter_params.items() if not k.startswith("status__")
-            }
-            counts = dict(
-                count_list.get_queryset(request)
-                .order_by()
-                .values("status")
-                .annotate(total=Count("pk", distinct=True))
-                .values_list("status", "total")
-            )
-            tabs = []
-            for value, label in [
-                ("", "Todas"),
-                ("draft", "Borradores"),
-                ("published", "Publicadas"),
-                ("hidden", "Ocultas"),
-                ("archived", "Archivadas"),
-            ]:
-                query = request.GET.copy()
-                query.pop("p", None)
-                query.pop("status__exact", None)
-                if value:
-                    query["status__exact"] = value
-                tabs.append(
-                    {
-                        "label": label,
-                        "count": counts.get(value, 0) if value else sum(counts.values()),
-                        "active": request.GET.get("status__exact", "") == value,
-                        "url": "?" + query.urlencode(),
-                    }
-                )
-            # Count chips against the current search and other filters, excluding chip filters.
-            base = copy(cl)
-            chip_keys = (
-                "status__exact",
-                "sale_state__exact",
-                "category_root",
-                "health",
-            )
-            base.filter_params = {k: v for k, v in cl.filter_params.items() if k not in chip_keys}
-            # One filtered queryset (filter lookups are evaluated once) feeds every chip count.
-            base_queryset = base.get_queryset(request)
-            rows = list(
-                base_queryset.order_by()
-                .values("category_id", "category__parent_id", "status", "sale_state")
-                .annotate(total=Count("pk", distinct=True))
-            )
-            few = base_queryset.filter(showcase_image_count__lt=2).count()
-            categories = list(Category.objects.filter(parent__isnull=True))
-            chips = []
-
-            def chip(label, key, value, count):
-                query = request.GET.copy()
-                for k in (*chip_keys, "p"):
-                    query.pop(k, None)
-                if key:
-                    query[key] = value
-                active = (
-                    request.GET.get(key) == value
-                    if key
-                    else not any(request.GET.get(k) for k in chip_keys)
-                )
-                chips.append(
-                    dict(
-                        label=label,
-                        count=count,
-                        url="?" + query.urlencode(),
-                        active=active,
-                    )
-                )
-
-            chip("Todas", "", "", sum(row["total"] for row in rows))
-            for category in categories:
-                chip(
-                    category.name_es,
-                    "category_root",
-                    str(category.pk),
-                    sum(
-                        row["total"]
-                        for row in rows
-                        if category.pk in (row["category_id"], row["category__parent_id"])
-                    ),
-                )
-            chip(
-                "Vendidas",
-                "sale_state__exact",
-                "sold",
-                sum(r["total"] for r in rows if r["sale_state"] == "sold"),
-            )
-            for status, label in (
-                ("hidden", "Ocultas"),
-                ("draft", "Borradores"),
-                ("archived", "Archivadas"),
-            ):
-                chip(
-                    label,
-                    "status__exact",
-                    status,
-                    sum(r["total"] for r in rows if r["status"] == status),
-                )
-            chip("Necesitan fotos", "health", "few_photos", few)
-            cards = []
-            for obj in cl.result_list:
-                links = self.piece_action_links(request, obj)
-                image = next(
-                    (i for i in obj.list_primary_images if i.processing_status == "ready"),
-                    None,
-                )
-                image_url = ""
-                if image:
-                    paths = (image.renditions or {}).get("webp", {})
-                    image_url = (
-                        default_storage.url(
-                            paths[min(paths, key=lambda size: abs(int(size) - 400))]
-                        )
-                        if paths
-                        else thumbnail_url(image)
-                    )
-                cards.append(
-                    dict(
-                        obj=obj,
-                        edit=links[0][0],
-                        store=next((link[0] for link in links if link[3]), None),
-                        operations=[
-                            link for link in links if link[2] not in ("edit", "open_in_new")
-                        ],
-                        delete=reverse("admin:catalog_piece_delete", args=[obj.pk])
-                        if self.has_delete_permission(request)
-                        else None,
-                        image=image_url,
-                        price=format_cop(obj.effective_price.amount_cents, "es"),
-                    )
-                )
-            display = list(cl.list_display)
-            price_index, name_index = (
-                display.index("formatted_price"),
-                display.index("piece_name"),
-            )
             response.context_data.update(
-                piece_tabs=tabs,
-                catalog_has_pieces=Piece.objects.exists(),
-                title="Piezas",
-                showcase_chips=chips,
-                showcase_cards=cards,
-                showcase_orders=[
-                    ("", "Orden del catálogo"),
-                    (str(price_index), "Precio ↑"),
-                    (f"-{price_index}", "Precio ↓"),
-                    (str(name_index), "Nombre A–Z"),  # noqa: RUF001
-                ],
-                showcase_order=request.GET.get("o", ""),
+                self.list_context(request, response.context_data["cl"], response.context_data)
             )
         return response
 
@@ -1477,96 +1352,19 @@ class PieceAdmin(
         form_url: str = "",
         obj: Any = None,
     ) -> Any:
-        context["lost_new_photos"] = bool(request.FILES.getlist("new_photos"))
         piece = context["adminform"].form.instance
-        missing = services.publication_missing(piece)
-        checks = [
-            ("Nombre", "nombre en español"),
-            ("Categoría", "categoría"),
-            ("Descripción corta", "descripción corta en español"),
-            ("Precio", "precio"),
-            ("Dirección en la web", "dirección web en español"),
-        ]
-        checklist = [
-            {"label": label, "missing_key": key, "ready": key not in missing}
-            for label, key in checks
-        ]
-        photo_missing = any("imagen" in key or "foto" in key for key in missing)
-        checklist.append(
-            {
-                "label": "Foto principal",
-                "photo": True,
-                "ready": not photo_missing,
-                "pending": any("procesando" in key for key in missing),
-            }
-        )
-        can_publish = (
-            self.has_commercial_permission(request, obj)
-            and Piece.Status.PUBLISHED in services.EDITORIAL_TRANSITIONS[piece.status]
-        )
         context.update(
+            title=piece.name_es or ("Agregar joya" if add else "Joya sin nombre"),
             can_add_category=request.user.has_perm("catalog.add_category"),
             category_roots=Category.objects.filter(parent=None, is_active=True),
-            publication_checklist=checklist,
-            publication_missing=missing,
-            can_publish=can_publish,
-            publication_ready=not missing,
-            catalog_editorial_badge=self.editorial_badge(piece),
-            catalog_sale_badge=self.sale_badge(piece),
+            publication_missing=services.publication_missing(piece),
         )
-        response = super().render_change_form(request, context, add, change, form_url, obj)
-        if request.GET.get("_modal") == "1" and change:
-            photos = list(piece.images.all())
-            context["modal_photos"] = [
-                {
-                    "url": thumbnail_url(photo) if photo.original else "",
-                    "alt": photo.alt,
-                    "is_primary": photo.is_primary,
-                }
-                for photo in photos
-            ]
-            context["modal_actions"] = [
-                {
-                    "label": label,
-                    "url": reverse(f"admin:catalog_piece_detail_{operation}", args=[piece.pk]),
-                }
-                for operation, label in (
-                    ("preorder_on", "Marcar preventa"),
-                    ("preorder_off", "Quitar preventa"),
-                    ("archive", "Archivar"),
-                    ("duplicate", "Duplicar"),
-                )
-                if self.detail_allowed(request, piece.pk, operation)
-            ]
-            operation = (
-                "hide"
-                if piece.status == "published"
-                else ("unhide" if piece.status == "hidden" else "publish")
-            )
-            context["modal_toggle_url"] = (
-                reverse(f"admin:catalog_piece_detail_{operation}", args=[piece.pk])
-                if self.detail_allowed(request, piece.pk, operation)
-                else ""
-            )
-            context["modal_sale_editable"] = (
-                self.has_commercial_permission(request, piece)
-                and piece.status != "archived"
-                and piece.sale_state in ("available", "preorder")
-            )
-            context["modal_price"] = self.regular_price_cop(piece)
-            cast(TemplateResponse, response).template_name = "admin/catalog/piece/modal_form.html"
-        return response
-
-    def change_view(
-        self, request: HttpRequest, object_id: str, form_url: str = "", extra_context: Any = None
-    ) -> HttpResponse:
-        view = super().change_view
-        if request.GET.get("_modal") == "1":
-            return xframe_options_sameorigin(view)(request, object_id, form_url, extra_context)
-        return view(request, object_id, form_url, extra_context)
+        context.update(self.assistant_context(request, piece, context["adminform"].form))
+        return super().render_change_form(request, context, add, change, form_url, obj)
 
     def get_urls(self) -> Any:
         return [
+            *self.live_urls(),
             path(
                 "<path:object_id>/photos/status/",
                 self.admin_site.admin_view(self.photo_status),
@@ -1745,6 +1543,7 @@ class PieceAdmin(
                 "hide": Piece.Status.HIDDEN in services.EDITORIAL_TRANSITIONS[piece.status],
                 "unhide": piece.status == "hidden",
                 "archive": Piece.Status.ARCHIVED in services.EDITORIAL_TRANSITIONS[piece.status],
+                "restore": piece.status == "archived",
                 "preorder_on": piece.status != "archived" and piece.sale_state == "available",
                 "preorder_off": piece.status != "archived" and piece.sale_state == "preorder",
                 "release_cancelled": piece.sale_state == "reserved"
@@ -1773,6 +1572,7 @@ class PieceAdmin(
                         "hide": _("Ocultar"),
                         "unhide": _("Volver a publicar"),
                         "archive": _("Archivar"),
+                        "restore": _("Recuperar"),
                         "duplicate": _("Duplicar"),
                         "preorder_on": _("Marcar preventa"),
                         "preorder_off": _("Quitar preventa"),
@@ -1782,7 +1582,14 @@ class PieceAdmin(
                         "publish": "Se verá en la tienda si cumple los requisitos de publicación.",
                         "hide": "Dejará de verse en la tienda; podrás volver a publicarla.",
                         "unhide": "Volverá a verse en la tienda si cumple los requisitos.",
-                        "archive": "Dejará de verse en la tienda y no podrá volver a publicarse.",
+                        "archive": (
+                            "Dejará de verse en la tienda y en tu lista de joyas. No se borra "
+                            "nada: puedes recuperarla cuando quieras desde «Archivadas»."
+                        ),
+                        "restore": (
+                            "Volverá a tu lista como borrador, con sus fotos y datos. "
+                            "No se verá en la tienda hasta que la publiques."
+                        ),
                         "duplicate": "Se creará un borrador con otro SKU. Las fotos no se copian.",
                         "preorder_on": "Se ofrecerá en preventa.",
                         "preorder_off": "Dejará de ofrecerse en preventa.",
@@ -1813,6 +1620,7 @@ class PieceAdmin(
                     "publish": services.publish_piece,
                     "unhide": services.unhide,
                     "archive": services.archive_piece,
+                    "restore": services.restore_piece,
                 }[operation](piece, request.user, request)
             if json_request:
                 piece.refresh_from_db()
@@ -1898,11 +1706,6 @@ class PieceAdmin(
         return super().response_add(request, obj, post_url_continue)
 
     def response_change(self, request: HttpRequest, obj: Piece) -> HttpResponse:
-        if request.GET.get("_modal") == "1" and "catalog_piece_save_publish" not in request.POST:
-            super().response_change(request, obj)  # Preserve Django's success message.
-            return TemplateResponse(
-                request, "admin/catalog/piece/modal_saved.html", {"piece_id": obj.pk}
-            )
         if "catalog_piece_save_publish" in request.POST:
             if not self.has_commercial_permission(request, obj):
                 raise PermissionDenied
@@ -1973,6 +1776,15 @@ class PieceAdmin(
     @action(description=_("Archivar"), permissions=["detail_archive"])  # type: ignore[untyped-decorator]
     def detail_archive(self, request: HttpRequest, object_id: str) -> HttpResponse:
         return self.piece_detail_action(request, object_id, "archive")
+
+    def has_detail_restore_permission(self, request: HttpRequest, object_id: Any = None) -> bool:
+        if object_id is None:
+            return bool(self.has_commercial_permission(request))
+        return self.detail_allowed(request, object_id, "restore")
+
+    @action(description=_("Recuperar"), permissions=["detail_restore"])  # type: ignore[untyped-decorator]
+    def detail_restore(self, request: HttpRequest, object_id: str) -> HttpResponse:
+        return self.piece_detail_action(request, object_id, "restore")
 
     def has_detail_duplicate_permission(self, request: HttpRequest, object_id: Any = None) -> bool:
         # Row actions are filtered per object by the row template and checked again here.
@@ -2118,14 +1930,14 @@ class PieceAdmin(
             # The service retains its permission guard; authorized form edits show the reason.
             raise ValidationError(str(exc)) from exc
 
+    def get_inline_instances(self, request: HttpRequest, obj: Any = None) -> Any:
+        # The assistant saves photos, video and collections through its own endpoints.
+        if request.method == "POST" and request.POST.get("_assistant") == "1":
+            return []
+        return super().get_inline_instances(request, obj)
+
     def save_related(self, request: HttpRequest, form: Any, formsets: Any, change: bool) -> None:
-        if request.GET.get("_modal") == "1" and "modal_sale_state" in request.POST:
-            target = request.POST["modal_sale_state"]
-            if target != form.instance.sale_state:
-                if target not in ("available", "preorder"):
-                    raise ValidationError("El estado de venta solo se cambia desde inventario.")
-                set_preorder(form.instance, target == "preorder", request.user)
-                form.instance.refresh_from_db(fields=["sale_state", "sold_at"])
+        self.save_collections(request, form.instance)
         services.save_piece_relations(
             form.instance, form.cleaned_data, actor=request.user, request=request
         )
@@ -2262,7 +2074,7 @@ class PieceAdmin(
 
     @admin.display(description=_("Precio COP"), ordering="price_cents")
     def formatted_price(self, obj: Piece) -> str:
-        return format_admin_cop(obj.effective_price.amount_cents)
+        return format_admin_cop(obj.effective_price.amount_cents) if obj.price_cents else "—"
 
     def _action(self, request: HttpRequest, queryset: QuerySet[Piece], action: str) -> None:
         if not self.has_commercial_permission(request):
@@ -2282,6 +2094,7 @@ class PieceAdmin(
                             "publish": services.publish_piece,
                             "unhide": services.unhide,
                             "archive": services.archive_piece,
+                            "restore": services.restore_piece,
                         }[action]
                         function(piece, request.user, request)
             except (DomainError, ValidationError) as exc:
@@ -2294,6 +2107,7 @@ class PieceAdmin(
             "unhide": "publicadas",
             "hide": "ocultadas",
             "archive": "archivadas",
+            "restore": "recuperadas",
             "preorder_on": "marcadas en preventa",
             "preorder_off": "retiradas de preventa",
         }[action]
@@ -2307,6 +2121,7 @@ class PieceAdmin(
                 "unhide": "volver a publicar",
                 "hide": "ocultar",
                 "archive": "archivar",
+                "restore": "recuperar",
                 "preorder_on": "marcar en preventa",
                 "preorder_off": "retirar de preventa",
             }[action]
@@ -2329,6 +2144,10 @@ class PieceAdmin(
     @admin.action(description=_("Archivar"), permissions=["commercial", "change"])
     def archive(self, request: HttpRequest, queryset: QuerySet[Piece]) -> None:
         self._action(request, queryset, "archive")
+
+    @admin.action(description=_("Recuperar archivadas"), permissions=["commercial", "change"])
+    def restore(self, request: HttpRequest, queryset: QuerySet[Piece]) -> None:
+        self._action(request, queryset, "restore")
 
     @admin.action(description=_("Marcar como preventa"), permissions=["commercial", "change"])
     def preorder_on(self, request: HttpRequest, queryset: QuerySet[Piece]) -> None:

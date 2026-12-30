@@ -11,6 +11,7 @@ ACTIONS = {
     "catalog.piece_published": "Pieza publicada",
     "catalog.piece_hidden": "Pieza ocultada",
     "catalog.piece_archived": "Pieza archivada",
+    "catalog.piece_restored": "Pieza recuperada",
     "catalog.piece_duplicated": "Pieza duplicada",
     "catalog.piece_deleted": "Pieza eliminada",
     "catalog.relations_updated": "Clasificación actualizada",
@@ -64,6 +65,10 @@ ATTRIBUTE_LABELS = {
     "dimensions_mm": "Dimensiones (mm)",
     "weight_g": "Peso (g)",
     "carats": "Quilates",
+    "stone_cut": "Corte de la piedra",
+    "stone_color": "Color de la piedra",
+    "stone_clarity": "Claridad de la piedra",
+    "certificate": "Certificado",
 }
 
 

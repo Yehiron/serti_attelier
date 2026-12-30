@@ -41,14 +41,16 @@ from .models import (
 
 Actor = User | AnonymousUser | None
 Taxonomy = Category | Collection | Stone | Material
+# Description of a photo while its piece has no name yet.
+DEFAULT_ALT = "Joya de SERTI"
 
 
-# Archived pieces are terminal, including for superusers.
+# An archived piece can only come back as a draft: publishing it again is a second decision.
 EDITORIAL_TRANSITIONS: dict[str, frozenset[str]] = {
     Piece.Status.DRAFT: frozenset({Piece.Status.PUBLISHED, Piece.Status.ARCHIVED}),
     Piece.Status.PUBLISHED: frozenset({Piece.Status.HIDDEN, Piece.Status.ARCHIVED}),
     Piece.Status.HIDDEN: frozenset({Piece.Status.PUBLISHED, Piece.Status.ARCHIVED}),
-    Piece.Status.ARCHIVED: frozenset(),
+    Piece.Status.ARCHIVED: frozenset({Piece.Status.DRAFT}),
 }
 
 
@@ -337,7 +339,10 @@ def save_piece(piece: Piece, *, actor: Actor, request: HttpRequest | None = None
         if automatic_sku:
             piece.sku = next_piece_sku(piece)
         try:
-            piece.full_clean(exclude=["attributes"])
+            exclude = {"attributes"}
+            if piece.status == Piece.Status.DRAFT and not piece.name_es:
+                exclude |= {"name", "name_es"}  # a draft may start with only its photos
+            piece.full_clean(exclude=exclude)
             with transaction.atomic():
                 piece.save()
             break
@@ -427,6 +432,15 @@ def _set_status(
 def archive_piece(piece: Piece, actor: Actor, request: HttpRequest | None = None) -> None:
     piece = Piece.objects.select_for_update(of=("self",)).get(pk=piece.pk)
     _set_status(piece, Piece.Status.ARCHIVED, "catalog.piece_archived", actor, request)
+
+
+@transaction.atomic
+def restore_piece(piece: Piece, actor: Actor, request: HttpRequest | None = None) -> None:
+    """Bring an archived piece back as a draft. Its sale state and history don't change."""
+    piece = Piece.objects.select_for_update(of=("self",)).get(pk=piece.pk)
+    if piece.status != Piece.Status.ARCHIVED:
+        raise ValidationError(_("Solo se pueden recuperar joyas archivadas."))
+    _set_status(piece, Piece.Status.DRAFT, "catalog.piece_restored", actor, request)
 
 
 @transaction.atomic
@@ -795,6 +809,37 @@ def replace_piece_collection(
     record_collections(piece, before, actor=actor, request=request)
 
 
+def rename_photo_descriptions(piece: Piece, previous_name: str) -> None:
+    """Photos described only with the piece's name follow it when the name changes."""
+    if piece.name_es and piece.name_es != previous_name:
+        automatic = [DEFAULT_ALT, *([previous_name] if previous_name else [])]
+        for language in ("es", "en"):
+            name = getattr(piece, f"name_{language}") or piece.name_es
+            piece.images.filter(**{f"alt_{language}__in": automatic}).update(
+                **{f"alt_{language}": name[:300]}
+            )
+
+
+@transaction.atomic
+def set_piece_collections(
+    piece: Piece, collection_ids: set[int], *, actor: Actor, request: HttpRequest | None = None
+) -> None:
+    """Replace the collections of a piece; new ones go last and the others keep their place."""
+    piece = Piece.objects.select_for_update(of=("self",)).get(pk=piece.pk)
+    before = collection_names(piece)
+    links = CollectionPiece.objects.filter(piece=piece)
+    current = set(links.values_list("collection_id", flat=True))
+    links.exclude(collection_id__in=collection_ids).delete()
+    for collection in Collection.objects.filter(pk__in=collection_ids - current):
+        last = CollectionPiece.objects.filter(collection=collection).aggregate(
+            last=models.Max("position")
+        )["last"]
+        CollectionPiece.objects.create(
+            piece=piece, collection=collection, position=0 if last is None else last + 1
+        )
+    record_collections(piece, before, actor=actor, request=request)
+
+
 def taxonomy_blocking_pieces(obj: Category | Stone | Collection) -> models.QuerySet[Piece]:
     return obj.pieces.order_by("sku")
 
@@ -1043,8 +1088,8 @@ def append_piece_photos(
                     piece=piece,
                     original=upload,
                     position=position,
-                    alt_es=piece.name_es,
-                    alt_en=piece.name_en or piece.name_es,
+                    alt_es=piece.name_es or DEFAULT_ALT,
+                    alt_en=piece.name_en or piece.name_es or DEFAULT_ALT,
                     is_primary=primary,
                 )
                 current = list(piece.images.all())

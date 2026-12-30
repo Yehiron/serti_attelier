@@ -21,14 +21,10 @@ def test_delete_permissions(role, visible):
     browser, _ = staff(role)
     cat = category()
     Piece.objects.create(name_es="Anillo X", slug_es="anillo-x", sku="R1", price_cents=10000)
-    for model, label in [("piece", "Eliminar pieza"), ("category", "Eliminar categoría")]:
+    for model in ("piece", "category"):
         response = browser.get(reverse(f"admin:catalog_{model}_changelist"))
         assert response.status_code == 200
-        assert (
-            (f'aria-label="{label}"' in response.content.decode())
-            if model == "piece"
-            else ("Eliminar…" in response.content.decode())
-        ) is visible
+        assert ("Eliminar…" in response.content.decode()) is visible
     assert cat.pk
 
 
@@ -93,7 +89,7 @@ def test_piece_confirmation_audit_and_protection():
     assert AuditLog.objects.filter(action="catalog.piece_deleted", actor=user).exists()
 
 
-@pytest.mark.parametrize("model", ["catalog_piece", "orders_order"])
+@pytest.mark.parametrize("model", ["orders_order"])
 def test_optional_selection(model):
     browser, _ = staff(PROPIETARIO)
     for query in ("", "?select=1"):

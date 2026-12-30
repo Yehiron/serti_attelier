@@ -115,7 +115,7 @@ def test_attributes_reject_negative(field):
 def test_list_tabs_pagination_actions_and_empty():
     browser, _ = staff(PROPIETARIO)
     url = reverse("admin:catalog_piece_changelist")
-    assert "Aún no tienes piezas" in browser.get(url).content.decode()
+    assert "Aquí vivirán tus joyas" in browser.get(url).content.decode()
     root = category()
     for i in range(27):
         Piece.objects.create(
@@ -129,29 +129,29 @@ def test_list_tabs_pagination_actions_and_empty():
     response = browser.get(url)
     html = response.content.decode()
     assert len(response.context["cl"].result_list) == 25
-    assert {t["label"]: t["count"] for t in response.context["piece_tabs"]} == {
+    chips = {c["label"]: c["count"] for c in response.context["showcase_chips"]}
+    assert chips == {
         "Todas": 27,
+        "En la tienda": 1,
         "Borradores": 26,
-        "Publicadas": 1,
         "Ocultas": 0,
+        "Vendidas": 0,
+        "Por completar": 27,
         "Archivadas": 0,
     }
-    assert 'aria-label="Editar"' in html and 'aria-label="Duplicar"' in html
-    assert 'aria-label="Publicar"' in html and "⋮" not in html
+    assert "Editar" in html and "Duplicar" in html and "Publicar" in html
+    assert "Página 1 de 2" in html
     assert not admin.site._registry[Piece].actions_row
     published = browser.get(
         url, {"status__exact": "published", "q": "Anillo", "category__id__exact": root.pk}
     )
     assert published.context["cl"].result_count == 1
-    assert 'aria-label="Ver en la tienda"' in published.content.decode()
+    assert "Ver en mi tienda" in published.content.decode()
+    # A filter that came in a link survives the next search from this screen.
+    assert f'name="category__id__exact" value="{root.pk}"' in published.content.decode()
     drafts = browser.get(url, {"status__exact": "draft"})
-    assert 'aria-label="Ver en la tienda"' not in drafts.content.decode()
-    assert drafts.context["piece_tabs"][0]["count"] == 27
-    assert "Limpiar filtros" in browser.get(url, {"q": "nada"}).content.decode()
-    assert (
-        "No encontramos piezas con estos filtros."
-        in browser.get(url, {"q": "nada"}).content.decode()
-    )
+    assert "Ver en mi tienda" not in drafts.content.decode()
+    assert "No encontramos joyas" in browser.get(url, {"q": "nada"}).content.decode()
 
 
 def test_list_queries_bounded():
@@ -172,7 +172,7 @@ def test_list_queries_bounded():
     with CaptureQueriesContext(connection) as many:
         response = browser.get(url)
     assert len(many) <= len(one) + 2
-    assert len(many) < 35
+    assert len(many) < 40  # the side menu adds its three constant counts
     assert all(len(piece.list_primary_images) == 1 for piece in response.context["cl"].result_list)
     # Only queries that load photos (the piece query also counts them in a subquery).
     photo_queries = [q["sql"] for q in many if q["sql"].startswith('SELECT "catalog_pieceimage"')]
@@ -186,19 +186,18 @@ def test_checklist_and_content_permissions():
     url, data = change_data(browser, piece)
     page = browser.get(url)
     html = page.content.decode()
-    assert "Lista para publicar" in html and "Detalles de la pieza" in html
-    assert "Foto principal" in html and "data-photo-card" in html
-    assert 'name="catalog_piece_save_publish"' not in html
-    assert 'aria-label="Eliminar foto"' not in html
+    assert 'data-panel="fotos"' in html and "Foto principal" not in html
+    assert "data-publish" not in html
+    assert not page.context["assistant"]["can_publish"]
+    assert not page.context["assistant"]["can_delete_photos"]
     assert 'name="price_cents"' not in html
-    checks = {check["label"]: check["ready"] for check in page.context["publication_checklist"]}
-    assert checks["Nombre"] and checks["Foto principal"] and not checks["Categoría"]
+    assert len(page.context["assistant"]["state"]["photos"]) == 1
     assert page.context["publication_missing"] == services.publication_missing(piece)
     assert browser.post(url, data | {"price_cents": "999"}).status_code == 302
     piece.refresh_from_db()
     assert piece.price_cents == 10000
     listing = browser.get(reverse("admin:catalog_piece_changelist")).content.decode()
-    assert 'aria-label="Duplicar"' not in listing and 'aria-label="Publicar"' not in listing
+    assert ">Duplicar</a>" not in listing and ">Publicar</a>" not in listing
 
 
 def test_grid_post_swaps_flags_and_order():
@@ -206,7 +205,6 @@ def test_grid_post_swaps_flags_and_order():
     piece = create_piece("GRID")
     images = photos_for(piece, 2)
     url, data = change_data(browser, piece)
-    assert "data-photo-card" in browser.get(url).content.decode()
     for i in range(2):
         data.pop(f"images-{i}-is_primary", None)
         data.pop(f"images-{i}-is_hover", None)
@@ -254,9 +252,8 @@ def test_view_only_grid_has_no_edit_controls():
     piece = create_piece("VIEW")
     photos_for(piece, 1)
     html = browser.get(reverse("admin:catalog_piece_change", args=[piece.pk])).content.decode()
-    assert "data-photo-card" in html
-    assert "data-photo-move=" not in html
-    assert 'name="new_photos"' not in html
+    assert "Solo puedes consultar esta joya" in html and "pf-photo" in html
+    assert "data-files" not in html
     assert 'name="_continue"' not in html
 
 
@@ -272,11 +269,7 @@ def test_category_path_and_upload_error_message():
     data = add_data(page) | {"new_photos": photo("anillo.png"), "price_cents": "-1"}
     response = browser.post(url, data)
     assert response.status_code == 200
-    notice = (
-        "Corrige los campos marcados y vuelve a elegir tus fotos: "
-        "por seguridad el navegador no las conserva."
-    )
-    assert response.content.decode().count(notice) == 1
+    assert "No se guardó todavía" in response.content.decode()
     assert not Piece.objects.exists()
 
 

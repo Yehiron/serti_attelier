@@ -192,3 +192,80 @@ def decide_cancelled_piece(piece_id, *, actor, order_id=None, release=False):
         actor=actor,
     )
     return piece
+
+
+def _lock_for_counter(piece_id: int, actor: User | AnonymousUser | None) -> Piece:
+    from django.core.exceptions import PermissionDenied
+
+    from apps.catalog.services import require_commercial_permission
+
+    if actor is None or not actor.is_authenticated:
+        raise PermissionDenied
+    require_commercial_permission(actor)
+    return Piece.objects.select_for_update(of=("self",)).get(pk=piece_id)
+
+
+@transaction.atomic
+def sell_in_person(piece_id: int, *, actor: User | AnonymousUser | None, note: str = "") -> Piece:
+    """Take a unique piece off sale because it was sold outside the online shop.
+
+    It uses the same row lock as the checkout, so a piece can never be sold twice. It creates no
+    order: reports of online sales don't change.
+    """
+    from apps.audit.services import record
+
+    piece = _lock_for_counter(piece_id, actor)
+    if piece.status == Piece.Status.ARCHIVED:
+        raise ValidationError(_("Recupera la joya archivada antes de registrar su venta."))
+    if piece.sale_state == Piece.SaleState.SOLD:
+        raise ValidationError(_("Esta joya ya está vendida."))
+    if (
+        piece.sale_state == Piece.SaleState.RESERVED
+        or piece.reservations.filter(status="active").exists()
+    ):
+        raise ValidationError(
+            _(
+                "Alguien está pagando esta joya en la tienda ahora mismo. "
+                "Espera a que termine o se libere antes de venderla."
+            )
+        )
+    _transition(
+        piece, Piece.SaleState.SOLD, reason="physical_sale", ref=note.strip()[:64], actor=actor
+    )
+    record("inventory.sold_in_person", obj=piece, actor=actor)
+    return piece
+
+
+def can_undo_sale_in_person(piece: Piece) -> bool:
+    if piece.sale_state != Piece.SaleState.SOLD:
+        return False
+    latest = piece.status_changes.order_by("-at", "-pk").first()
+    return bool(latest and latest.reason == "physical_sale")
+
+
+@transaction.atomic
+def undo_sale_in_person(piece_id: int, *, actor: User | AnonymousUser | None) -> Piece:
+    """Correct a mistake: only the latest change, and only if it was a sale in person."""
+    from apps.audit.services import record
+
+    piece = _lock_for_counter(piece_id, actor)
+    if not can_undo_sale_in_person(piece):
+        raise ValidationError(
+            _("Solo se puede deshacer una venta física si es lo último que pasó con la joya.")
+        )
+    previous = piece.status_changes.order_by("-at", "-pk").first()
+    target = previous.from_state if previous else Piece.SaleState.AVAILABLE
+    piece.sale_state, piece.sold_at = target, None
+    piece.save(update_fields=["sale_state", "sold_at"])
+    # The sale stays in the history; this adds the correction after it.
+    PieceStatusChange.objects.create(
+        piece=piece,
+        piece_sku=piece.sku,
+        piece_name_es=piece.name_es,
+        from_state=Piece.SaleState.SOLD,
+        to_state=target,
+        reason="physical_sale_undone",
+        actor=actor if isinstance(actor, User) else None,
+    )
+    record("inventory.sale_in_person_undone", obj=piece, actor=actor)
+    return piece

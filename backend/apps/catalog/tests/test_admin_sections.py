@@ -11,7 +11,7 @@ from django.urls import reverse
 from apps.accounts.roles import CONTENIDO, OPERACIONES, PROPIETARIO
 from apps.catalog import services
 from apps.catalog.forms import PieceForm
-from apps.catalog.models import Piece
+from apps.catalog.models import Material, Piece, Stone
 from apps.core.tests.test_dashboard_client import staff
 
 pytestmark = pytest.mark.django_db
@@ -35,6 +35,11 @@ def test_sections_and_widgets(role: str) -> None:
         slug_es="anillo",
         price_cents=125000000,
         sale_price_cents=100000000,
+    )
+    piece.stones.add(Stone.objects.create(name_es="Rubí", slug_es="rubi"))
+    piece.materials.add(Material.objects.create(name_es="Oro", slug_es="oro"))
+    piece.related.add(
+        Piece.objects.create(sku="REL", name_es="Otra", slug_es="otra", price_cents=100)
     )
     response = browser.get(reverse("admin:catalog_piece_change", args=[piece.pk]))
     assert response.status_code == 200
@@ -61,9 +66,8 @@ def test_sections_and_widgets(role: str) -> None:
     html = response.content.decode()
     for name in adminform.form.fields:
         assert html.count(f'name="{name}"') == 1, name
-    # One level of tabs: fieldsets are stacked sections inside «General».
-    assert "activeFieldsetTab:" not in html
-    assert all(title in html for title in TITLES)
+    for step in ("fotos", "informacion", "caracteristicas", "precio"):
+        assert f'data-panel="{step}"' in html
     options = dict(adminform.fieldsets)
     assert "sku" in options["Información"]["fields"]
     assert options["Buscadores (SEO)"]["classes"] == ["collapse"]
@@ -75,8 +79,8 @@ def test_sections_and_widgets(role: str) -> None:
     for name in ("stones", "materials", "related"):
         widget = adminform.form.fields[name].widget
         assert isinstance(getattr(widget, "widget", widget), FilteredSelectMultiple)
-    assert "Dirección en la web" in html
-    assert "Opcional. Cómo aparece la pieza en Google." in html
+    assert "Enlace del producto" in html
+    assert "Visibilidad en Google" in html
     if role == CONTENIDO:
         assert dict(adminform.fieldsets)["Precio y disponibilidad"]["fields"] == [
             "regular_price_cop",
@@ -84,9 +88,7 @@ def test_sections_and_widgets(role: str) -> None:
             "status",
             "sale_state",
         ]
-        section = html.split("Precio y disponibilidad", 1)[1]
-        section = section.split("Buscadores (SEO)", 1)[0]
-        assert "$1.250.000" in section and "$1.000.000" in section
+        assert "$1.250.000" in html and "Tu acceso no permite cambiar precios" in html
         assert 'name="price_cents"' not in html
 
 
@@ -128,7 +130,7 @@ def test_add_errors_are_visible_in_their_section(field: str, title: str) -> None
     browser, _ = staff(PROPIETARIO)
     url = reverse("admin:catalog_piece_add")
     data = add_data(browser.get(url))
-    data.pop(field)
+    data[field] = "" if field == "name_es" else "-1"  # a draft may wait for its price
     response = browser.post(url, data)
     assert response.status_code == 200
     assert field in response.context["adminform"].form.errors

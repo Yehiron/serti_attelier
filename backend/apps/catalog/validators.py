@@ -9,6 +9,10 @@ ATTRIBUTE_FIELDS = (
     "dimensions_mm",
     "weight_g",
     "carats",
+    "stone_cut",
+    "stone_color",
+    "stone_clarity",
+    "certificate",
 )
 
 
@@ -21,6 +25,10 @@ def validate_attributes(value: object) -> None:
         "carats": (int, float),
         "weight_g": (int, float),
         "dimensions_mm": (str,),
+        "stone_cut": (str,),
+        "stone_color": (str,),
+        "stone_clarity": (str,),
+        "certificate": (str,),
     }
     if not isinstance(value, dict) or any(
         key not in schema or isinstance(item, bool) or not isinstance(item, schema[key])

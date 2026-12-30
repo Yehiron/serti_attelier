@@ -1,4 +1,0 @@
-{% if original %}
-<div data-photo-monitor data-status-url="{% url 'admin:catalog_piece_photo_status' original.pk %}"
-     {% if has_change_permission %}data-can-retry="true"{% endif %} aria-live="polite"></div>
-{% endif %}

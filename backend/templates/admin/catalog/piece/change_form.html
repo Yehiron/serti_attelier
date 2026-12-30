@@ -1,34 +1,98 @@
-{% extends "admin/change_form.html" %}{% load static admin_modify %}
+{% extends "admin/change_form.html" %}{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'catalog/piece-form.css' %}">{% endblock %}
 {% block nav-global-side %}{% endblock %}
-{% block content %}
-<div id="content-main" class="ca-editor" x-data="{ activeTab: 'general' }">
-  <header class="ca-list-head"><div><h1>{% if add %}Nueva pieza{% else %}{{ original.name_es }}{% endif %}</h1><p>{% if add %}Empieza con el nombre, el precio y tus fotos.{% else %}{{ original.sku }} · Cuida cada detalle antes de publicar.{% endif %}</p></div></header>
-  <form method="post" enctype="multipart/form-data" id="piece_form" novalidate data-catalog-form>{% csrf_token %}
-    {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
-    {% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
-    {% if errors %}<div class="ca-error" role="alert">Revisa los campos señalados. {{ adminform.form.non_field_errors }}</div>{% endif %}
-    <div class="ca-layout">
-      <aside class="ca-sidebar">
-        <section class="ca-panel"><h2>Estado y publicación</h2><div class="ca-actions">{{ catalog_editorial_badge }} {{ catalog_sale_badge }}</div>
-          <h3>Lista para publicar</h3>
-          <ul class="ca-checklist" data-publication-checklist>{% for check in publication_checklist %}<li {% if check.photo %}data-check-photo{% else %}data-missing-key="{{ check.missing_key }}"{% endif %} data-ready="{{ check.ready|yesno:'true,false' }}"><span data-check-symbol aria-hidden="true">{% if check.ready %}✓{% elif check.pending %}…{% else %}✗{% endif %}</span> {{ check.label }} <small data-check-note>{% if check.pending %}Procesando…{% elif not check.ready %}Falta{% else %}Lista{% endif %}</small></li>{% endfor %}</ul>
-          {% include "admin/catalog/piece_status.html" %}
-          {% if can_publish %}<p id="ca-publish-reason" data-publish-reason>{% if publication_missing %}Completa lo que falta y guarda los cambios para publicar.{% else %}Todo listo para publicar.{% endif %}</p>{% endif %}
-        </section>
-        {% for fieldset in adminform %}{% if fieldset.name == 'Precio y disponibilidad' %}<section class="ca-panel">{% include 'admin/includes/fieldset.html' %}</section>{% endif %}{% endfor %}
-        {% if has_change_permission or has_add_permission %}<div class="ca-panel ca-save"><button class="ca-button ca-primary" type="submit" name="_continue" value="1">{% if add or original.status == 'draft' %}Guardar borrador{% else %}Guardar cambios{% endif %}</button>{% if can_publish %}<button class="ca-button" type="submit" name="catalog_piece_save_publish" value="1" data-publish-button aria-describedby="ca-publish-reason" {% if not publication_ready %}disabled{% endif %}>Publicar</button>{% endif %}<span data-save-feedback aria-live="polite"></span></div>{% endif %}
-      </aside>
-      <main class="ca-main">
-        {% for fieldset in adminform %}{% if 'collapse' not in fieldset.classes and fieldset.name != 'Precio y disponibilidad' %}<section class="ca-panel">{% include 'admin/includes/fieldset.html' %}{% if fieldset.name == 'Clasificación' %}{% include 'admin/catalog/piece/category_link.html' %}{% endif %}</section>{% endif %}{% endfor %}
-        {% for inline_admin_formset in inline_admin_formsets %}{% if inline_admin_formset.opts.verbose_name_plural == 'Fotos' %}{% include inline_admin_formset.opts.template %}{% endif %}{% endfor %}
-        {% for fieldset in adminform %}{% if 'collapse' in fieldset.classes %}<section class="ca-panel ca-secondary">{% include 'admin/includes/fieldset.html' %}</section>{% endif %}{% endfor %}
-        {% for inline_admin_formset in inline_admin_formsets %}{% if inline_admin_formset.opts.verbose_name_plural != 'Fotos' %}<details class="ca-panel" {% if inline_admin_formset.formset.errors %}open{% endif %}><summary>{{ inline_admin_formset.opts.verbose_name_plural }}</summary>{% include inline_admin_formset.opts.template %}</details>{% endif %}{% endfor %}
-      </main>
-    </div>
-    <script id="django-admin-form-add-constants" src="{% static 'admin/js/change_form.js' %}"{% if add %} data-model-name="piece"{% endif %} async></script>
-    {% prepopulated_fields_js %}
-  </form>
-  {% include "admin/catalog/piece/category_dialog.html" %}
+{% block content %}{% with f=adminform.form %}
+{% if not has_change_permission and not add %}
+<header class="sp-head"><div><h1 class="sp-h1">{{ original.name_es }}</h1><p class="sp-lead">{{ original.sku }} · Solo puedes consultar esta joya.</p></div></header>
+{% if assistant.state.photos %}<ul class="pf-photos">{% for photo in assistant.state.photos %}<li><div class="pf-photo">{% if photo.url %}<img src="{{ photo.url }}" alt="{{ photo.alt_es }}">{% endif %}{% if photo.is_primary %}<span class="sp-tag pf-badge">Portada</span>{% endif %}</div></li>{% endfor %}</ul>{% endif %}
+<div class="sp-card">{% for fieldset in adminform %}{% include 'admin/includes/fieldset.html' %}{% endfor %}</div>
+{% else %}
+<div class="pf" data-piece-form>
+{{ assistant|json_script:"pf-config" }}
+<header class="sp-head pf-head"><div>
+<h1 class="sp-h1" data-title>{% if add %}Agregar joya{% else %}{{ original.name_es|default:"Joya sin nombre" }}{% endif %}</h1>
+<p class="sp-lead">{% if is_draft %}Son cuatro pasos. Se guarda sola mientras escribes y nadie la verá hasta que la publiques.{% else %}<span class="pf-tags"><span class="sp-tag" data-tone="{% if original.status == 'published' %}ok{% else %}warn{% endif %}">{{ original.get_status_display }}</span><span class="sp-tag" data-tone="{% if original.sale_state == 'available' %}ok{% elif original.sale_state == 'sold' %}wine{% else %}warn{% endif %}">{{ original.get_sale_state_display }}</span><span>{{ original.sku }}</span></span>{% endif %}</p></div>
+{% if not add %}<div class="sp-actions">
+{% if store_link %}<a class="sp-btn" href="{{ store_link }}" target="_blank" rel="noopener"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>Ver en mi tienda</a>{% endif %}
+{% if can_sell %}<button class="sp-btn" type="button" data-open="pf-sell"><span class="material-symbols-outlined" aria-hidden="true">sell</span>Marcar como vendida</button>{% endif %}
+{% if can_unsell %}<button class="sp-btn" type="button" data-unsell><span class="material-symbols-outlined" aria-hidden="true">undo</span>Deshacer la venta física</button>{% endif %}
+<details class="pf-more" data-popover><summary class="sp-btn">Más opciones<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary><div class="sp-menu">{% for op in piece_operations %}<a href="{{ op.url }}"><span class="material-symbols-outlined" aria-hidden="true">{{ op.icon }}</span>{{ op.label }}</a>{% endfor %}<a href="{% url 'admin:catalog_piece_history' original.pk %}"><span class="material-symbols-outlined" aria-hidden="true">history</span>Ver los cambios hechos</a>{% if has_delete_permission %}<a class="sp-danger" href="{% url 'admin:catalog_piece_delete' original.pk %}"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar…</a>{% endif %}</div></details></div>{% endif %}</header>
+
+{% if original.status == 'archived' %}<p class="sp-note pf-banner">Esta joya está archivada: no se ve en la tienda. Para volver a usarla, elige <b>Más opciones</b> y luego <b>Recuperar</b>.</p>{% elif original.sale_state == 'reserved' %}<p class="sp-note pf-banner">Esta joya está apartada por un pedido. Puedes corregir sus fotos y textos, pero no venderla.</p>{% endif %}
+
+<ol class="pf-steps" aria-label="Partes de la joya">{% for id, name, short in steps %}<li><button type="button" data-step="{{ id }}"><span class="pf-num" aria-hidden="true">{{ forloop.counter }}</span><span class="pf-long">{{ name }}</span><span class="pf-short" aria-hidden="true">{{ short }}</span><span class="sp-sr" data-step-state></span></button></li>{% endfor %}</ol>
+
+<form method="post" enctype="multipart/form-data" id="piece_form" novalidate>{% csrf_token %}
+<input type="hidden" name="_assistant" value="1"><input type="hidden" name="collections_present" value="1">
+{% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}{% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
+<div class="sp-note pf-banner" data-tone="bad" role="alert" data-form-error {% if not errors %}hidden{% endif %}>{% if errors %}<b>No se guardó todavía.</b> Revisa lo que está marcado en rojo. {{ f.non_field_errors.as_text|cut:"* " }}{% for i in inline_admin_formsets %}{{ i.formset.non_form_errors.as_text|cut:"* " }}{% for row in i.formset.forms %}{% for errors in row.errors.values %} {{ errors.as_text|cut:"* " }}{% endfor %}{% endfor %}{% endfor %}{% endif %}</div>
+
+<section class="sp-card pf-step" id="pf-fotos" data-panel="fotos" aria-labelledby="t-fotos"><h2 id="t-fotos" tabindex="-1">Fotografías y videos</h2>
+<p class="sp-hint pf-gap">La primera es la portada: la que se ve en la tienda y en WhatsApp. {% if not is_draft and original.status == 'published' %}<b>Los cambios de fotos se ven en la tienda enseguida</b>, sin tocar «Guardar cambios».{% endif %}</p>
+<label class="pf-drop" data-drop><input type="file" multiple data-files accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif"><span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span><b>Elegir fotografías</b><span>Puedes elegir varias. También puedes arrastrarlas aquí.</span></label>
+<p class="sp-error" data-photo-error role="alert"></p><div class="sp-sr" data-photo-live aria-live="polite"></div>
+<ul class="pf-photos" data-photos></ul>
+<details class="pf-extra"><summary>Consejos para una buena foto</summary><ul class="pf-tips"><li>Usa luz de día, cerca de una ventana y sin flash.</li><li>Fondo liso y claro; la joya en el centro.</li><li>Toma al menos dos: una de frente y otra puesta o de lado.</li><li>Pesa hasta 25 MB. Nosotros la ajustamos para que cargue rápido.</li></ul></details>
+<h3>Video corto <span class="pf-optional">Opcional</span></h3><p class="sp-hint">Hasta 60 segundos. Se muestra sin sonido junto a las fotos.</p><div class="pf-video" data-video></div>
+</section>
+
+<section class="sp-card pf-step" id="pf-informacion" data-panel="informacion" aria-labelledby="t-info"><h2 id="t-info" tabindex="-1">Información general</h2><div class="pf-grid">
+{% include "admin/catalog/piece/field.html" with field=f.name_es label="Nombre de la joya" hint="Por ejemplo: Anillo Luna con esmeralda" needed=1 css="pf-wide" %}
+<div class="pf-wide pf-category">{% include "admin/catalog/piece/field.html" with field=f.category label="Categoría" needed=1 %}{% if can_add_category %}<button class="sp-btn" type="button" data-open="pf-category"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nueva categoría</button>{% endif %}</div>
+{% include "admin/catalog/piece/field.html" with field=f.short_description_es label="Descripción corta" hint="Una o dos frases. Es lo primero que lee la clienta." needed=1 css="pf-wide" %}
+{% include "admin/catalog/piece/field.html" with field=f.long_description_es label="Descripción completa" hint="Cuenta los detalles: cómo se hizo, qué la hace especial." css="pf-wide" %}
 </div>
-{% endblock %}
+{% include "admin/catalog/piece/chips.html" with name="collections" label="Colecciones" options=choices.collections hint="Puede estar en varias o en ninguna." %}
+<details class="pf-extra"><summary>Historia y cuidados <span class="pf-optional">Opcional</span></summary><div class="pf-grid">{% include "admin/catalog/piece/field.html" with field=f.story_es label="Historia" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.care_es label="Cuidados" hint="Cómo limpiarla y guardarla." css="pf-wide" %}</div></details>
+<details class="pf-extra"><summary>Textos en inglés <span class="pf-optional">Opcional</span></summary><p class="sp-hint">Si los dejas vacíos, la tienda en inglés muestra el texto en español.</p><div class="pf-grid">{% include "admin/catalog/piece/field.html" with field=f.name_en label="Nombre en inglés" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.short_description_en label="Descripción corta en inglés" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.long_description_en label="Descripción completa en inglés" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.story_en label="Historia en inglés" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.care_en label="Cuidados en inglés" css="pf-wide" %}</div></details>
+<details class="pf-extra"><summary>Código de referencia</summary>{% include "admin/catalog/piece/field.html" with field=f.sku label="Código de referencia" hint="Lo creamos por ti. Cámbialo solo si usas tus propios códigos." %}{% include "admin/catalog/piece/field.html" with field=f.piece_number label="Número de pieza" hint="Si numeras tus joyas a mano." %}</details>
+</section>
+
+<section class="sp-card pf-step" id="pf-caracteristicas" data-panel="caracteristicas" aria-labelledby="t-car"><h2 id="t-car" tabindex="-1">Características</h2><p class="sp-hint pf-gap" data-kind-hint>Escribe solo lo que sepas. Lo que dejes vacío no se muestra en la tienda.</p>
+{% include "admin/catalog/piece/chips.html" with name="materials" label="Material" options=choices.materials %}
+{% include "admin/catalog/piece/chips.html" with name="stones" label="Piedras" options=choices.stones hint="Elige todas las que tenga la joya." %}
+<div class="pf-grid" data-features>
+{% include "admin/catalog/piece/field.html" with field=f.metal_purity label="Pureza del metal" hint="Por ejemplo: 18k" %}
+{% include "admin/catalog/piece/field.html" with field=f.ring_size label="Talla del anillo" css="pf-kind" %}
+{% include "admin/catalog/piece/field.html" with field=f.length_mm label="Largo (milímetros)" hint="45 cm son 450 milímetros" css="pf-kind" %}
+{% include "admin/catalog/piece/field.html" with field=f.dimensions_mm label="Medidas (milímetros)" hint="Por ejemplo: 12 x 8" css="pf-kind" %}
+{% include "admin/catalog/piece/field.html" with field=f.weight_g label="Peso (gramos)" %}
+</div>
+<fieldset class="pf-group"><legend>Sobre la piedra principal</legend><div class="pf-grid">
+{% include "admin/catalog/piece/field.html" with field=f.carats label="Quilates" hint="Por ejemplo: 0.5" %}
+{% include "admin/catalog/piece/field.html" with field=f.stone_cut label="Corte" %}
+{% include "admin/catalog/piece/field.html" with field=f.stone_color label="Color" %}
+{% include "admin/catalog/piece/field.html" with field=f.stone_clarity label="Claridad" %}
+{% include "admin/catalog/piece/field.html" with field=f.certificate label="Certificado" hint="Laboratorio y número, si lo tiene." css="pf-wide" %}
+</div></fieldset>
+<details class="pf-extra" data-other-features><summary>Otras características</summary><div class="pf-grid" data-other>{% include "admin/catalog/piece/field.html" with field=f.metal label="Metal, escrito a mano" hint="Úsalo solo si el material no está en la lista de arriba." %}</div></details>
+</section>
+
+<section class="sp-card pf-step" id="pf-precio" data-panel="precio" aria-labelledby="t-pre"><h2 id="t-pre" tabindex="-1">Precio y publicación</h2><div class="pf-publish"><div>
+{% if can_edit_price %}<div class="pf-grid">
+<div class="sp-field" data-field="price_cents"><label for="id_price_cents">Precio <span class="pf-needed">Necesario para publicar</span></label><p class="sp-hint">En pesos colombianos.</p><span class="pf-money"><span aria-hidden="true">$</span><input id="id_price_cents" name="price_cents" type="text" inputmode="numeric" autocomplete="off" data-money value="{{ price_text }}" placeholder="1.250.000" {% if f.price_cents.errors %}aria-invalid="true"{% endif %}></span><p class="sp-error" data-error="price_cents" role="alert">{{ f.price_cents.errors.as_text|cut:"* " }}</p></div>
+<div class="sp-field" data-field="sale_price_cents"><label for="id_sale_price_cents">Precio en promoción <span class="pf-optional">Opcional</span></label><p class="sp-hint">El precio normal se verá tachado.</p><span class="pf-money"><span aria-hidden="true">$</span><input id="id_sale_price_cents" name="sale_price_cents" type="text" inputmode="numeric" autocomplete="off" data-money value="{{ sale_price_text }}" {% if f.sale_price_cents.errors %}aria-invalid="true"{% endif %}></span><p class="sp-error" data-error="sale_price_cents" role="alert">{{ f.sale_price_cents.errors.as_text|cut:"* " }}</p></div></div>
+{% else %}<p class="sp-note">Precio: <b>{{ price_readonly }}</b>. Tu acceso no permite cambiar precios.</p>{% endif %}
+<dl class="pf-units"><dt>Unidades disponibles</dt><dd>{% if original.sale_state == 'sold' %}0: ya está vendida{% elif original.sale_state == 'reserved' %}Apartada por un pedido{% elif original.sale_state == 'preorder' %}En preventa{% else %}1: cada joya es única{% endif %}</dd></dl>
+{% if f.is_new %}<label class="pf-check"><input type="checkbox" name="is_new" id="id_is_new" {% if f.is_new.value %}checked{% endif %}><span><b>Mostrar como novedad</b><small>Lleva la etiqueta «Nuevo» en la tienda.</small></span></label>{% endif %}
+<details class="pf-extra"><summary>Joyas parecidas <span class="pf-optional">Opcional</span></summary><label class="sp-sr" for="pf-related-q">Buscar entre las joyas</label><input class="sp-input" id="pf-related-q" type="search" placeholder="Buscar una joya" data-related-filter><div class="pf-related">{% include "admin/catalog/piece/chips.html" with name="related" label="Se muestran al final de la ficha" options=choices.related %}</div></details>
+<details class="pf-extra" data-google><summary>Visibilidad en Google y enlace <span class="pf-optional">Opcional</span></summary><p class="sp-hint">Si no escribes nada, usamos el nombre y la descripción corta.</p><div class="pf-grid">{% include "admin/catalog/piece/field.html" with field=f.seo_title_es label="Título en Google" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.seo_description_es label="Descripción en Google" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.seo_title_en label="Título en Google, en inglés" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.seo_description_en label="Descripción en Google, en inglés" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.slug_es label="Enlace del producto" hint="La parte final de la dirección web. Se crea con el nombre." css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.slug_en label="Enlace del producto en inglés" css="pf-wide" %}{% include "admin/catalog/piece/field.html" with field=f.position label="Orden en la tienda" hint="Las de número menor salen primero." %}</div></details>
+</div>
+<aside class="pf-preview" aria-labelledby="t-prev"><h3 id="t-prev">Ver cómo quedará</h3><article><div class="pf-preview-photo" data-preview-photo><span class="material-symbols-outlined" aria-hidden="true">diamond</span></div><b data-preview-name></b><p data-preview-price></p><small data-preview-text></small></article><p class="sp-hint">Es una muestra. El tamaño exacto depende del celular de cada clienta.</p>
+{% if is_draft %}<div data-missing></div>{% endif %}</aside></div>
+</section>
+
+<footer class="pf-bar"><button class="sp-btn" type="button" data-prev><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Anterior</span></button><span class="pf-saved" data-saved role="status"></span>
+<div class="sp-actions">{% if is_draft %}<button class="sp-btn sp-btn-quiet" type="button" data-later>Guardar para después</button><button class="sp-btn sp-btn-main" type="button" data-next>Continuar<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>{% if assistant.can_publish %}<button class="sp-btn sp-btn-main" type="button" data-publish hidden>Publicar en mi tienda</button>{% endif %}{% else %}<button class="sp-btn" type="button" data-next>Siguiente parte</button><button class="sp-btn sp-btn-main" type="submit" name="_continue" value="1" data-save>Guardar cambios</button>{% endif %}</div></footer>
+<noscript><div class="sp-note">Para subir fotos activa JavaScript en tu navegador. <button class="sp-btn sp-btn-main" type="submit" name="_continue" value="1">Guardar</button></div></noscript>
+</form>
+</div>
+
+<dialog class="sp-dialog" id="pf-ask" aria-labelledby="pf-ask-t"><form method="dialog"><h2 id="pf-ask-t"></h2><p data-ask-text></p><footer><button class="sp-btn" value="no" autofocus>Cancelar</button><button class="sp-btn sp-btn-danger" value="yes" data-ask-yes>Eliminar</button></footer></form></dialog>
+<dialog class="sp-dialog" id="pf-alt" aria-labelledby="pf-alt-t"><form method="dialog"><h2 id="pf-alt-t">Describe la fotografía</h2><p class="sp-hint">La escuchan las personas que no ven la pantalla y la lee Google. Por ejemplo: «Anillo de oro con esmeralda visto de frente».</p><div class="sp-field"><label for="pf-alt-es">Descripción</label><input id="pf-alt-es" maxlength="300"></div><div class="sp-field"><label for="pf-alt-en">En inglés <span class="pf-optional">Opcional</span></label><input id="pf-alt-en" maxlength="300"></div><footer><button class="sp-btn" value="no">Cancelar</button><button class="sp-btn sp-btn-main" value="yes">Guardar</button></footer></form></dialog>
+{% if can_sell %}<dialog class="sp-dialog" id="pf-sell" aria-labelledby="pf-sell-t"><form data-sell-form><h2 id="pf-sell-t">¿Ya vendiste esta joya en persona?</h2><p>Aparecerá como <b>Vendida</b> y nadie podrá comprarla en la tienda. Si fue un error, puedes deshacerlo.</p><div class="sp-field"><label for="pf-note">Nota para ti <span class="pf-optional">Opcional</span></label><input id="pf-note" name="note" maxlength="64" placeholder="Feria de diciembre"><p class="sp-hint">No crea un pedido ni suma en Informes. No escribas datos de la clienta.</p></div><p class="sp-error" data-sell-error role="alert"></p><footer><button class="sp-btn" type="button" data-close>Cancelar</button><button class="sp-btn sp-btn-main" type="submit">Sí, ya la vendí</button></footer></form></dialog>{% endif %}
+<dialog class="sp-dialog" id="pf-done" aria-labelledby="pf-done-t"><div class="sp-dialog-body pf-done"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><h2 id="pf-done-t" tabindex="-1">Tu joya se publicó correctamente</h2><p>Ya está disponible en la tienda.</p><a class="sp-btn sp-btn-main" data-done-store href="#" target="_blank" rel="noopener">Verla en mi tienda</a><a class="sp-btn" href="{% url 'admin:catalog_piece_add' %}">Agregar otra joya</a><a class="sp-btn sp-btn-quiet" href="{% url 'admin:catalog_piece_changelist' %}">Ir a Mis joyas</a></div></dialog>
+{% include "admin/catalog/piece/category_dialog.html" %}
+<script src="{% static 'catalog/piece-form.js' %}" defer></script>
+{% endif %}{% endwith %}{% endblock %}
 {% block submit_buttons_bottom %}{% endblock %}

@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from datetime import timedelta
 from io import StringIO
@@ -235,9 +236,9 @@ def test_admin_renders_translations_and_pesos(
     assert response.status_code == 200
     html = response.content.decode()
     assert 'name="name_es"' in html and 'name="name_en"' in html
-    assert 'name="price_cents" value="1000"' in html
+    assert re.search(r'name="price_cents"[^>]*value="1\.000"', html)
     assert "tabbed_translation_fields.js" not in html
-    assert "Inglés (opcional)" in html
+    assert "Textos en inglés" in html
     assert 'name="sale_state"' not in html
     assert 'name="status"' not in html
 

@@ -18,9 +18,7 @@ SCREENS = ("panel-clients", "panel-inventory", "panel-reports")
 
 
 def make_order(number: str = "SRT-1", **values) -> Order:
-    department = Department.objects.first() or Department.objects.create(
-        code="99", name="Prueba"
-    )
+    department = Department.objects.first() or Department.objects.create(code="99", name="Prueba")
     town = Municipality.objects.first() or Municipality.objects.create(
         code="99001", name="Prueba", department=department
     )
@@ -82,7 +80,11 @@ def test_they_need_a_session(client, name):
 def test_search_ignores_accents_and_respects_roles():
     piece()
     ContactInquiry.objects.create(
-        name="Marta Corazon", email="marta@example.com", message="Hola", topic="other", privacy_version=1
+        name="Marta Corazon",
+        email="marta@example.com",
+        message="Hola",
+        topic="other",
+        privacy_version=1,
     )
     owner, _ = staff(PROPIETARIO)
     html = owner.get(reverse("panel-search"), {"q": "corazon", "fragment": "1"}).content.decode()
@@ -111,7 +113,11 @@ def test_clients_group_orders_and_messages_by_email():
     make_order("SRT-1", customer_email="Ana@Example.com", payment_status="approved")
     make_order("SRT-2", customer_email="ana@example.com")
     ContactInquiry.objects.create(
-        name="Ana", email="ana@example.com", message="Una pregunta", topic="other", privacy_version=1
+        name="Ana",
+        email="ana@example.com",
+        message="Una pregunta",
+        topic="other",
+        privacy_version=1,
     )
     owner, _ = staff(PROPIETARIO)
     response = owner.get(reverse("panel-clients"))
@@ -143,7 +149,11 @@ def test_menu_counts_only_show_when_there_is_something():
     owner, _ = staff(PROPIETARIO)
     assert "sp-count" not in owner.get(reverse("admin:index")).content.decode()
     ContactInquiry.objects.create(
-        name="Eva", email="eva@example.com", message="Un anillo a la medida", topic="custom", privacy_version=1
+        name="Eva",
+        email="eva@example.com",
+        message="Un anillo a la medida",
+        topic="custom",
+        privacy_version=1,
     )
     make_order("SRT-9", payment_status="approved")
     html = owner.get(reverse("admin:index")).content.decode()

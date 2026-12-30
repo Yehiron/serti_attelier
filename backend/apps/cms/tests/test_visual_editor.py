@@ -42,9 +42,9 @@ def test_view(role: str, tab: str) -> None:
     assert response.status_code == 200
     assert "Editor de la página web" in response.content.decode()
     assert 'title="Vista previa de la tienda"' in response.content.decode()
-    entry = next(group for group in NAVIGATION if str(group.get("title")) == "Mi página web")["items"][
-        0
-    ]
+    entry = next(group for group in NAVIGATION if str(group.get("title")) == "Mi página web")[
+        "items"
+    ][0]
     request = RequestFactory().get("/")
     request.user = user
     assert str(entry["title"]) == "Textos y fotos"
@@ -56,9 +56,9 @@ def test_permissions() -> None:
     user.groups.clear()
     assert browser.get(reverse("visual-editor")).status_code == 403
     assert browser.post(endpoint("section-visibility")).status_code == 403
-    entry = next(group for group in NAVIGATION if str(group.get("title")) == "Mi página web")["items"][
-        0
-    ]
+    entry = next(group for group in NAVIGATION if str(group.get("title")) == "Mi página web")[
+        "items"
+    ][0]
     request = RequestFactory().get("/")
     request.user = user
     assert not entry["permission"](request)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from decimal import Decimal
+import re
+from decimal import Decimal, InvalidOperation
 from typing import TYPE_CHECKING, Any, cast
 
 from django import forms
@@ -42,6 +43,12 @@ class PesosField(forms.IntegerField):
         return Decimal(value) / 100 if isinstance(value, (int, Decimal)) else value
 
     def clean(self, value: Any) -> int | None:
+        if isinstance(value, str):
+            # People write prices as in the shop: «$ 1.250.000» or «1.250.000,50».
+            text = value.replace("$", "").replace(" ", "").replace("\xa0", "")
+            if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d{1,2})?|\d+,\d{1,2}", text):
+                text = text.replace(".", "").replace(",", ".")
+            value = text
         pesos = forms.DecimalField(
             required=self.required,
             min_value=self.min_value() if callable(self.min_value) else self.min_value,
@@ -49,6 +56,18 @@ class PesosField(forms.IntegerField):
             decimal_places=2,
         ).clean(value)
         return int(pesos * 100) if pesos is not None else None
+
+
+def pesos_text(value: Any) -> str:
+    """«1.250.000» for the price boxes; what the person typed stays as it is if it isn't valid."""
+    if value in (None, ""):
+        return ""
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation:
+        return str(value)
+    text = f"{amount:,.2f}".removesuffix(".00")
+    return text.replace(",", "·").replace(".", ",").replace("·", ".")
 
 
 if TYPE_CHECKING:
@@ -59,6 +78,21 @@ else:
     BasePieceForm = forms.ModelForm
     BaseImageForm = forms.ModelForm
     BaseImageFormSet = forms.BaseInlineFormSet
+
+
+def measure(label: Any, minimum: float) -> forms.FloatField:
+    """A number box whose errors say what to write instead of quoting its limits."""
+    return forms.FloatField(
+        label=label,
+        required=False,
+        min_value=minimum,
+        max_value=10000,
+        error_messages={
+            "invalid": "Escribe solo el número, por ejemplo 3,5.",
+            "min_value": "Debe ser un número mayor que cero.",
+            "max_value": "Ese número es demasiado grande. Revísalo.",
+        },
+    )
 
 
 class PieceForm(BasePieceForm):
@@ -88,24 +122,49 @@ class PieceForm(BasePieceForm):
         widget=forms.TextInput(attrs={"placeholder": "18k"}),
     )
     ring_size = forms.CharField(label=_("Talla de anillo"), required=False, max_length=40)
-    length_mm = forms.FloatField(
-        label=_("Largo (mm)"), required=False, min_value=0.01, max_value=10000
-    )
+    length_mm = measure(_("Largo (mm)"), 0.01)
     dimensions_mm = forms.CharField(
         label=_("Dimensiones (mm)"),
         required=False,
         max_length=100,
         widget=forms.TextInput(attrs={"placeholder": "12 x 8"}),
     )
-    weight_g = forms.FloatField(
-        label=_("Peso (g)"), required=False, min_value=0.001, max_value=10000
+    weight_g = measure(_("Peso (g)"), 0.001)
+    carats = measure(_("Quilates (ct)"), 0.001)
+
+    stone_cut = forms.CharField(
+        label=_("Corte de la piedra"),
+        required=False,
+        max_length=60,
+        widget=forms.TextInput(attrs={"placeholder": "Esmeralda, redondo, gota…"}),
     )
-    carats = forms.FloatField(
-        label=_("Quilates (ct)"), required=False, min_value=0.001, max_value=10000
+    stone_color = forms.CharField(
+        label=_("Color de la piedra"),
+        required=False,
+        max_length=60,
+        widget=forms.TextInput(attrs={"placeholder": "Verde intenso"}),
+    )
+    stone_clarity = forms.CharField(
+        label=_("Claridad de la piedra"),
+        required=False,
+        max_length=60,
+        widget=forms.TextInput(attrs={"placeholder": "VS1"}),
+    )
+    certificate = forms.CharField(
+        label=_("Certificado"),
+        required=False,
+        max_length=120,
+        widget=forms.TextInput(attrs={"placeholder": "Laboratorio y número"}),
     )
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        if "price_cents" in self.fields:
+            # A draft can be saved without its price; the service asks for it to publish.
+            self.fields["price_cents"].required = self.instance.status not in (
+                Piece.Status.DRAFT,
+                Piece.Status.ARCHIVED,
+            )
         for key in (*ATTRIBUTE_FIELDS, "sku"):
             if key in self.fields:
                 field = self.fields[key]
@@ -149,7 +208,7 @@ class PieceForm(BasePieceForm):
 
     def _get_validation_exclusions(self) -> set[str]:
         excluded = cast(set[str], super()._get_validation_exclusions())  # type: ignore[misc]  # django-stubs omite este método privado
-        if not self.instance.pk and not self.cleaned_data.get("sku"):
+        if not self.cleaned_data.get("sku"):  # the service writes the next free reference
             excluded.add("sku")
         return excluded
 
@@ -168,6 +227,18 @@ class PieceForm(BasePieceForm):
                     value = self._original_attributes[key]
                 attributes[key] = value
         self.instance.attributes = attributes
+        price, offer = cleaned.get("price_cents"), cleaned.get("sale_price_cents")
+        if (
+            offer
+            and not price
+            and "price_cents" in self.fields
+            and "price_cents" not in self.errors
+        ):
+            self.add_error("price_cents", "Escribe también el precio normal.")
+        elif offer and price and offer >= price:
+            self.add_error(
+                "sale_price_cents", "El precio rebajado debe ser menor que el precio normal."
+            )
         return cleaned
 
     related = forms.ModelMultipleChoiceField(

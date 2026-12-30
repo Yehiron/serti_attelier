@@ -248,7 +248,7 @@ class Piece(NamedModel):
         editable=False,
     )
     is_new = models.BooleanField(verbose_name=_("Novedad"), default=False)
-    price_cents = models.BigIntegerField(verbose_name=_("Precio (centavos)"))
+    price_cents = models.BigIntegerField(verbose_name=_("Precio (centavos)"), null=True, blank=True)
     sale_price_cents = models.BigIntegerField(
         verbose_name=_("Precio de oferta (centavos)"), null=True, blank=True
     )
@@ -275,6 +275,13 @@ class Piece(NamedModel):
             models.CheckConstraint(
                 condition=models.Q(price_cents__gt=0), name="piece_positive_price"
             ),
+            # A draft may wait for its price; anything that was offered in the shop has one.
+            models.CheckConstraint(
+                condition=models.Q(price_cents__isnull=False)
+                | models.Q(status__in=("draft", "archived")),
+                name="piece_price_required_when_public",
+                violation_error_message=_("Escribe el precio de la joya."),
+            ),
             models.CheckConstraint(
                 condition=models.Q(sale_price_cents__isnull=True)
                 | models.Q(sale_price_cents__gt=0, sale_price_cents__lt=models.F("price_cents")),
@@ -293,9 +300,8 @@ class Piece(NamedModel):
 
     @property
     def effective_price(self) -> Money:
-        return Money(
-            self.sale_price_cents if self.sale_price_cents is not None else self.price_cents
-        )
+        price = self.sale_price_cents if self.sale_price_cents is not None else self.price_cents
+        return Money(price or 0)  # only drafts can lack a price, and they are never sold
 
     def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
         allow_hard_delete = kwargs.pop("_hard_delete", False)
