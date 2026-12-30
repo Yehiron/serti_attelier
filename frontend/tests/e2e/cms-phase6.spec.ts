@@ -66,7 +66,7 @@ print(json.dumps({'page':r.pk,'url':page_payload(p,'es',r)['alternates']['es'],'
     await page.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
     await saved();
     await page.goto(`${root}traducciones/`);
-    const pending = page.getByRole('row').filter({ has: page.getByRole('cell', { name: `Texto pendiente ${tag}`, exact: true }) });
+    const pending = page.locator('.sp-row').filter({ hasText: `Texto pendiente ${tag}` });
     await expect(pending).toHaveCount(1);
     await pending.getByRole('link', { name: 'Traducir al inglés' }).click();
     await expect(page.getByLabel('Título (EN)', { exact: true })).toBeFocused();
@@ -74,7 +74,7 @@ print(json.dumps({'page':r.pk,'url':page_payload(p,'es',r)['alternates']['es'],'
     await page.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
     await saved();
     await page.goto(`${root}traducciones/`);
-    await expect(page.getByRole('cell', { name: `Texto pendiente ${tag}`, exact: true })).toHaveCount(0);
+    await expect(page.locator('.sp-row').filter({ hasText: `Texto pendiente ${tag}` })).toHaveCount(0);
   } finally {
     try {
       // The fixture is JSON encoded, then parsed by Python: no interpolation of page content as code.

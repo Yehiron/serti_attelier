@@ -1,0 +1,1 @@
+<label class="sp-check"><input type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}" {% if field.value %}checked{% endif %}><span><b>{{ label }}</b>{% if hint %}<small>{{ hint }}</small>{% endif %}</span></label>{% if field.errors %}<p class="sp-error" role="alert">{{ field.errors.as_text|cut:"* " }}</p>{% endif %}

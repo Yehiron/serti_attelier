@@ -324,6 +324,6 @@ def test_team_list_uses_role_wording() -> None:
     browser, _ = staff(PROPIETARIO)
     response = browser.get(reverse("admin:accounts_user_changelist"))
     html = response.content.decode()
-    assert "Rol" in html
+    assert PROPIETARIO in html and "Con acceso" in html
     assert "Grupos" not in html and "superusuario" not in html
     assert "is_staff" not in html and "is_superuser" not in html

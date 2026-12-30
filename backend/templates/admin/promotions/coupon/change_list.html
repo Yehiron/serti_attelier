@@ -1,0 +1,11 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<header class="sp-head"><div><h1 class="sp-h1">Cupones</h1><p class="sp-lead">Códigos de descuento que el cliente escribe al pagar.</p></div>{% if has_add_permission %}<a class="sp-btn sp-btn-main" href="{% url 'admin:promotions_coupon_add' %}"><span class="material-symbols-outlined" aria-hidden="true">add</span>Crear un cupón</a>{% endif %}</header>
+{% if cl.full_result_count or request.GET %}
+<nav class="sp-chips" aria-label="Mostrar"><a href="?" {% if not coupon_filter %}aria-current="page"{% endif %}>Todos</a><a href="?is_active__exact=1" {% if coupon_filter == '1' %}aria-current="page"{% endif %}>Encendidos</a><a href="?is_active__exact=0" {% if coupon_filter == '0' %}aria-current="page"{% endif %}>Apagados</a></nav>
+<form class="sp-find" method="get" role="search">{% if coupon_filter %}<input type="hidden" name="is_active__exact" value="{{ coupon_filter }}">{% endif %}<label class="sp-sr" for="cup-q">Buscar un cupón por su código</label><input class="sp-input" id="cup-q" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar por código"><button class="sp-btn">Buscar</button></form>
+{% endif %}
+<section class="sp-card sp-list">{% for coupon in cl.result_list %}<a class="sp-row" href="{% url 'admin:promotions_coupon_change' coupon.pk %}"><span class="sp-row-main"><b>{{ coupon.code }}</b><small>{{ coupon.discount_text }} · {{ coupon.when_text }}</small><small>{{ coupon.uses_text }}</small></span><span class="sp-tag" data-tone="{{ coupon.state_tone }}">{{ coupon.state_text }}</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>{% empty %}<div class="sp-empty"><span class="material-symbols-outlined" aria-hidden="true">sell</span>{% if request.GET %}<h2>No encontramos cupones así</h2><p>Prueba con otra palabra o mira todos.</p><a class="sp-btn" href="?">Ver todos los cupones</a>{% else %}<h2>Todavía no hay cupones</h2><p>Un cupón es una palabra, por ejemplo MAMA10, que le da un descuento a quien la escribe al pagar.</p>{% if has_add_permission %}<a class="sp-btn sp-btn-main" href="{% url 'admin:promotions_coupon_add' %}">Crear mi primer cupón</a>{% endif %}{% endif %}</div>{% endfor %}</section>
+{% include "admin/includes/sp_pages.html" %}
+{% endblock %}
+{% block footer %}{% endblock %}

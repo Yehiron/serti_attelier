@@ -1,15 +1,7 @@
-{% extends "admin/object_history.html" %}
+{% extends "admin/base_site.html" %}
 {% block content %}
-  {% if catalog_audit_events %}
-    <h2>Historial del catálogo</h2>
-    <table class="w-full mb-6">
-      <thead><tr><th>Fecha</th><th>Responsable</th><th>Cambios</th></tr></thead>
-      <tbody>{% for event in catalog_audit_events %}
-        <tr><td>{{ event.at|date:"DATETIME_FORMAT" }}</td><td>{{ event.actor }}</td><td>{% for line in event.description %}<p>{{ line }}</p>{% endfor %}</td></tr>
-      {% endfor %}</tbody>
-    </table>
-    {% if catalog_audit_page.has_previous %}<a href="?audit_page={{ catalog_audit_page.previous_page_number }}">Más recientes</a>{% endif %}
-    {% if catalog_audit_page.has_next %}<a href="?audit_page={{ catalog_audit_page.next_page_number }}">Más antiguos</a>{% endif %}
-  {% endif %}
-  {{ block.super }}
+<header class="sp-head"><div><h1 class="sp-h1">Cambios de {{ object.name_es|default:"esta joya" }}</h1><p class="sp-lead">Quién cambió esta joya y cuándo, del más nuevo al más viejo.</p></div><a class="sp-btn" href="{% url 'admin:catalog_piece_change' object.pk %}">Volver a la joya</a></header>
+<section class="sp-card">{% if catalog_audit_events %}<ol class="sp-history" aria-label="Historial del catálogo">{% for event in catalog_audit_events %}<li><p><b>{{ event.at|date:"j \d\e F \d\e Y, H:i" }}</b> · {{ event.actor }}</p>{% for line in event.description %}<p>{{ line }}</p>{% endfor %}</li>{% endfor %}</ol>
+{% if catalog_audit_page.has_previous or catalog_audit_page.has_next %}<nav class="sp-pages" aria-label="Páginas"><span></span><span class="sp-actions">{% if catalog_audit_page.has_previous %}<a class="sp-btn" href="?audit_page={{ catalog_audit_page.previous_page_number }}">Más recientes</a>{% endif %}{% if catalog_audit_page.has_next %}<a class="sp-btn" href="?audit_page={{ catalog_audit_page.next_page_number }}">Más antiguos</a>{% endif %}</span></nav>{% endif %}
+{% else %}<div class="sp-empty"><span class="material-symbols-outlined" aria-hidden="true">history</span><h2>Todavía no hay cambios</h2><p>Lo que cambies en esta joya aparecerá aquí.</p></div>{% endif %}</section>
 {% endblock %}

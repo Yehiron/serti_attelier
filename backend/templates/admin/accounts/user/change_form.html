@@ -1,0 +1,26 @@
+{% extends "admin/change_form.html" %}
+{% block form_top %}{% endblock %}
+{% block field_sets %}{% if has_change_permission or add %}{% with f=adminform.form %}
+<header class="sp-head"><div><h1 class="sp-h1">{% if add %}Agregar persona{% else %}{% firstof original.get_full_name original.username %}{% endif %}</h1><p class="sp-lead">{% if add %}Crea un usuario para alguien que te va a ayudar con la tienda.{% else %}Cambia sus datos, lo que puede hacer o quítale el acceso.{% endif %}</p></div></header>
+<section class="sp-card sp-form"><h2>Quién es</h2>
+<div class="sp-two">{% include "admin/includes/sp_field.html" with field=f.first_name label="Nombre" %}{% include "admin/includes/sp_field.html" with field=f.last_name label="Apellidos" %}</div>
+{% include "admin/includes/sp_field.html" with field=f.email label="Correo" hint="Ahí le llega el enlace si olvida la contraseña." %}
+{% include "admin/includes/sp_field.html" with field=f.username label="Usuario para entrar" hint="Sin espacios, por ejemplo maria.lopez." %}
+</section>
+{% if f.role %}<section class="sp-card sp-form"><h2>Qué puede hacer</h2>{% include "admin/includes/sp_field.html" with field=f.role label="Rol" %}
+<ul class="sp-roles"><li><b>Propietario:</b> todo, también agregar y quitar personas.</li><li><b>Operaciones:</b> pedidos, pagos, joyas, precios y cupones.</li><li><b>Contenido:</b> textos y fotos en borrador. No cambia precios ni publica.</li></ul></section>{% endif %}
+{% if add %}<section class="sp-card sp-form"><h2>Contraseña</h2><p class="sp-hint">Mínimo 12 caracteres. No uses solo números ni una palabra muy común. Entrégasela en persona o por llamada.</p>
+<div class="sp-two">{% include "admin/includes/sp_field.html" with field=f.password1 label="Contraseña" %}{% include "admin/includes/sp_field.html" with field=f.password2 label="Escríbela otra vez" %}</div></section>{% endif %}
+<section class="sp-card sp-form"><h2>Acceso</h2>
+{% include "admin/includes/sp_switch.html" with field=f.is_active label="Puede entrar al panel" hint="Si alguien deja el equipo, quita esta marca. Es mejor que eliminarlo: así se conserva lo que hizo." %}
+{% if original.pk %}<div class="sp-actions"><a class="sp-btn" href="{% url 'admin:auth_user_password_change' original.pk %}">Cambiar contraseña</a></div>{% endif %}
+</section>
+{% if f.groups %}<details class="sp-card sp-more" {% if f.groups.errors or f.date_joined.errors or f.user_permissions.errors %}open{% endif %}><summary>Permisos técnicos</summary><div class="sp-form"><p class="sp-note" data-tone="warn">Esta parte solo la ve la cuenta principal. Si no estás seguro, no la cambies.</p>
+{% include "admin/includes/sp_switch.html" with field=f.is_superuser label="Cuenta principal" hint="Tiene todos los permisos, sin importar el rol." %}
+{% include "admin/includes/sp_switch.html" with field=f.is_staff label="Es parte del equipo" hint="Sin esta marca no puede entrar al panel." %}
+{% include "admin/includes/sp_field.html" with field=f.groups label="Rol" %}{% include "admin/includes/sp_field.html" with field=f.user_permissions label="Permisos sueltos" %}
+<div class="sp-two">{% include "admin/includes/sp_field.html" with field=f.last_login label="Última entrada" %}{% include "admin/includes/sp_field.html" with field=f.date_joined label="Se creó el" %}</div></div></details>{% endif %}
+<div class="sp-actions sp-form-end"><button class="sp-btn sp-btn-main sp-btn-big" name="_save">{% if add %}Agregar persona{% else %}Guardar cambios{% endif %}</button><a class="sp-btn sp-btn-big" href="{% url 'admin:accounts_user_changelist' %}">Cancelar</a>{% if original.pk and perms.audit.view_auditlog %}<a class="sp-btn sp-btn-quiet" href="{% url 'admin:audit_auditlog_changelist' %}?q={{ original.username|urlencode }}">Ver cambios</a>{% endif %}{% if original.pk and has_delete_permission %}<a class="sp-btn sp-btn-danger sp-end" href="{% url 'admin:accounts_user_delete' original.pk %}">Eliminar</a>{% endif %}</div>
+{% endwith %}{% else %}<header class="sp-head"><div><h1 class="sp-h1">{% firstof original.get_full_name original.username %}</h1><p class="sp-lead">{% if original.is_superuser %}Es la cuenta principal de la tienda. Solo se puede cambiar entrando con ella.{% else %}Puedes ver sus datos, pero no cambiarlos.{% endif %}</p></div></header>
+<section class="sp-card"><dl class="sp-dl"><dt>Usuario</dt><dd>{{ original.username }}</dd><dt>Correo</dt><dd>{{ original.email|default:"Sin correo" }}</dd><dt>Acceso</dt><dd>{% if original.is_active %}Puede entrar al panel{% else %}No puede entrar al panel{% endif %}</dd></dl><a class="sp-btn" href="{% url 'admin:accounts_user_changelist' %}">Volver a la lista</a></section>{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% endblock %}

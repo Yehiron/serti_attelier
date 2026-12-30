@@ -19,22 +19,22 @@ _add(
     "Catálogo",
     "◆",
     {
-        "catalog.piece_created": "creó la pieza",
-        "catalog.piece_updated": "actualizó la pieza",
-        "catalog.piece_published": "publicó la pieza",
-        "catalog.piece_deleted": "eliminó la pieza",
-        "catalog.piece_hidden": "ocultó la pieza",
-        "catalog.piece_archived": "archivó la pieza",
-        "catalog.piece_restored": "recuperó la pieza archivada",
-        "catalog.piece_duplicated": "duplicó la pieza",
-        "catalog.relations_updated": "actualizó las relaciones de la pieza",
-        "catalog.photos_updated": "actualizó las fotos de la pieza",
-        "catalog.collections_updated": "actualizó las colecciones de la pieza",
+        "catalog.piece_created": "creó la joya",
+        "catalog.piece_updated": "actualizó la joya",
+        "catalog.piece_published": "publicó la joya",
+        "catalog.piece_deleted": "eliminó la joya",
+        "catalog.piece_hidden": "ocultó la joya",
+        "catalog.piece_archived": "archivó la joya",
+        "catalog.piece_restored": "recuperó la joya archivada",
+        "catalog.piece_duplicated": "duplicó la joya",
+        "catalog.relations_updated": "actualizó las joyas parecidas de la joya",
+        "catalog.photos_updated": "actualizó las fotos de la joya",
+        "catalog.collections_updated": "actualizó las colecciones de la joya",
         "catalog.collection_curated": "organizó la colección",
-        "inventory.cancelled_piece_released": "liberó la pieza del pedido cancelado",
-        "inventory.cancelled_piece_retained": "retuvo la pieza del pedido cancelado",
-        "inventory.sold_in_person": "registró la venta física de la pieza",
-        "inventory.sale_in_person_undone": "deshizo la venta física de la pieza",
+        "inventory.cancelled_piece_released": "liberó la joya del pedido cancelado",
+        "inventory.cancelled_piece_retained": "retuvo la joya del pedido cancelado",
+        "inventory.sold_in_person": "registró la venta física de la joya",
+        "inventory.sale_in_person_undone": "deshizo la venta física de la joya",
     },
 )
 for kind, noun in (
@@ -58,8 +58,8 @@ _add(
         "orders.cancelled": "canceló el pedido",
         "orders.note_added": "añadió una nota al pedido",
         "orders.exported": "exportó el pedido",
-        "orders.incident_opened": "abrió una incidencia del pedido",
-        "orders.incident_resolved": "resolvió una incidencia del pedido",
+        "orders.incident_opened": "abrió un problema del pedido",
+        "orders.incident_resolved": "resolvió un problema del pedido",
     },
 )
 _add(
@@ -70,7 +70,7 @@ _add(
         "payments.declined": "rechazó el pago del pedido",
         "payments.pending": "registró un pago pendiente",
         "payments.error": "registró un error de pago",
-        "payments.mismatch": "detectó una discrepancia en el pago",
+        "payments.mismatch": "detectó un pago con un valor distinto",
         "payments.voided": "anuló el pago",
     },
 )
@@ -79,26 +79,26 @@ _add(
     "▤",
     {
         "cms.draft_saved": "guardó el borrador",
-        "cms.home_published": "publicó la portada",
-        "cms.home_restored": "restauró la portada",
+        "cms.home_published": "publicó los cambios del inicio",
+        "cms.home_restored": "recuperó una versión anterior del inicio",
         "cms.page_published": "publicó la página",
-        "cms.page_restored": "restauró la página",
+        "cms.page_restored": "recuperó una versión anterior de la página",
         "cms.menu_published": "publicó el menú",
-        "cms.menu_restored": "restauró el menú",
+        "cms.menu_restored": "recuperó una versión anterior del menú",
         "cms.menu_saved": "guardó el menú",
-        "cms.brand_published": "publicó la identidad de marca",
-        "cms.brand_restored": "restauró la identidad de marca",
-        "cms.brand_saved": "guardó la identidad de marca",
-        "cms.seo_saved": "guardó el SEO",
-        "cms.slide_deleted": "eliminó la diapositiva",
-        "cms.slides_uploaded": "subió diapositivas",
-        "cms.slides_reordered": "reordenó las diapositivas",
+        "cms.brand_published": "publicó el logo y los colores",
+        "cms.brand_restored": "recuperó una versión anterior del logo y los colores",
+        "cms.brand_saved": "guardó el logo y los colores",
+        "cms.seo_saved": "guardó los textos para Google",
+        "cms.slide_deleted": "eliminó una foto del carrusel",
+        "cms.slides_uploaded": "subió fotos al carrusel",
+        "cms.slides_reordered": "ordenó las fotos del carrusel",
         "cms.sections_reordered": "reordenó las secciones",
         "cms.section_deleted": "eliminó la sección",
         "cms.section_duplicated": "duplicó la sección",
         "cms.page_item_deleted": "eliminó el elemento de la página",
-        "cms.redirect_saved": "guardó la redirección",
-        "cms.piece_redirects_updated": "actualizó las redirecciones de la pieza",
+        "cms.redirect_saved": "guardó el enlace que cambió",
+        "cms.piece_redirects_updated": "actualizó los enlaces de la joya",
         "cms.translation_equal": "registró una traducción igual",
     },
 )
@@ -132,15 +132,15 @@ _add(
     "Promociones",
     "%",
     {
-        "promotions.created": "creó la promoción",
-        "promotions.updated": "actualizó la promoción",
-        "promotions.deactivated": "desactivó la promoción",
-        "promotions.deleted": "eliminó la promoción",
+        "promotions.created": "creó el cupón",
+        "promotions.updated": "actualizó el cupón",
+        "promotions.deactivated": "desactivó el cupón",
+        "promotions.deleted": "eliminó el cupón",
     },
 )
-_add("Datos del sitio", "⚙", {"core.settings_updated": "actualizó los datos del sitio"})
+_add("Datos de la tienda", "⚙", {"core.settings_updated": "actualizó los datos de la tienda"})
 _add(
-    "Equipo y accesos",
+    "Personas con acceso",
     "♙",
     {
         "accounts.user_created": "creó el usuario",
@@ -150,7 +150,7 @@ _add(
         "accounts.role_permissions_changed": "cambió los permisos del rol",
         "auth.login": "inició sesión",
         "auth.logout": "cerró sesión",
-        "auth.login_failed": "intentó iniciar sesión sin éxito",
+        "auth.login_failed": "intentó entrar y no pudo",
         "auth.2fa_failed": "falló la verificación en dos pasos",
         "auth.2fa_enabled": "activó la verificación en dos pasos",
         "auth.2fa_removed": "quitó la verificación en dos pasos",
@@ -192,7 +192,12 @@ def describe(entry):
     if not action:
         readable = entry.action.replace(".", " · ").replace("_", " ")
         return f"{who(entry)} · Acción registrada: {readable}"
-    return " ".join(part for part in (who(entry), action["verb"], entry.object_repr or "") if part)
+    # Publications are named after their timestamp, which the entry already shows.
+    name = re.sub(r"\s*\d{4}-\d\d-\d\d[ T]\d\d:\d\d\S*", "", entry.object_repr or "").strip()
+    person = who(entry)
+    if entry.action == "auth.login_failed" and person == "Sistema":
+        person = "Alguien"  # Nobody was signed in yet: it was a person, not the system.
+    return " ".join(part for part in (person, action["verb"], name) if part)
 
 
 def _value(value, field):

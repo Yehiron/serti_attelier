@@ -12,6 +12,8 @@ from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from unfold.admin import ModelAdmin
 
+from apps.core.dashboard import TECHNICAL_MODELS
+
 from .models import AuditLog
 from .presentation import ACTION_LABELS, ACTIONS, MODULES, changes, describe, who
 
@@ -75,7 +77,10 @@ def rows_for(entries):
         deleted = False
         if entry.content_type_id and entry.object_id:
             deleted = entry.object_id not in existing.get(entry.content_type_id, set())
-            if not deleted:
+            model_name = f"{entry.content_type.app_label}.{entry.content_type.model}"
+            if model_name in {"cms.homepublication", "cms.pagerevision"}:
+                url = reverse("cms-history")
+            elif not deleted and model_name not in TECHNICAL_MODELS:
                 with contextlib.suppress(NoReverseMatch):
                     url = reverse(
                         f"admin:{entry.content_type.app_label}_{entry.content_type.model}_change",

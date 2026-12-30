@@ -1,6 +1,6 @@
 {% extends 'unfold/layouts/skeleton.html' %}
 
-{% load admin_list i18n static unfold %}
+{% load admin_list client_actions i18n static unfold %}
 
 {# Last block of <head>: the panel stylesheet must win over Unfold and over each screen. #}
 {% block responsive %}
@@ -55,6 +55,9 @@
             </div>
 
             {% block footer %}{% endblock %}
+            {% if not is_popup %}{% screen_help as help_topic %}{% if help_topic %}
+            <p class="sp-screen-help"><span class="material-symbols-outlined" aria-hidden="true">help</span><span>¿Tienes dudas? Mira el paso a paso: <a href="{{ help_topic.url }}">{{ help_topic.title }}</a></span></p>
+            {% endif %}{% endif %}
         </div>
         {% if not is_popup and is_nav_sidebar_enabled %}{% include "admin/core/bottom_nav.html" %}{% endif %}
     </div>

@@ -17,6 +17,7 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from apps.audit.services import record
+from apps.core.admin_presentation import page_links
 
 from . import services
 from .forms import TeammateChangeForm, TeammateCreationForm
@@ -69,6 +70,26 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):  # type: ignore[misc]  # Unfold has 
         if not request.user.is_superuser:
             return (TeamRoleFilter, "is_active")
         return super().get_list_filter(request)
+
+    def changelist_view(
+        self, request: HttpRequest, extra_context: dict[str, Any] | None = None
+    ) -> Any:
+        response = super().changelist_view(
+            request,
+            {**(extra_context or {}), "user_filter": request.GET.get("is_active__exact", "")},
+        )
+        context = getattr(response, "context_data", None) or {}
+        if changelist := context.get("cl"):
+            context["sp_page"] = page_links(changelist)
+            for person in changelist.result_list:
+                roles = [g.name for g in person.groups.all() if g.name in ROLE_PERMISSIONS]
+                person.role_text = (
+                    "Cuenta principal" if person.is_superuser else ", ".join(roles) or "Sin rol"
+                )
+        return response
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[User]:
+        return super().get_queryset(request).prefetch_related("groups")
 
     def get_list_display(self, request: HttpRequest) -> Any:
         if not request.user.is_superuser:

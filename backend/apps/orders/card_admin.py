@@ -23,6 +23,21 @@ else:
     _AdminBase = object
 
 
+def short_status(order: Order) -> tuple[str, str]:
+    """One plain label for lists: what this order is waiting for, and its tone."""
+    if order.needs_attention:
+        return "Revisar", "bad"
+    if order.payment_status == "awaiting_manual_payment":
+        return "Por confirmar", payment_tone(order)
+    if order.payment_status == "pending":
+        return "Esperando pago", payment_tone(order)
+    if order.payment_status != "approved":
+        return f"Pago {order.get_payment_status_display().lower()}", payment_tone(order)
+    if order.fulfillment_status == "unfulfilled":
+        return "Por preparar", delivery_tone(order)
+    return order.get_fulfillment_status_display(), delivery_tone(order)
+
+
 def payment_tone(order: Order) -> str:
     """Colour of the payment label: pending is never shown as if it were paid."""
     if order.payment_status == "approved":
@@ -272,7 +287,7 @@ class OrderCardAdminMixin(_AdminBase):
         error = ""
         try:
             if request.POST.get("confirm") != "yes":
-                raise ValidationError("Confirma qué deseas hacer con la pieza.")
+                raise ValidationError("Confirma qué deseas hacer con la joya.")
             action = request.POST.get("decision")
             if action not in {"release", "retain"}:
                 raise ValidationError("Selecciona una decisión válida.")
@@ -770,11 +785,8 @@ class OrderCardAdminMixin(_AdminBase):
                         "order": row,
                         "item": item,
                         "total": self.total_cop(row),
-                        "tone": "bad"
-                        if row.needs_attention
-                        else payment_tone(row)
-                        if row.payment_status != "approved"
-                        else delivery_tone(row),
+                        "status": short_status(row)[0],
+                        "tone": short_status(row)[1],
                         "more": len(row.items.all()) - 1,
                         "image": self.card_piece_image(item) if item else "",
                         "url": "?" + query.urlencode(),

@@ -69,7 +69,7 @@ def require_commercial_permission(actor: Actor) -> None:
 def deletion_reasons(piece: Piece) -> list[str]:
     reasons = []
     if piece.status != Piece.Status.DRAFT:
-        reasons.append("no es borrador")
+        reasons.append("solo se pueden borrar los borradores")
     if piece.sale_state in (Piece.SaleState.SOLD, Piece.SaleState.RESERVED):
         reasons.append("está vendida o reservada")
     if (
@@ -83,7 +83,7 @@ def deletion_reasons(piece: Piece) -> list[str]:
         if hasattr(piece, "deletion_status_changes")
         else piece.status_changes.exists()
     ):
-        reasons.append("tiene historial de inventario")
+        reasons.append("ya tuvo ventas o apartados")
     if (
         piece.deletion_orderitem_set
         if hasattr(piece, "deletion_orderitem_set")

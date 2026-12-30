@@ -240,6 +240,8 @@ def content_tasks(request: HttpRequest) -> list[dict[str, str]]:
 
 
 def recent_orders() -> list[dict[str, Any]]:
+    from apps.orders.card_admin import short_status
+
     orders = Order.objects.prefetch_related(
         Prefetch("items", queryset=OrderItem.objects.order_by("pk"))
     ).order_by("-created_at")[:5]
@@ -254,10 +256,8 @@ def recent_orders() -> list[dict[str, Any]]:
                 "more": len(items) - 1,
                 "image": items[0].image_path if items else "",
                 "total": format_admin_cop(order.total_cents),
-                "paid": order.payment_status == "approved",
-                "status": order.get_fulfillment_status_display()
-                if order.payment_status == "approved"
-                else order.get_payment_status_display(),
+                "status": short_status(order)[0],
+                "tone": short_status(order)[1],
                 "when": ago(order.created_at),
                 "url": admin_link("orders_order", {"order": order.pk}),
             }

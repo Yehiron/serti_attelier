@@ -12,12 +12,12 @@ test('la auditoría muestra una línea de tiempo legible', async ({ page, contex
   page.on('pageerror', error => errors.push(error));
   const root = session.admin_url.split('/orders/')[0].replace(/\/?$/, '/');
   await page.goto(`${root}audit/auditlog/`);
-  await expect(page.getByRole('heading', { name: 'Auditoría', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Quién cambió qué', exact: true })).toBeVisible();
   const descriptions = await page.locator('.aud-description').allTextContents();
   expect(descriptions.length).toBeGreaterThan(0);
   expect(descriptions.every(text => !/^[a-z]+\.[a-z_]+$/.test(text.trim()))).toBeTruthy();
-  await page.getByRole('navigation', { name: 'Módulo' }).getByRole('link', { name: 'Catálogo' }).click();
-  await page.getByRole('navigation', { name: 'Periodo' }).getByRole('link', { name: 'Hoy' }).click();
+  await page.getByRole('navigation', { name: 'Qué parte' }).getByRole('link', { name: 'Catálogo' }).click();
+  await page.getByRole('navigation', { name: 'Cuándo' }).getByRole('link', { name: 'Hoy' }).click();
   await expect(page.getByText(`E2E material ${stamp}`)).toHaveCount(0); // hidden by default
   // The switch is a link: wait for the new page before checking its state.
   await Promise.all([page.waitForURL(/pruebas=mostrar/), page.getByRole('switch', { name: 'Ocultar pruebas automáticas' }).click()]);

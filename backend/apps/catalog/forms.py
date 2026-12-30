@@ -36,6 +36,16 @@ class CategoryChoiceField(_CategoryChoiceBase):
         )
 
 
+def plain_number(value: Any) -> Any:
+    """People write prices as in the shop: «$ 1.250.000» or «1.250.000,50»."""
+    if not isinstance(value, str):
+        return value
+    text = value.replace("$", "").replace(" ", "").replace("\xa0", "")
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d{1,2})?|\d+,\d{1,2}", text):
+        text = text.replace(".", "").replace(",", ".")
+    return text
+
+
 class PesosField(forms.IntegerField):
     widget = UnfoldAdminIntegerFieldWidget(attrs={"step": "0.01"})
 
@@ -43,18 +53,12 @@ class PesosField(forms.IntegerField):
         return Decimal(value) / 100 if isinstance(value, (int, Decimal)) else value
 
     def clean(self, value: Any) -> int | None:
-        if isinstance(value, str):
-            # People write prices as in the shop: «$ 1.250.000» or «1.250.000,50».
-            text = value.replace("$", "").replace(" ", "").replace("\xa0", "")
-            if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d{1,2})?|\d+,\d{1,2}", text):
-                text = text.replace(".", "").replace(",", ".")
-            value = text
         pesos = forms.DecimalField(
             required=self.required,
             min_value=self.min_value() if callable(self.min_value) else self.min_value,
             max_value=self.max_value() if callable(self.max_value) else self.max_value,
             decimal_places=2,
-        ).clean(value)
+        ).clean(plain_number(value))
         return int(pesos * 100) if pesos is not None else None
 
 
@@ -244,8 +248,8 @@ class PieceForm(BasePieceForm):
     related = forms.ModelMultipleChoiceField(
         queryset=Piece.objects.all(),
         required=False,
-        label=_("Piezas relacionadas"),
-        widget=FilteredSelectMultiple(_("Piezas relacionadas"), is_stacked=False),
+        label=_("Joyas relacionadas"),
+        widget=FilteredSelectMultiple(_("Joyas relacionadas"), is_stacked=False),
     )
     price_cents = PesosField(label=_("Precio (COP)"), min_value=1)
     sale_price_cents = PesosField(label=_("Precio rebajado (COP)"), min_value=1, required=False)
@@ -279,10 +283,10 @@ class ValidatedImageForm(BaseImageForm):
 class CategoryForm(ValidatedImageForm):
     def visibility_help(self):
         return (
-            "Las categorías activas aparecen en Joyería aunque no tengan piezas ni foto. "
+            "Las categorías activas aparecen en Joyería aunque no tengan joyas ni foto. "
             "Las principales también aparecen en Comprar por categoría si esa sección "
             "está publicada. Recarga la tienda para ver los cambios. "
-            "Las piezas recién publicadas pueden tardar unos minutos en aparecer."
+            "Las joyas recién publicadas pueden tardar unos minutos en aparecer."
         )
 
     class Meta:

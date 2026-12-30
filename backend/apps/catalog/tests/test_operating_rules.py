@@ -144,7 +144,7 @@ def test_bulk_results_and_atomic_delete():
     url = reverse("admin:catalog_piece_changelist")
     response = browser.post(url, {"action": "publish", "_selected_action": [good.pk, bad.pk]})
     text = " ".join(str(m) for m in get_messages(response.wsgi_request))
-    assert "1 pieza publicada" in text and bad.sku in text and "categoría" in text
+    assert "1 joya publicada" in text and bad.sku in text and "categoría" in text
     PieceReservation.objects.create(
         piece=bad,
         piece_sku=bad.sku,

@@ -168,7 +168,7 @@ class ContactInquiryAdmin(_InquiryAdminBase):
             ("new", "Sin responder", {"status": "new"}),
             ("answered", "Respondidos", {"status": "answered"}),
             ("archived", "Archivados", {"status": "archived"}),
-            ("piece", "Sobre una pieza", {"topic": "piece"}),
+            ("piece", "Sobre una joya", {"topic": "piece"}),
             ("custom", "Personalización", {"topic": "custom"}),
             ("all", "Todos", {}),
         ]

@@ -1,10 +1,4 @@
 {% extends "admin/client_form_page.html" %}
-{% load i18n %}
-{% block page_title %}{{ title }}: {{ original }}{% endblock %}
-{% block page_subtitle %}{{ title }} «{{ original.name_es }}»: {{ consequence }}{% endblock %}
-{% block page_body %}
-<form method="post">{% csrf_token %}
-{% translate "Confirmar" as submit_label %}
-{% include "admin/client_form_buttons.html" with submit_label=submit_label back_url=back_url %}
-</form>
-{% endblock %}
+{% block page_title %}{{ title }} «{{ original.name_es }}»{% endblock %}
+{% block page_subtitle %}{{ consequence }}{% endblock %}
+{% block page_body %}<form method="post">{% csrf_token %}{% include "admin/client_form_buttons.html" with submit_label=title back_url=back_url %}</form>{% endblock %}

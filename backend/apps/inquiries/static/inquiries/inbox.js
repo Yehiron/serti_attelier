@@ -11,7 +11,7 @@ document.querySelectorAll('.msg-custom [data-money]').forEach(field => field.add
   const whatsapp = document.getElementById('msg-whatsapp');
   const email = document.getElementById('msg-email');
   const offer = document.getElementById('msg-offer');
-  const piece = data.piece || (data.locale === 'en' ? 'the piece' : 'la pieza');
+  const piece = data.piece || (data.locale === 'en' ? 'the piece' : 'la joya');
   const templates = data.locale === 'en' ? {
     thanks: `Hello ${data.name}, thank you for writing to SERTI. We will be happy to help you.`,
     piece: `Hello ${data.name}, thank you for your interest in ${piece}. We will check its availability for you.`,

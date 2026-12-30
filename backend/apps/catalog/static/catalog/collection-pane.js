@@ -24,7 +24,7 @@
   function move(id, index) { ids = ids.filter(x => x !== id); ids.splice(Math.max(0, Math.min(index, ids.length)), 0, id); render(); }
   function render() {
     grid.replaceChildren();
-    if (!ids.length) grid.append(el('p', 'collection-empty', 'Aún no hay piezas. Búscalas en «Agregar piezas» y elige las que quieras.'));
+    if (!ids.length) grid.append(el('p', 'collection-empty', 'Aún no hay joyas. Búscalas en «Agregar joyas» y elige las que quieras.'));
     ids.forEach((id, index) => {
       const p = all.get(id), card = el('article', 'collection-card');
       card.tabIndex = 0; card.draggable = canEdit; card.dataset.pieceId = id;
@@ -53,7 +53,7 @@
     });
     const available = ids.filter(id => all.get(id).sale_state === 'available').length;
     const sold = ids.filter(id => all.get(id).sale_state === 'sold').length;
-    app.querySelector('[data-summary]').textContent = `${ids.length} piezas · ${available} disponibles · ${sold} vendidas`;
+    app.querySelector('[data-summary]').textContent = `${ids.length} joyas · ${available} disponibles · ${sold} vendidas`;
     app.querySelector('[data-dirty]').hidden = !dirty();
     const list = app.querySelector('[data-catalog]'); list.replaceChildren();
     const query = app.querySelector('[data-search]').value.trim().toLocaleLowerCase();

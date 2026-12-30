@@ -1,0 +1,1 @@
+{% if field %}<div class="sp-field"><label for="{{ field.id_for_label }}">{{ label|default:field.label }}{% if optional %} <span class="sp-optional">(opcional)</span>{% endif %}</label>{% if hint %}<p class="sp-hint">{{ hint }}</p>{% endif %}{{ field }}{% if field.errors %}<p class="sp-error" role="alert">{{ field.errors.as_text|cut:"* " }}</p>{% endif %}</div>{% endif %}

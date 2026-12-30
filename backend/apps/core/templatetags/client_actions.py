@@ -19,6 +19,14 @@ def client_row_actions(actions: list[dict[str, Any]], instance: Any) -> list[dic
     return actions
 
 
+@register.simple_tag(takes_context=True)
+def screen_help(context: dict[str, Any]) -> dict[str, str] | None:
+    from apps.core.guide import screen_topic
+
+    request = context.get("request")
+    return screen_topic(request) if request else None
+
+
 @register.filter
 def title_lines(text: str) -> SafeString:
     """Mirror the site's title rule (frontend/lib/title.ts): " / " breaks lines, last one italic."""

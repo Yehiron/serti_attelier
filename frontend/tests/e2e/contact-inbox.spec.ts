@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { adminSession, manage } from './support';
 
-test('bandeja de contacto permite preparar y registrar una respuesta', async ({ page, context, baseURL }) => {
+test('bandeja de contacto permite preparar y registrar una respuesta', async ({ page, context, baseURL, isMobile }) => {
   const session = adminSession();
   const root = session.admin_url.split('/orders/')[0].replace(/\/?$/, '/');
   await context.addCookies([{ name: session.name, value: session.value, url: baseURL! }]);
@@ -17,6 +17,8 @@ test('bandeja de contacto permite preparar y registrar una respuesta', async ({ 
   expect(decodeURIComponent((await page.locator('#msg-whatsapp').getAttribute('href'))!)).toContain(text);
   expect(decodeURIComponent((await page.locator('#msg-email').getAttribute('href'))!)).toContain(text);
   await page.getByRole('button', { name: 'Marcar como respondido' }).click();
+  await expect(page.locator('.sp-tag').filter({ hasText: 'Respondido' }).first()).toBeVisible();
+  if (isMobile) await page.getByRole('link', { name: 'Todos los mensajes' }).click(); // a phone shows the list or the message
   await page.getByRole('link', { name: /Respondidos/ }).click();
   await expect(page.getByText(`E2E ${tag}`).first()).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

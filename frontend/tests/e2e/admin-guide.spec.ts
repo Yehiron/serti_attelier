@@ -8,7 +8,7 @@ test('la guía de uso se busca, se abre por tema y se imprime completa', async (
   page.on('pageerror', error => errors.push(error.message));
   const root = session.admin_url.split('/orders/')[0].replace(/\/?$/, '/');
   await page.goto(`${root}guia/`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Guía de uso' }).last()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ayuda', exact: true })).toBeVisible();
 
   // Search ignores accents and capitals, and says when nothing matches.
   const search = page.getByLabel('Buscar en la guía');

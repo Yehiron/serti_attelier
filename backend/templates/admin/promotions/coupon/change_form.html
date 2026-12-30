@@ -1,0 +1,21 @@
+{% extends "admin/change_form.html" %}
+{% block field_sets %}{% if has_change_permission or add %}{% with f=adminform.form %}
+<header class="sp-head"><div><h1 class="sp-h1">{% if add %}Crear un cupón{% else %}Cupón {{ original.code }}{% endif %}</h1><p class="sp-lead">{% if add %}Escribe el código, cuánto descuenta y hasta cuándo sirve.{% else %}Los pedidos que ya usaron este cupón no cambian.{% endif %}</p></div></header>
+<section class="sp-card sp-form"><h2>El descuento</h2>
+{% include "admin/includes/sp_field.html" with field=f.code label="Código" hint="Corto y fácil de escribir, por ejemplo MAMA10." %}
+<div class="sp-two">{% include "admin/includes/sp_field.html" with field=f.kind label="Tipo de descuento" %}{% include "admin/includes/sp_field.html" with field=f.amount label="¿Cuánto descuenta?" hint="El porcentaje (de 1 a 90) o el valor en pesos." %}</div>
+{% include "admin/includes/sp_switch.html" with field=f.is_active label="Cupón encendido" hint="Si lo apagas, nadie puede usarlo hasta que lo enciendas otra vez." %}
+</section>
+<section class="sp-card sp-form"><h2>¿Desde cuándo y hasta cuándo?</h2><p class="sp-note">Si lo dejas vacío y sin límite de usos, el cupón sirve siempre.</p>
+<div class="sp-two">{% include "admin/includes/sp_field.html" with field=f.starts_at label="Empieza" optional=True %}{% include "admin/includes/sp_field.html" with field=f.ends_at label="Termina" optional=True %}</div>
+{% include "admin/includes/sp_field.html" with field=f.max_uses label="¿Cuántas veces se puede usar en total?" hint="Vacío significa sin límite." optional=True %}
+</section>
+<details class="sp-card sp-more" {% if adminform.form.errors or original.pk and coupon_has_conditions %}open{% endif %}><summary>Más condiciones <span class="sp-optional">(opcional)</span></summary><div class="sp-form">
+<div class="sp-two">{% include "admin/includes/sp_field.html" with field=f.max_uses_per_email label="Usos por cada cliente" hint="Vacío significa sin límite." %}{% include "admin/includes/sp_field.html" with field=f.min_subtotal_cents label="Compra mínima en pesos" hint="Vacío significa sin mínimo." %}</div>
+{% include "admin/includes/sp_switch.html" with field=f.applies_to_sale_items label="También sirve para joyas en promoción" hint="Si no lo marcas, no se suma a los precios rebajados." %}
+<fieldset class="sp-options"><legend>Solo para estas categorías</legend><p class="sp-hint">Si no marcas ninguna, sirve para todas.</p>{{ f.categories }}{{ f.categories.errors }}</fieldset>
+<fieldset class="sp-options"><legend>Solo para estas colecciones</legend><p class="sp-hint">Si no marcas ninguna, sirve para todas.</p>{{ f.collections }}{{ f.collections.errors }}</fieldset>
+</div></details>
+<div class="sp-actions sp-form-end"><button class="sp-btn sp-btn-main sp-btn-big" name="_save">{% if add %}Crear cupón{% else %}Guardar cambios{% endif %}</button><a class="sp-btn sp-btn-big" href="{% url 'admin:promotions_coupon_changelist' %}">Cancelar</a>{% if original.pk and perms.audit.view_auditlog %}<a class="sp-btn sp-btn-quiet" href="{% url 'admin:audit_auditlog_changelist' %}?q={{ original.code|urlencode }}">Ver cambios</a>{% endif %}{% if original.pk and has_delete_permission %}<a class="sp-btn sp-btn-danger sp-end" href="{% url 'admin:promotions_coupon_delete' original.pk %}">Eliminar cupón</a>{% endif %}</div>
+{% endwith %}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% endblock %}

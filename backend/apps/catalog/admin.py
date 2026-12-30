@@ -199,7 +199,7 @@ class TranslatedAdmin(
                     or any(len(request.POST.getlist(key)) != 1 for key in submitted)
                 ):
                     raise ValidationError(
-                        "Debes indicar una decisión válida para cada pieza vinculada."
+                        "Debes indicar una decisión válida para cada joya vinculada."
                     )
                 destinations = {str(dest.pk): dest for dest in self.deletion_destinations(obj)}
                 plan = []
@@ -224,7 +224,7 @@ class TranslatedAdmin(
                             )
                         action = "delete"
                     else:
-                        raise ValidationError("Selecciona una decisión válida para cada pieza.")
+                        raise ValidationError("Selecciona una decisión válida para cada joya.")
                     plan.append((piece, action, destination))
                 counts = {"move": 0, "remove": 0, "delete": 0}
                 for piece, action, destination in plan:
@@ -252,7 +252,7 @@ class TranslatedAdmin(
                 name = obj.name_es
                 services.delete_catalog_object(obj, actor=request.user, request=request)
             details = [
-                f"{counts[key]} pieza{'s' if counts[key] != 1 else ''} {verb}"
+                f"{counts[key]} joya{'s' if counts[key] != 1 else ''} {verb}"
                 f"{'s' if counts[key] != 1 else ''}"
                 for key, verb in (
                     ("move", "movida"),
@@ -547,7 +547,7 @@ class CategoryAdmin(TaxonomyPaneMixin):
             else format_html("<strong>{}</strong>", obj.name_es)
         )
 
-    @admin.display(description="Piezas publicadas")
+    @admin.display(description="Joyas publicadas")
     def published_count(self, obj):
         return obj.published_total
 
@@ -556,7 +556,7 @@ class CategoryAdmin(TaxonomyPaneMixin):
         return format_html(
             '<span class="ca-badge">{}</span>',
             (
-                "Visible en la tienda · sin piezas publicadas"
+                "Visible en la tienda · sin joyas publicadas"
                 if not obj.published_total
                 else "Visible en la tienda"
             )
@@ -1173,7 +1173,7 @@ class PieceAdmin(
             },
         ),
         (
-            _("Detalles de la pieza"),
+            _("Detalles de la joya"),
             {
                 "fields": (
                     "metal",
@@ -1205,7 +1205,7 @@ class PieceAdmin(
             {
                 "classes": ["collapse"],
                 "fields": ("seo_title", "seo_description"),
-                "description": _("Opcional. Cómo aparece la pieza en Google."),
+                "description": _("Opcional. Cómo aparece la joya en Google."),
             },
         ),
         (
@@ -1274,7 +1274,7 @@ class PieceAdmin(
                         for url, label, icon, external in links
                     ),
                 ),
-                deletion_icon(obj, "", "Eliminar pieza")
+                deletion_icon(obj, "", "Eliminar joya")
                 if self.has_delete_permission(request)
                 else "",
             )
@@ -1475,7 +1475,7 @@ class PieceAdmin(
             ]
             if failures:
                 self.message_user(
-                    request, "No se borró ninguna pieza: " + "; ".join(failures), messages.ERROR
+                    request, "No se borró ninguna joya: " + "; ".join(failures), messages.ERROR
                 )
                 return None
             return delete_selected(self, request, queryset)
@@ -1599,9 +1599,12 @@ class PieceAdmin(
                         "release_cancelled": _("Volver a poner a la venta"),
                     }[operation],
                     "consequence": {
-                        "publish": "Se verá en la tienda si cumple los requisitos de publicación.",
+                        "publish": (
+                            "Se verá en la tienda si tiene nombre, descripción, categoría, "
+                            "precio y foto."
+                        ),
                         "hide": "Dejará de verse en la tienda; podrás volver a publicarla.",
-                        "unhide": "Volverá a verse en la tienda si cumple los requisitos.",
+                        "unhide": "Volverá a verse en la tienda.",
                         "archive": (
                             "Dejará de verse en la tienda y en tu lista de joyas. No se borra "
                             "nada: puedes recuperarla cuando quieras desde «Archivadas»."
@@ -1610,12 +1613,14 @@ class PieceAdmin(
                             "Volverá a tu lista como borrador, con sus fotos y datos. "
                             "No se verá en la tienda hasta que la publiques."
                         ),
-                        "duplicate": "Se creará un borrador con otro SKU. Las fotos no se copian.",
+                        "duplicate": (
+                            "Se creará un borrador con los mismos textos y otro código. "
+                            "Las fotos no se copian."
+                        ),
                         "preorder_on": "Se ofrecerá en preventa.",
                         "preorder_off": "Dejará de ofrecerse en preventa.",
                         "release_cancelled": (
-                            "La pieza retenida por cancelación "
-                            "volverá a estar disponible para comprar."
+                            "La joya del pedido cancelado volverá a estar disponible para comprar."
                         ),
                     }[operation],
                     "back_url": reverse("admin:catalog_piece_change", args=[object_id]),
@@ -1681,7 +1686,7 @@ class PieceAdmin(
         # Called after related images are saved, so publication sees the complete piece.
         try:
             services.publish_piece(obj, request.user, request)
-            self.message_user(request, _("Pieza publicada."), messages.SUCCESS)
+            self.message_user(request, _("Joya publicada."), messages.SUCCESS)
         except (DomainError, ValidationError) as exc:
             obj.refresh_from_db()
             if (
@@ -1821,7 +1826,7 @@ class PieceAdmin(
             "catalog.add_piece"
         )
 
-    @admin.action(description=_("Duplicar como nueva pieza"), permissions=["duplicate"])
+    @admin.action(description=_("Duplicar como nueva joya"), permissions=["duplicate"])
     def duplicate(
         self, request: HttpRequest, queryset: QuerySet[Piece]
     ) -> HttpResponseRedirect | None:
@@ -1829,7 +1834,7 @@ class PieceAdmin(
             raise PermissionDenied
         if queryset.count() != 1:
             self.message_user(
-                request, "Selecciona una sola pieza para duplicar y abrir su copia.", messages.ERROR
+                request, "Selecciona una sola joya para duplicar y abrir su copia.", messages.ERROR
             )
             return None
         return self.copy_response(
@@ -2023,15 +2028,19 @@ class PieceAdmin(
             try:
                 if action_name == "archive":
                     services.archive_piece(piece, request.user, request)
-                    message = "Pieza archivada."
+                    message = (
+                        "La joya quedó archivada. La recuperas cuando quieras desde «Archivadas»."
+                    )
                 elif action_name == "hide":
                     services.hide_pieces(Piece.objects.filter(pk=piece.pk), request.user, request)
-                    message = "Pieza oculta."
+                    message = "La joya ya no se ve en la tienda. Sigue en tu lista."
                 elif action_name == "delete":
                     if request.POST.get("sku") != piece.sku:
-                        raise ValidationError("El SKU no coincide.")
+                        raise ValidationError(
+                            "El código que escribiste no coincide. No se eliminó nada."
+                        )
                     services.hard_delete_piece(piece, actor=request.user, request=request)
-                    message = "Pieza eliminada definitivamente."
+                    message = "La joya se eliminó para siempre."
                 else:
                     raise ValidationError("Selecciona una opción válida.")
                 self.message_user(request, message, messages.SUCCESS)
@@ -2040,7 +2049,7 @@ class PieceAdmin(
                 self.message_user(request, "; ".join(exc.messages), messages.ERROR)
         context = {
             **self.admin_site.each_context(request),
-            "title": "¿Qué quieres hacer con esta pieza?",
+            "title": "¿Qué quieres hacer con esta joya?",
             "opts": self.opts,
             "original": piece,
             "piece": piece,
@@ -2132,9 +2141,9 @@ class PieceAdmin(
             "preorder_off": "retiradas de preventa",
         }[action]
         if successes == 1:
-            message = f"1 pieza {label.replace('adas', 'ada')}."
+            message = f"1 joya {label.replace('adas', 'ada')}."
         else:
-            message = f"{successes} piezas {label}."
+            message = f"{successes} joyas {label}."
         if failures:
             verb = {
                 "publish": "publicar",
@@ -2226,7 +2235,7 @@ class PieceImageAdmin(ClientPresentationMixin, TabbedTranslationAdmin[PieceImage
     def save_model(self, request: HttpRequest, obj: PieceImage, form: Any, change: bool) -> None:
         previous = PieceImage.objects.filter(pk=obj.pk).first() if change else None
         if previous and previous.piece_id != obj.piece_id:
-            raise ValidationError("No se puede mover una foto a otra pieza.")
+            raise ValidationError("No se puede mover una foto a otra joya.")
         photos = [photo for photo in obj.piece.images.all() if photo.pk != obj.pk]
         services.apply_photo_changes(obj.piece, [*photos, obj], actor=request.user, request=request)
 

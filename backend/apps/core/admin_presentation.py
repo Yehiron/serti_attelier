@@ -14,12 +14,12 @@ from unfold.utils import display_for_label
 HELP = {
     "name": _("Nombre que verá el cliente en la página web."),
     "title": _("Título que se mostrará en la página web."),
-    "short_description": _("Una frase breve para presentar la pieza en el catálogo."),
-    "long_description": _("Cuenta los detalles, el tamaño y el acabado de la pieza."),
-    "care": _("Explica cómo limpiar y conservar la pieza."),
+    "short_description": _("Una frase breve para presentar la joya en el catálogo."),
+    "long_description": _("Cuenta los detalles, el tamaño y el acabado de la joya."),
+    "care": _("Explica cómo limpiar y conservar la joya."),
     "is_primary": _("Usa esta foto como imagen principal del catálogo."),
-    "is_hover": _("Muestra esta foto cuando el cliente pase el cursor por la pieza."),
-    "category": _("Elige la categoría donde aparecerá la pieza."),
+    "is_hover": _("Muestra esta foto cuando el cliente pase el cursor por la joya."),
+    "category": _("Elige la categoría donde aparecerá la joya."),
     "is_active": _("Activa esta opción para que esté disponible en la página web."),
     "subtitle": _("Texto breve que acompaña al título."),
     "body": _("Contenido que se mostrará al visitar esta sección."),
@@ -35,11 +35,11 @@ HELP = {
     "certificate_price_cents": _(
         "Precio en pesos que se cobra si el cliente solicita un certificado."
     ),
-    "stones": _("Pasa a la derecha las piedras de la pieza."),
-    "materials": _("Pasa a la derecha los materiales de la pieza."),
-    "related": _("Piezas que se sugieren al final de esta pieza en la página web."),
-    "description": _("Describe la pieza o el contenido con palabras sencillas."),
-    "original": _("Sube una foto nítida de la pieza."),
+    "stones": _("Pasa a la derecha las piedras de la joya."),
+    "materials": _("Pasa a la derecha los materiales de la joya."),
+    "related": _("Joyas que se sugieren al final de esta joya en la página web."),
+    "description": _("Describe la joya o el contenido con palabras sencillas."),
+    "original": _("Sube una foto nítida de la joya."),
     "image": _("Selecciona la imagen que se mostrará en esta sección."),
     "cover_image": _("Selecciona una imagen para la portada del catálogo."),
     "alt": _("Describe la imagen para las personas que no pueden verla."),
@@ -56,6 +56,16 @@ HELP = {
         "Compra mínima en pesos para usar este cupón. Cero significa sin mínimo."
     ),
 }
+
+
+def page_links(changelist: Any) -> dict[str, Any]:
+    """Previous and next addresses of a list, keeping its search and filters."""
+    number, last = changelist.page_num, changelist.paginator.num_pages
+    return {
+        "number": number,
+        "previous": changelist.get_query_string({"p": number - 1}) if number > 1 else "",
+        "next": changelist.get_query_string({"p": number + 1}) if number < last else "",
+    }
 
 
 def thumbnail_url(image: Any) -> str:

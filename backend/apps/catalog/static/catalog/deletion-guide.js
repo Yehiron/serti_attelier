@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const update = () => {
     const ready = decisions.filter((select) => select.value).length;
     form.querySelector("[data-guide-meter]").style.width = (decisions.length ? ready / decisions.length * 100 : 0) + "%";
-    form.querySelector("[data-guide-count]").textContent = ready + " de " + decisions.length + " piezas listas";
+    form.querySelector("[data-guide-count]").textContent = ready + " de " + decisions.length + " joyas listas";
     const complete = decisions.length > 0 && ready === decisions.length && !blocked;
     if (button) button.disabled = !complete;
     document.querySelector('[data-guide-step="1"]').className = complete ? "done" : "now";

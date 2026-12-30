@@ -57,7 +57,7 @@ def test_confirm_csrf_and_audit(model):
     secure.cookies = browser.cookies
     response = secure.get(url)
     assert response.status_code == 200
-    assert "Esta acción no se puede deshacer" in response.content.decode()
+    assert "Esto no se puede deshacer" in response.content.decode()
     assert secure.post(url, {"post": "yes"}).status_code == 403
     token = secure.cookies["csrftoken"].value
     assert secure.post(url, {"post": "yes", "csrfmiddlewaretoken": token}).status_code == 302
@@ -111,13 +111,13 @@ def test_empty_category_visible_and_append_position():
     assert {item["slug"] for item in home_categories("es")} >= {"gorras", "nueva"}
     browser, _ = staff(PROPIETARIO)
     assert (
-        ">Sin piezas</span>"
+        ">Sin joyas</span>"
         in browser.get(reverse("admin:catalog_category_changelist")).content.decode()
     )
     response = browser.get("/api/v1/catalog/taxonomy?locale=en")
     assert "gorras" in str(response.data)
     assert (
-        "aunque no tengan piezas ni foto"
+        "aunque no tengan joyas ni foto"
         in browser.get(
             reverse("admin:catalog_category_change", args=[cat.pk]), follow=True
         ).content.decode()
@@ -133,7 +133,7 @@ def test_children_protected_on_confirmation():
     child = category("Hija", parent=root)
     url = reverse("admin:catalog_category_delete", args=[root.pk])
     html = browser.get(url).content.decode()
-    assert "Primero resuelve sus subcategorías" in html
+    assert "Primero mueve o elimina las categorías que tiene dentro" in html
     assert "Hija" in html
     assert reverse("admin:catalog_category_change", args=[child.pk]) in html
     assert 'name="post"' not in html
@@ -253,7 +253,7 @@ def test_category_move_and_children():
     piece = make_piece(1, category=old)
     html = browser.get(reverse("admin:catalog_category_delete", args=[old.pk])).content.decode()
     assert f'value="move:{child.pk}"' not in html
-    assert "Primero resuelve sus subcategorías" in html
+    assert "Primero mueve o elimina las categorías que tiene dentro" in html
     browser.post(resolver(old), {f"decision_{piece.pk}": f"move:{target.pk}"})
     piece.refresh_from_db()
     assert piece.category_id == old.pk
@@ -274,8 +274,8 @@ def test_guide_options_and_permissions():
     published.stones.add(obj)
     url = reverse("admin:catalog_stone_delete", args=[obj.pk])
     html = browser.get(url).content.decode()
-    assert all(text in html for text in ("SKU1", "Pieza 1", "Cambiar a Rubí", "Aplicar y eliminar"))
+    assert all(text in html for text in ("SKU1", "Pieza 1", "Mover a Rubí", "Mover y eliminar"))
     assert f'value="move:{target.pk}"' in html
-    assert html.count('<option value="delete">Eliminar la pieza</option>') == 1
+    assert html.count('<option value="delete">Eliminar la joya</option>') == 1
     restricted, _ = staff(CONTENIDO)
     assert restricted.post(resolver(obj), {f"decision_{draft.pk}": "remove"}).status_code == 403

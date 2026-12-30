@@ -38,7 +38,7 @@
 <div class="sp-field"><label for="pl-offer">Precio en promoción</label><p class="sp-hint">Opcional. El precio normal se verá tachado. Déjalo vacío para quitar la promoción.</p><input id="pl-offer" name="sale_price_cents" inputmode="numeric" autocomplete="off" data-money><p class="sp-error" data-error="sale_price_cents" role="alert"></p></div>
 <p class="sp-error" data-error="all" role="alert"></p><footer><button class="sp-btn" type="button" data-close>Cancelar</button><button class="sp-btn sp-btn-main" type="submit">Guardar precio</button></footer></form></dialog>
 <dialog class="sp-dialog" id="pl-sell" aria-labelledby="pl-sell-t"><form data-sell-form>{% csrf_token %}<h2 id="pl-sell-t">¿Ya vendiste esta joya en persona?</h2><p data-name></p><p>Aparecerá como <b>Vendida</b> y nadie podrá comprarla en la tienda. Si fue un error, puedes deshacerlo.</p>
-<div class="sp-field"><label for="pl-note">Nota para ti (opcional)</label><input id="pl-note" name="note" maxlength="64" placeholder="Feria de diciembre"><p class="sp-hint">No crea un pedido ni suma en Informes. No escribas datos de la clienta.</p></div>
+<div class="sp-field"><label for="pl-note">Nota para ti (opcional)</label><input id="pl-note" name="note" maxlength="64" placeholder="Feria de diciembre"><p class="sp-hint">No crea un pedido ni suma en Informes. No escribas datos del cliente.</p></div>
 <p class="sp-error" data-error="all" role="alert"></p><footer><button class="sp-btn" type="button" data-close>Cancelar</button><button class="sp-btn sp-btn-main" type="submit">Sí, ya la vendí</button></footer></form></dialog>
 <div class="sp-toast" role="status" data-toast hidden></div>
 <script src="{% static 'catalog/piece-list.js' %}" defer></script>

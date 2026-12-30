@@ -1,7 +1,7 @@
 /* «Mis joyas». Colours, type and controls come from core/panel.css. */
 .pl{padding-bottom:40px}.pl[aria-busy] [data-results]{opacity:.55;transition:opacity var(--sp-ease)}
 .pl-task{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:0 0 16px;font-size:17px}.pl-task a{text-decoration:underline;padding:8px 0}
-.pl-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}.pl-search{position:relative;flex:1 1 320px}.pl-search .material-symbols-outlined{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--sp-muted)}.pl-search .sp-input{width:100%;max-width:none;padding-left:46px}
+.pl-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}.pl-search{position:relative;flex:1 1 220px}.pl-search .material-symbols-outlined{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--sp-muted)}.pl-search .sp-input{width:100%;max-width:none;padding-left:46px}
 .pl-select{display:grid;gap:4px;min-width:0}.pl-select label{font-size:14px;color:var(--sp-muted);font-weight:500}.pl-select .sp-input{max-width:100%;padding-right:36px}
 .pl-more[open]{flex-basis:100%}.pl-more>summary{list-style:none;min-height:48px}.pl-more>summary::-webkit-details-marker{display:none}.pl-more>div{display:flex;flex-wrap:wrap;gap:12px;padding-top:12px}
 .pl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.pl-bar p{margin:0;color:var(--sp-muted)}.pl-bar a{color:var(--sp-wine);text-decoration:underline}

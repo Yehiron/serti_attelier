@@ -65,8 +65,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "Si pasas 30 minutos sin usar el panel, se cierra solo: vuelve a entrar.",
                 ),
                 (
-                    "El menú está a la izquierda. En el celular se abre con el botón de arriba "
-                    "a la izquierda.",
+                    "El menú está a la izquierda. En el celular está abajo: con **Menú** ves todo.",
                     "Cada persona debe tener su propio usuario. Así queda claro quién hizo "
                     "cada cambio.",
                 ),
@@ -78,17 +77,18 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Tu rutina de cada día",
                 "Cinco minutos en la mañana y otros cinco en la tarde.",
                 (
-                    "Entra a **Inicio** y mira **Pendientes para hoy**: ahí está lo que "
-                    "necesita atención.",
-                    "En **Pedidos**, revisa **Por preparar** y **Pagos manuales por confirmar**.",
-                    "Responde los **Mensajes** que estén sin responder.",
+                    "Entra a **Inicio** y mira **Necesita tu atención**: ahí está lo "
+                    "pendiente, con un botón para resolverlo.",
+                    "En **Pedidos**, revisa **Por preparar**. Las transferencias por "
+                    "confirmar salen en Inicio.",
+                    "Responde los **Mensajes** y las **Personalizaciones** nuevas.",
                     "Mira la campana de arriba a la derecha: avisa cuando llega un pedido.",
-                    "Entra a la tienda con **Ver tienda** y confirma que todo se vea bien.",
+                    "Entra a la tienda con **Ver mi tienda** y confirma que todo se vea bien.",
                 ),
                 link="admin:index",
                 link_label="Ir a Inicio",
                 image="inicio",
-                image_alt="Pantalla de inicio con ventas, pendientes y mensajes",
+                image_alt="Pantalla de inicio con lo que necesita atención y los accesos rápidos",
             ),
         ),
     ),
@@ -99,24 +99,23 @@ CHAPTERS: tuple[Chapter, ...] = (
             Topic(
                 "preparar-enviar",
                 "Preparar y enviar un pedido",
-                "Desde que se aprueba el pago hasta que la clienta lo recibe.",
+                "Desde que se aprueba el pago hasta que el cliente lo recibe.",
                 (
-                    "Entra a **Pedidos** y elige uno en la lista. El detalle se abre al lado.",
+                    "Entra a **Pedidos** y toca uno. Arriba verás el **Siguiente paso**.",
                     "Comprueba que diga **Pagado**. Si no, no lo prepares todavía.",
                     "Pulsa **Empezar a preparar**.",
-                    "Usa **Imprimir guía de empaque** y empaca la pieza. Si pidió certificado, "
-                    "imprímelo desde el botón **⋯**.",
+                    "Usa **Imprimir guía de empaque** y empaca la joya. Si pidió certificado, "
+                    "imprímelo desde **Más opciones**.",
                     "Cuando lo entregues a la transportadora, escribe la **Transportadora** y el "
                     "**Número de guía**.",
-                    "Marca la casilla **Enviar notificación por correo**: viene desmarcada y, "
-                    "si la olvidas, la clienta no recibe el aviso.",
+                    "Marca **Avisarle por correo**: si la olvidas, el cliente no recibe el aviso.",
                     "Pulsa **Marcar enviado**.",
-                    "Cuando la clienta lo reciba, pulsa **Marcar entregado**.",
+                    "Cuando el cliente lo reciba, pulsa **Marcar entregado**.",
                 ),
                 (
-                    "Si entregas la pieza en persona y no hay guía, pulsa **⋯**, luego "
-                    "**Cambiar estado, cancelar o devolver**: allí el número de guía es opcional.",
-                    "Toca el celular de la clienta para escribirle por WhatsApp.",
+                    "Si entregas la joya en persona y no hay guía, abre "
+                    "**Más opciones** y usa **Cambiar estado**: allí la guía es opcional.",
+                    "Toca el celular del cliente para escribirle por WhatsApp.",
                 ),
                 link="admin:orders_order_changelist",
                 link_label="Ir a Pedidos",
@@ -130,14 +129,14 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Para pedidos que se pagan por fuera de Wompi.",
                 (
                     "Revisa en la cuenta del banco que el dinero **sí llegó** y que el valor "
-                    "es el correcto. Un pantallazo de la clienta no es suficiente.",
+                    "es el correcto. Un pantallazo del cliente no es suficiente.",
                     "En **Pedidos**, abre el pedido y pulsa **Confirmar pago recibido**.",
                     "Escribe la **Referencia del pago** y sube el **Soporte** en foto o PDF.",
                     "Pulsa **Confirmar pago**. El pedido pasa a Pagado y ya puedes prepararlo.",
                 ),
                 (
                     "Los pagos con Wompi se confirman solos. No tienes que hacer nada.",
-                    "Mientras no se paga, la pieza queda reservada por un tiempo. Después vuelve "
+                    "Mientras no se paga, la joya queda reservada por un tiempo. Después vuelve "
                     "a estar disponible en la tienda.",
                 ),
                 "Confirmar un pago que no llegó significa entregar una joya sin cobrarla.",
@@ -150,25 +149,24 @@ CHAPTERS: tuple[Chapter, ...] = (
             Topic(
                 "cancelar",
                 "Cancelar o recibir una devolución",
-                "Qué hacer con el pedido, con el dinero y con la pieza.",
+                "Qué hacer con el pedido, con el dinero y con la joya.",
                 (
-                    "Abre el pedido, pulsa **⋯** y elige **Cambiar estado, cancelar o devolver**.",
-                    "Elige **Cancelado** si todavía no se ha enviado, o **Devuelto** si ya "
-                    "se envió.",
+                    "Abre el pedido y entra a **Más opciones**.",
+                    "Usa **Cancelar pedido** si no se ha enviado, o **Registrar devolución** "
+                    "si ya se envió.",
                     "Escribe el motivo. Para cancelar es obligatorio.",
-                    "Marca **Enviar notificación al cliente por correo** si quieres avisarle, y "
-                    "pulsa **Sí, cambiar estado**.",
+                    "Marca **Avisarle por correo** si quieres que se entere, y confirma.",
                     "Si ya había pagado, devuelve el dinero **desde el panel de Wompi** o por "
                     "transferencia. El panel de SERTI no devuelve dinero.",
-                    "Si cancelaste un pedido pagado, en la misma ficha pulsa **Resolver** en la "
-                    "incidencia **Devolución de dinero pendiente** cuando le devuelvas el dinero.",
-                    "Para vender de nuevo una pieza **cancelada**, pulsa **Volver a poner a la "
+                    "Si cancelaste un pedido pagado, el pedido queda en **Por revisar** "
+                    "hasta que anotes cómo devolviste el dinero con **Marcar como resuelto**.",
+                    "Para vender de nuevo una joya **cancelada**, pulsa **Volver a poner a la "
                     "venta** en esa ficha. Mientras tanto queda reservada.",
                 ),
                 (
-                    "Las devoluciones no envían correo. Avísale a la clienta por WhatsApp.",
-                    "Una pieza **devuelta** sigue como Vendida. Para ofrecerla otra vez, usa "
-                    "**Duplicar** en esa pieza, súbele las fotos y publícala.",
+                    "Las devoluciones no envían correo. Avísale al cliente por WhatsApp.",
+                    "Una joya **devuelta** sigue como Vendida. Para ofrecerla otra vez, usa "
+                    "**Duplicar** en esa joya, súbele las fotos y publícala.",
                 ),
                 "Un pedido cancelado o devuelto no se puede reactivar.",
                 link="admin:orders_order_changelist",
@@ -180,8 +178,8 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Responder mensajes",
                 "Los que llegan desde la página de Contacto.",
                 (
-                    "Entra a **Mensajes** y elige uno de la lista.",
-                    "Escribe tu respuesta o empieza con una plantilla, como **Agendar cita**.",
+                    "Entra a **Mensajes** y toca uno de la lista.",
+                    "Escribe tu respuesta o empieza con una lista, como **Agendar cita**.",
                     "Pulsa **Responder por WhatsApp** o **Responder por correo**. Se abre tu "
                     "aplicación con el texto listo; envíalo desde ahí.",
                     "Vuelve al panel y pulsa **Marcar como respondido**.",
@@ -192,84 +190,130 @@ CHAPTERS: tuple[Chapter, ...] = (
                 link="admin:inquiries_contactinquiry_changelist",
                 link_label="Ir a Mensajes",
                 image="mensajes",
-                image_alt="Bandeja de mensajes con uno abierto y las plantillas de respuesta",
+                image_alt="Bandeja de mensajes con uno abierto y las respuestas listas",
+                permission="inquiries.view_contactinquiry",
+            ),
+            Topic(
+                "personalizaciones",
+                "Seguir una personalización",
+                "Personas que quieren una joya hecha a su medida.",
+                (
+                    "Entra a **Personalizaciones** y toca una solicitud.",
+                    "Escríbele por WhatsApp o por correo desde ahí mismo.",
+                    "En **Seguimiento**, elige en qué va: por ejemplo, cotizada o en el taller.",
+                    "Anota lo que te dijo: talla, piedra, ideas y presupuesto.",
+                    "Escribe el **valor que le cotizaste**, el **anticipo** y la "
+                    "**fecha prometida**.",
+                    "Pulsa **Guardar seguimiento**.",
+                ),
+                (
+                    "Las notas y los valores solo los ve tu equipo.",
+                    "Si te manda fotos de referencia, guárdalas en el chat: el panel todavía no "
+                    "las recibe.",
+                ),
+                "El anticipo queda solo anotado: el panel no lo cobra.",
+                link="admin:inquiries_contactinquiry_changelist",
+                query="bandeja=custom",
+                link_label="Ir a Personalizaciones",
                 permission="inquiries.view_contactinquiry",
             ),
         ),
     ),
     Chapter(
-        "Piezas y catálogo",
+        "Tus joyas",
         "diamond",
         (
             Topic(
                 "crear-pieza",
-                "Crear una pieza",
-                "De la foto a la tienda.",
+                "Agregar una joya",
+                "Cuatro pasos cortos. Puedes parar y seguir después.",
                 (
-                    "Entra a **Piezas** y pulsa **Nueva pieza**.",
-                    "Escribe el nombre y la descripción corta en español.",
-                    "Elige la categoría, las piedras y los materiales.",
-                    "Escribe el precio en pesos, sin puntos ni signo.",
-                    "Deja vacío el SKU: se crea solo.",
-                    "En **Fotos**, agrega las imágenes y elige una **principal**.",
-                    "Guarda. Queda como **borrador**: todavía no se ve en la tienda.",
-                    "Cuando las fotos terminen de procesarse, usa **Publicar**.",
+                    "Toca **Agregar joya** en Inicio o en **Mis joyas**.",
+                    "**Fotografías:** elige todas las que tenga la joya. La primera es la portada.",
+                    "**Información general:** el nombre, la categoría y una descripción corta.",
+                    "**Características:** la piedra, el metal y las medidas que sepas. Lo que "
+                    "dejes vacío no se muestra.",
+                    "**Precio y publicación:** el precio en pesos, sin puntos. A un lado ves "
+                    "cómo quedará.",
+                    "Pulsa **Publicar en mi tienda**, o **Guardar para después** si te falta algo.",
                 ),
                 (
-                    "Para publicar hacen falta nombre, descripción corta, categoría, precio y "
-                    "foto principal. Si falta algo, el panel te dice qué es.",
-                    "El inglés es opcional, pero ayuda a vender a visitantes de otros países.",
-                    "Si es parecida a otra, usa **Duplicar**: copia los textos, pero no las fotos.",
+                    "Lo que guardas para después queda en **Borradores**: nadie lo ve en la "
+                    "tienda.",
+                    "Lo que hace falta para publicar está marcado como **Necesario para "
+                    "publicar**.",
+                    "El código de referencia se crea solo.",
+                    "Si es parecida a otra, abre esa joya y usa **Más opciones**, **Duplicar**: "
+                    "copia los textos, pero no las fotos.",
                 ),
                 link="admin:catalog_piece_add",
-                link_label="Crear una pieza",
+                link_label="Agregar una joya",
                 image="piezas",
-                image_alt="Lista de piezas en modo vitrina",
+                image_alt="Agregar una joya, paso de fotografías",
                 permission="catalog.add_piece",
             ),
             Topic(
                 "fotos-pieza",
-                "Fotos de una pieza",
+                "Cambiar las fotos de una joya",
                 "Las fotos venden la joya: sube al menos dos.",
                 (
-                    "En **Piezas**, pulsa la joya para abrirla y ve a **Fotos**.",
-                    "Elige varias imágenes a la vez y pulsa **Guardar**.",
-                    "Marca una como **principal**: es la que se ve primero.",
-                    "Si quieres, elige otra para mostrar al pasar el mouse.",
-                    "Usa las flechas para cambiar el orden.",
-                    "Escribe qué se ve en cada foto. Ayuda a Google y a personas ciegas.",
+                    "En **Mis joyas**, busca la joya y toca **Cambiar fotos**.",
+                    "Pulsa **Elegir fotografías** y escoge varias a la vez.",
+                    "Para cambiar la portada o el orden, usa las opciones de cada foto o "
+                    "arrástrala.",
+                    "Describe qué se ve en cada foto. Ayuda a Google y a personas ciegas.",
+                    "Pulsa **Guardar cambios**.",
                 ),
                 (
-                    "Usa luz natural, fondo limpio y la joya en el centro.",
+                    "Usa luz natural, fondo liso y la joya en el centro.",
                     "Sirven JPG, PNG, WebP, AVIF y las fotos del iPhone (HEIC), de hasta 25 MB.",
                 ),
                 "Usa solo fotos propias o con permiso. Nunca imágenes con marca de agua.",
                 link="admin:catalog_piece_changelist",
-                link_label="Ir a Piezas",
+                link_label="Ir a Mis joyas",
                 permission=CATALOG,
             ),
             Topic(
                 "precio",
-                "Cambiar un precio o poner una oferta",
-                "El cambio se ve en la tienda en unos minutos.",
+                "Cambiar un precio o poner una promoción",
+                "Sin abrir la joya, desde la lista.",
                 (
-                    "En **Piezas**, pulsa la joya para abrirla.",
-                    "Abre **Precio y disponibilidad**.",
-                    "Cambia el **Precio (COP)**.",
-                    "Para una oferta, deja el precio normal y escribe el nuevo valor en "
-                    "**Precio rebajado (COP)**.",
-                    "Pulsa **Guardar** y revisa la pieza en la tienda.",
+                    "En **Mis joyas**, busca la joya por su nombre.",
+                    "Toca **Cambiar precio** y escribe el valor nuevo.",
+                    "Para una promoción, deja el precio normal y escribe el rebajado en "
+                    "**Precio en promoción**.",
+                    "Pulsa **Guardar precio** y revisa la joya en la tienda.",
                 ),
                 (
-                    "Para terminar la oferta, borra el precio rebajado y guarda.",
+                    "Para terminar la promoción, borra el precio en promoción y guarda.",
                     "Los pedidos que ya se hicieron conservan el precio con el que se compraron.",
                 ),
                 "Cuenta los ceros antes de guardar: la tienda cobra exactamente lo que escribas.",
                 link="admin:catalog_piece_changelist",
-                link_label="Ir a Piezas",
+                link_label="Ir a Mis joyas",
                 image="editar-pieza",
-                image_alt="Ventana para editar una pieza",
+                image_alt="Ventana para cambiar el precio de una joya",
                 permission="catalog.change_piece_price",
+            ),
+            Topic(
+                "venta-fisica",
+                "Vendí una joya en persona",
+                "Márcala enseguida para que nadie más la compre en la página.",
+                (
+                    "En **Mis joyas**, busca la joya.",
+                    "Toca **La vendí**.",
+                    "Si quieres, escribe una nota, por ejemplo «Feria de diciembre».",
+                    "Pulsa **Sí, ya la vendí**.",
+                ),
+                (
+                    "La joya queda como **Vendida** y ya no se puede comprar en la tienda.",
+                    "Si te equivocaste, abre la joya y pulsa **Deshacer la venta física**.",
+                    "Cuando se vende por la página no hagas nada: pasa a **Vendida** sola.",
+                ),
+                "No crea un pedido ni suma en Informes: solo cambia la disponibilidad.",
+                link="admin:catalog_piece_changelist",
+                link_label="Ir a Mis joyas",
+                permission=COMMERCIAL,
             ),
             Topic(
                 "ocultar",
@@ -277,37 +321,37 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "No son lo mismo. Ante la duda, oculta.",
                 table=(
                     ("Opción", "Qué pasa", "¿Se puede deshacer?"),
-                    ("Ocultar", "Sale de la tienda, pero sigue en el panel.", "Sí, con Publicar"),
-                    ("Archivar", "Sale de la tienda para siempre y conserva su historial.", "No"),
+                    ("Ocultar", "Sale de la tienda, pero sigue en tu lista.", "Sí, con Publicar"),
+                    (
+                        "Archivar",
+                        "Sale de la tienda y de tu lista. Queda en «Archivadas».",
+                        "Sí, con Recuperar",
+                    ),
                     ("Eliminar", "Se borra del panel. Los pedidos hechos se conservan.", "No"),
                 ),
                 notes=(
-                    "Para ocultar, abre la pieza y apaga el interruptor **En la tienda**. Para "
-                    "volver a mostrarla, enciéndelo. Archivar y eliminar están en el botón **⋯**.",
-                    "Si vendes una joya por fuera de la página, **ocúltala enseguida** para que "
-                    "nadie más la compre.",
-                    "Cuando se vende por la página no hagas nada: pasa a **Vendida** sola.",
+                    "Las tres están al abrir la joya, en **Más opciones**.",
+                    "Una joya recuperada vuelve como borrador, con sus fotos y datos.",
                 ),
-                warning="Archivar y eliminar son definitivos. Si crees que la pieza puede volver, "
-                "usa Ocultar.",
+                warning="Eliminar es definitivo. Si crees que la joya puede volver, archívala.",
                 link="admin:catalog_piece_changelist",
-                link_label="Ir a Piezas",
+                link_label="Ir a Mis joyas",
                 permission=COMMERCIAL,
             ),
             Topic(
                 "categorias",
                 "Categorías y piedras",
-                "Los grupos con los que la clienta busca en la tienda.",
+                "Los grupos con los que el cliente busca en la tienda.",
                 (
                     "Entra a **Categorías** o a **Piedras** y elige una en la lista.",
                     "Cambia el nombre, la descripción o la foto. Abajo ves cómo queda.",
                     "Pulsa **Guardar**.",
-                    "Para cambiar el orden, arrastra desde los puntos de la izquierda.",
+                    "Para cambiar el orden, arrastra o usa **Subir** y **Bajar**.",
                     "Para crear otra, pulsa **Nueva**.",
                 ),
                 (
                     "Con **EN** escribes los textos en inglés.",
-                    "No se puede eliminar una categoría que tenga piezas: primero muévelas a otra.",
+                    "No se puede eliminar una categoría que tenga joyas: primero muévelas a otra.",
                 ),
                 link="admin:catalog_category_changelist",
                 link_label="Ir a Categorías",
@@ -322,8 +366,9 @@ CHAPTERS: tuple[Chapter, ...] = (
                 (
                     "Entra a **Colecciones** y elige una arriba.",
                     "Para agregar joyas, búscalas a la derecha y pulsa **+**.",
-                    "Para quitar una, pulsa la **×** sobre su foto. La pieza no se borra.",
-                    "Arrastra las fotos para cambiar el orden en la tienda.",
+                    "Para quitar una, pulsa la **×** sobre su foto. La joya no se borra.",
+                    "Arrastra las fotos, o usa **Mover antes** y **Mover después**, para "
+                    "cambiar el orden.",
                     "Con **Editar nombre, texto y portada** cambias lo demás.",
                 ),
                 (
@@ -334,7 +379,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 link="admin:catalog_collection_changelist",
                 link_label="Ir a Colecciones",
                 image="colecciones",
-                image_alt="Colección con sus piezas y el buscador para agregar más",
+                image_alt="Colección con sus joyas y el buscador para agregar más",
                 permission="catalog.view_collection",
             ),
         ),
@@ -349,15 +394,15 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Trabajas en un borrador: nadie lo ve hasta que publicas.",
                 (
                     "Entra a **Textos y fotos**. Arriba eliges qué página editar.",
-                    "A la izquierda, elige una sección, por ejemplo **Portada**.",
+                    "A la izquierda, elige una parte de la página, por ejemplo la portada.",
                     "A la derecha, cambia el texto o la foto. En el centro ves cómo queda.",
-                    "Cambia **Tamaño** a celular para revisar cómo se ve en el teléfono.",
-                    "Cambia a **EN** y revisa también el texto en inglés.",
+                    "Elige **Celular** para revisar cómo se ve en el teléfono.",
+                    "Elige **Inglés** y revisa también ese texto.",
                     "Cuando todo esté bien, publica. Mira el tema siguiente.",
                 ),
                 (
                     "El borrador se guarda solo.",
-                    "Con las flechas cambias el orden de las secciones. También puedes ocultarlas.",
+                    "Con las flechas cambias el orden de las partes. También puedes ocultarlas.",
                     "**Descartar cambios** borra el borrador y vuelve a lo que está publicado.",
                 ),
                 link="visual-editor",
@@ -380,7 +425,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 ),
                 warning="Restaurar no cambia la tienda por sí solo. Falta publicar.",
                 link="cms-history",
-                link_label="Ir al Historial",
+                link_label="Ir a Versiones anteriores",
                 permission="cms.publish_content",
             ),
             Topic(
@@ -392,20 +437,20 @@ CHAPTERS: tuple[Chapter, ...] = (
                     ("Portada del inicio, computador", "2400 × 1350 px", "Horizontal (16:9)"),
                     ("Portada del inicio, celular", "1080 × 1350 px", "Vertical (4:5)"),
                     ("Comprar por categoría", "1600 × 2000 px", "Vertical (4:5)"),
-                    ("Fotos de piezas", "1600 × 2000 px", "Vertical (4:5)"),
+                    ("Fotos de joyas", "1600 × 2000 px", "Vertical (4:5)"),
                     ("Portada de colección", "2400 × 1350 px", "Horizontal (16:9)"),
                     ("Foto para compartir en redes", "1200 × 628 px", "Horizontal"),
                 ),
                 notes=(
                     "Deja la joya en el centro: en algunos lugares se recortan los bordes.",
-                    "En **Mis fotografías** puedes marcar el **punto de interés** para que "
-                    "el recorte nunca corte la joya.",
+                    "En **Mis fotografías** puedes marcar **lo más importante de la foto** para "
+                    "que el recorte nunca corte la joya.",
                     "No uses fotos con texto escrito encima: se cruza con los títulos.",
                     "En la portada elige fotos oscuras arriba y a la izquierda, para que se "
                     "lean el menú y el título.",
                 ),
                 link="cms-media",
-                link_label="Ir a la Biblioteca",
+                link_label="Ir a Mis fotografías",
                 permission=WEB,
             ),
             Topic(
@@ -415,7 +460,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 (
                     "Entra a **Textos y fotos** y elige la página arriba, en **Página**.",
                     "Cambia los textos y publica igual que en el inicio.",
-                    "En **Menús** cambias los enlaces de arriba y los del final de la página.",
+                    "En **Menús de la página** cambias los enlaces de arriba y los del final.",
                 ),
                 (
                     "En **Textos por traducir** ves qué textos faltan en inglés.",
@@ -438,19 +483,20 @@ CHAPTERS: tuple[Chapter, ...] = (
             Topic(
                 "cupones",
                 "Crear un cupón",
-                "Un código de descuento para tus clientas.",
+                "Un código de descuento para tus clientes.",
                 (
-                    "Entra a **Cupones** y pulsa el botón **+**.",
+                    "Entra a **Cupones** y pulsa **Crear un cupón**.",
                     "Escribe un **Código** corto y fácil, como MAMA10.",
-                    "Elige **Porcentaje** o **Fijo** y escribe el valor.",
-                    "Pon fecha de inicio y de fin, y un número máximo de usos.",
-                    "Si quieres, limítalo a una compra mínima, una categoría o una colección.",
-                    "Guarda y pruébalo en el carrito de la tienda antes de anunciarlo.",
+                    "Elige porcentaje o valor fijo, y escribe cuánto descuenta.",
+                    "Escribe cuándo empieza, cuándo termina y cuántas veces se puede usar.",
+                    "En **Más condiciones** puedes pedir una compra mínima, una categoría o "
+                    "una colección.",
+                    "Pulsa **Crear cupón** y pruébalo en el carrito antes de anunciarlo.",
                 ),
                 (
-                    "Para detenerlo, quita la marca de **Activo** y guarda.",
-                    "Si no marcas **Aplica a piezas en oferta**, no se suma a los precios "
-                    "rebajados.",
+                    "Para detenerlo, quita la marca de **Cupón encendido** y guarda.",
+                    "Si no marcas **También sirve para joyas en promoción**, no se suma a "
+                    "los precios rebajados.",
                 ),
                 "Un cupón sin fecha de fin ni máximo de usos se puede usar sin límite.",
                 link="admin:promotions_coupon_changelist",
@@ -471,7 +517,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                     "el chat correcto.",
                     "Una red social sin enlace no aparece en la tienda.",
                     "En **Pagos y reservas** están las instrucciones para transferencias y el "
-                    "tiempo que se guarda una pieza.",
+                    "tiempo que se guarda una joya.",
                 ),
                 link="admin:core_sitesettings_changelist",
                 link_label="Ir a Datos de la tienda",
@@ -484,17 +530,17 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Agregar a alguien al equipo",
                 "Un usuario por persona, con el permiso justo.",
                 (
-                    "Entra a **Equipo** y pulsa el botón **+**.",
+                    "Entra a **Personas con acceso** y pulsa **Agregar persona**.",
                     "Escribe su nombre, correo, usuario y una contraseña.",
                     "Elige el **Rol** y guarda.",
                     "Entrégale la contraseña en persona o por llamada, y pídele que la cambie.",
                     "Cuando alguien deje el equipo, abre su usuario y quita la marca de "
-                    "**Activo**. No lo elimines.",
+                    "**Puede entrar al panel**. No lo elimines.",
                 ),
                 table=(
                     ("Rol", "Para quién", "Qué puede hacer"),
                     ("Propietario", "Quien administra todo", "Todo, incluido el equipo"),
-                    ("Operaciones", "Quien vende y despacha", "Pedidos, piezas, precios y cupones"),
+                    ("Operaciones", "Quien vende y despacha", "Pedidos, joyas, precios y cupones"),
                     (
                         "Contenido",
                         "Quien escribe y sube fotos",
@@ -502,12 +548,12 @@ CHAPTERS: tuple[Chapter, ...] = (
                     ),
                 ),
                 notes=(
-                    "Conviene que haya **dos Propietarios**: si uno pierde el celular, el otro "
-                    "le devuelve el acceso.",
+                    "Conviene que haya **dos Propietarios**: si uno pierde el acceso, el otro "
+                    "se lo devuelve.",
                     "En **Quién cambió qué** ves quién hizo cada cambio y cuándo.",
                 ),
                 link="admin:accounts_user_changelist",
-                link_label="Ir a Equipo",
+                link_label="Ir a Personas con acceso",
                 permission="accounts.view_user",
             ),
         ),
@@ -522,8 +568,8 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "Respira y lee dos veces antes de confirmar.",
                 table=(
                     ("Acción", "Qué hacer en su lugar"),
-                    ("Archivar o eliminar una pieza", "Ocultarla"),
-                    ("Cancelar un pedido", "Hablar primero con la clienta"),
+                    ("Eliminar una joya", "Ocultarla o archivarla"),
+                    ("Cancelar un pedido", "Hablar primero con el cliente"),
                     ("Confirmar un pago sin revisar el banco", "Revisar que el dinero llegó"),
                     ("Eliminar una categoría, piedra o colección", "Ocultarla o renombrarla"),
                 ),
@@ -535,29 +581,28 @@ CHAPTERS: tuple[Chapter, ...] = (
             ),
             Topic(
                 "no-publica",
-                "«No puedo publicar una pieza»",
+                "«No puedo publicar una joya»",
                 "Casi siempre falta un dato o la foto se está procesando.",
                 (
-                    "Abre la pieza y busca el aviso **Para publicar**: dice qué falta.",
+                    "Abre la joya y ve a **Precio y publicación**: ahí dice qué falta.",
                     "Si dice que la foto se está procesando, espera un minuto y recarga.",
                     "Si la foto falló, pulsa **Reintentar** o súbela de nuevo.",
-                    "Si la pieza está **Archivada**, no se puede volver a publicar. Usa "
-                    "**Duplicar** para crear otra igual y súbele las fotos.",
+                    "Si está archivada, entra a **Más opciones**, **Recuperar**, y publícala.",
                 ),
                 link="admin:catalog_piece_changelist",
-                link_label="Ir a Piezas",
+                link_label="Ir a Mis joyas",
                 permission=COMMERCIAL,
             ),
             Topic(
                 "pago-pendiente",
-                "«La clienta pagó y el pedido sigue pendiente»",
-                "No la dejes esperando: escríbele y revisa.",
+                "«El cliente pagó y el pedido sigue pendiente»",
+                "No lo dejes esperando: escríbele y revisa.",
                 (
                     "Espera 10 minutos: algunos pagos por PSE tardan en confirmarse.",
                     "Busca el pago en el **panel de Wompi** y mira si está aprobado.",
                     "Si Wompi dice aprobado y el pedido no cambia, avisa a soporte técnico con "
                     "el número del pedido.",
-                    "Si Wompi dice rechazado, el banco no hizo el cobro: la clienta puede "
+                    "Si Wompi dice rechazado, el banco no hizo el cobro: el cliente puede "
                     "intentar de nuevo.",
                 ),
                 warning="No le pidas que pague otra vez hasta revisar Wompi.",
@@ -584,7 +629,7 @@ CHAPTERS: tuple[Chapter, ...] = (
                 "«Hice un cambio y no lo veo en la tienda»",
                 "Revisa estas tres cosas, en orden.",
                 (
-                    "¿Guardaste? En el editor visual, además, hay que **publicar**.",
+                    "¿Guardaste? En **Mi página web**, además, hay que **publicar**.",
                     "Espera un par de minutos y recarga la página de la tienda.",
                     "Prueba en una ventana privada del navegador, o en otro celular.",
                 ),
@@ -627,6 +672,50 @@ def guide_chapters(request: HttpRequest) -> list[dict[str, Any]]:
         if topics:
             chapters.append({"title": chapter.title, "icon": chapter.icon, "topics": topics})
     return chapters
+
+
+# The question each screen answers at its foot. Keys are URL names without the "admin:" prefix.
+SCREEN_TOPICS = {
+    "index": "cada-dia",
+    "catalog_piece_changelist": "precio",
+    "catalog_piece_add": "crear-pieza",
+    "catalog_piece_change": "crear-pieza",
+    "catalog_piece_delete": "ocultar",
+    "catalog_category_changelist": "categorias",
+    "catalog_stone_changelist": "categorias",
+    "catalog_material_changelist": "categorias",
+    "catalog_collection_changelist": "colecciones",
+    "orders_order_changelist": "preparar-enviar",
+    "orders_order_change": "preparar-enviar",
+    "inquiries_contactinquiry_changelist": "mensajes",
+    "panel-inventory": "venta-fisica",
+    "cms-media": "tamanos",
+    "cms-history": "publicar",
+    "cms-review-publish": "publicar",
+    "cms_page_changelist": "paginas",
+    "promotions_coupon_changelist": "cupones",
+    "promotions_coupon_add": "cupones",
+    "promotions_coupon_change": "cupones",
+    "core_sitesettings_change": "datos",
+    "accounts_user_changelist": "equipo",
+    "accounts_user_add": "equipo",
+    "accounts_user_change": "equipo",
+}
+
+
+def screen_topic(request: HttpRequest) -> dict[str, str] | None:
+    """The help topic for this screen, if this person's role can open it."""
+    match = request.resolver_match
+    slug = SCREEN_TOPICS.get(match.url_name or "") if match else None
+    if slug == "mensajes" and request.GET.get("bandeja") == "custom":
+        slug = "personalizaciones"
+    for chapter in CHAPTERS:
+        for topic in chapter.topics:
+            if topic.slug == slug and (
+                not topic.permission or request.user.has_perm(topic.permission)
+            ):
+                return {"title": topic.title, "url": f"{reverse('admin-guide')}#{slug}"}
+    return None
 
 
 def guide_page(request: HttpRequest) -> TemplateResponse:

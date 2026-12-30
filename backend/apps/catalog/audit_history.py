@@ -7,13 +7,13 @@ from django.contrib import admin
 from django.template.response import TemplateResponse
 
 ACTIONS = {
-    "catalog.piece_updated": "Pieza guardada",
-    "catalog.piece_published": "Pieza publicada",
-    "catalog.piece_hidden": "Pieza ocultada",
-    "catalog.piece_archived": "Pieza archivada",
-    "catalog.piece_restored": "Pieza recuperada",
-    "catalog.piece_duplicated": "Pieza duplicada",
-    "catalog.piece_deleted": "Pieza eliminada",
+    "catalog.piece_updated": "Joya guardada",
+    "catalog.piece_published": "Joya publicada",
+    "catalog.piece_hidden": "Joya ocultada",
+    "catalog.piece_archived": "Joya archivada",
+    "catalog.piece_restored": "Joya recuperada",
+    "catalog.piece_duplicated": "Joya duplicada",
+    "catalog.piece_deleted": "Joya eliminada",
     "catalog.relations_updated": "Clasificación actualizada",
     "catalog.collections_updated": "Colecciones actualizadas",
     "catalog.photos_updated": "Fotos actualizadas",
@@ -23,7 +23,7 @@ LABELS = {
     "hover": "Foto al pasar el mouse cambiada",
     "orden": "Orden de fotos",
     "borradas": "Fotos eliminadas",
-    "source": "Pieza de origen",
+    "source": "Joya de origen",
     "status": "Publicación",
     "sale_state": "Estado de venta",
     "category": "Categoría",
@@ -53,7 +53,7 @@ def readable(value):
 
 
 # Internal bookkeeping that means nothing to the shop owner.
-HIDDEN_KEYS = {"id", "position", "slug", "slug_es", "slug_en"}
+HIDDEN_KEYS = {"id", "updated_at", "position", "slug", "slug_es", "slug_en"}
 PHOTO_KEYS = {"principal", "hover", "orden", "borradas"}
 MONEY_KEYS = {"price_cents": "Precio", "sale_price_cents": "Precio rebajado"}
 DATE_KEYS = {"published_at", "sold_at"}

@@ -31,9 +31,7 @@ def event(action="catalog.piece_updated", **kwargs):
 
 
 def test_descriptions():
-    assert (
-        describe(event(actor_repr="Ana", object_repr="Anillo")) == "Ana actualizó la pieza Anillo"
-    )
+    assert describe(event(actor_repr="Ana", object_repr="Anillo")) == "Ana actualizó la joya Anillo"
     assert "creó el pedido" in describe(event("orders.created", actor_repr="Ana"))
     assert (
         describe(event("payments.approved", object_repr="123"))
@@ -89,7 +87,7 @@ def test_grouping_and_object_links(staff):
     response = staff.get(reverse("admin:audit_auditlog_changelist"))
     assert "Hoy" in response.content.decode()
     assert reverse("admin:accounts_user_change", args=[user.pk]) in response.content.decode()
-    assert "eliminado" in response.content.decode()
+    assert "ya no existe" in response.content.decode()
 
 
 def test_queries_do_not_grow_per_row(django_assert_num_queries):

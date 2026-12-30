@@ -18,7 +18,7 @@ pytestmark = pytest.mark.django_db
 TITLES = [
     "Información",
     "Clasificación",
-    "Detalles de la pieza",
+    "Detalles de la joya",
     "Precio y disponibilidad",
     "Inglés (opcional)",
     "Buscadores (SEO)",

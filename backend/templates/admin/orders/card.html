@@ -29,10 +29,10 @@
     {% for piece in pieces %}<li>
       {% if piece.image %}<img src="{{ piece.image }}" width="64" height="72" alt="{{ piece.name }}">{% endif %}
       <div><strong><a href="{{ piece.url }}">{{ piece.name }}</a></strong><p class="oc-muted">Referencia {{ piece.sku }}</p><p>{{ piece.price }}</p><p class="oc-muted">Descuento: {{ piece.discount }}</p>
-      {% if piece.held %}<p class="oc-notice">Pieza retenida por cancelación</p>
+      {% if piece.held %}<p class="oc-notice">Joya retenida por cancelación</p>
       {% if can_release_piece and not print_mode %}<form action="{{ piece_decision_url }}" method="post" data-piece-form class="oc-confirm">
         {% csrf_token %}<input type="hidden" name="piece_id" value="{{ piece.id }}">
-        <label class="oc-checkbox"><input type="checkbox" name="confirm" value="yes" required> Confirmo mi decisión sobre esta pieza</label>
+        <label class="oc-checkbox"><input type="checkbox" name="confirm" value="yes" required> Confirmo mi decisión sobre esta joya</label>
         <button type="submit" name="decision" value="release" class="oc-button">Volver a poner a la venta</button>
         <button type="submit" name="decision" value="retain" class="oc-button">Mantener retenida</button>
       </form>{% endif %}{% endif %}</div>
